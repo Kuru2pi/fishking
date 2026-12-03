@@ -1,6 +1,7 @@
 #!/bin/bash
 # 魚格闘ゲーム.html を作り直す（fight_template.html を直したあとに実行）
-# 魚は ../../3D素材/ の各フォルダの *_anim.glb、背景は ../../3D素材/背景/ の glb を使う
+# 魚は ../../3D素材/ の各フォルダの *_anim.glb を使う。船・浜辺などの背景はテンプレートの中で作るので glb はいらない
+# Meshy 版の素材と HTML は、各フォルダの Meshy版/ と ../旧版/魚格闘ゲーム_meshy版.html に残してある
 cd "$(dirname "$0")"
 PY=/opt/anaconda3/bin/python3
 THREE="/Users/Shared/OneDrive/制作/製作中/808/似顔絵/3D/booth/www/vendor/three"
@@ -17,5 +18,5 @@ ln -s "$M/トビウオ/flyfish_anim.glb" "$TMP/flyfish.glb"
 ln -s "$M/マンボウ/mola_anim.glb" "$TMP/mola.glb"
 ln -s "$M/ミノカサゴ/lionfish_anim.glb" "$TMP/lionfish.glb"
 ln -s "$M/ナマズ/catfish_anim.glb" "$TMP/catfish.glb"
-$PY build_fight.py fight_template.html "$THREE" "$TMP" サムネイル ../魚格闘ゲーム.html "$FONTS/ZenKakuGothicNew-Medium.woff2" "$FONTS/ZenKakuGothicNew-Bold.woff2" "$M/背景"
+$PY build_fight.py fight_template.html "$THREE" "$TMP" サムネイル ../魚格闘ゲーム.html "$FONTS/ZenKakuGothicNew-Medium.woff2" "$FONTS/ZenKakuGothicNew-Bold.woff2"
 rm -rf "$TMP"

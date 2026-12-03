@@ -5,6 +5,7 @@ select-screen thumbnails are embedded as base64, and Zen Kaku Gothic New (Medium
 characters the page uses and embedded as woff2.
 
 usage: python3 build_fight.py <template.html> <three_vendor_dir> <glb_dir> <thumb_dir> <out.html> <font_medium> <font_bold> [prop_dir] [--debug]
+  (prop_dir is only read when the template still has __PROP_*__ placeholders)
   glb_dir   = folder with the ten <fish>.glb
   prop_dir  = (optional 8th arg) folder with palm.glb rock.glb boat.glb hut.glb; default: ../props next to glb_dir
   thumb_dir = folder with the same names as .png
@@ -66,7 +67,7 @@ for f in FISH:
     subs.append(("__THUMB_%s__" % f.upper(), "data:image/png;base64," + b64file(os.path.join(thumb_dir, f + ".png"))))
 
 prop_dir = os.path.join(os.path.dirname(os.path.abspath(glb_dir)), "props") if len(args) < 8 else args[7]
-for f in PROPS:
+for f in (PROPS if "__PROP_" in html else []):   # the stage props are built in the page itself now
     g = b64file(os.path.join(prop_dir, f + ".glb"))
     subs.append(("__PROP_%s__" % f.upper(), "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
 
