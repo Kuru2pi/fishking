@@ -150,12 +150,12 @@
   #rvKg { font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; }
 
   /* ---------- haul ---------- */
-  #haul .box { min-width: 420px; max-width: min(92vw, 640px); gap: 16px; }
-  .hgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .hgrid div { width: 84px; display: grid; justify-items: center; gap: 2px; font-size: 12px; font-weight: 700; }
+  #haul .box { min-width: 420px; max-width: min(92vw, 640px); max-height: calc(100vh - 2 * var(--gap)); box-sizing: border-box; gap: 14px; }
+  .hgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+  .hgrid div { width: 100px; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .hgrid div span { font-size: 11px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
-  .hgrid img { width: 80px; height: 50px; object-fit: contain; }
-  .hgrid .q { width: 80px; height: 50px; display: grid; place-items: center; border-radius: 10px; background: #eef1f4; color: var(--sub); font-size: 20px; }
+  .hgrid img { width: 76px; height: 42px; object-fit: contain; }
+  .hgrid .q { width: 76px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #eef1f4; color: var(--sub); font-size: 20px; }
   .hsec { display: grid; gap: 10px; justify-items: center; width: 100%; }
   .hsec + .hsec { border-top: 1px solid #eceef0; padding-top: 16px; }
 
@@ -164,6 +164,8 @@
   .pick .php { width: 90px; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; margin-top: 3px; }
   .pick .php i { display: block; height: 100%; background: var(--hp); transform-origin: left center; }
   .pick.out { opacity: .38; }
+  #roster.many .pick { padding: 4px 6px 6px; }
+  #roster.many .pick img { width: 80px; height: 38px; }
   #foe { position: fixed; right: var(--gap); top: var(--gap); width: 320px; padding: 14px 20px 15px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; }
   #foe img { width: 80px; height: 50px; object-fit: contain; }
   #foe .t { font-weight: 700; font-size: 16px; }
@@ -238,7 +240,7 @@
       <div class="opt">フリー対戦<span class="lbl">すきな魚をえらんで1対1</span></div>
     </div>
   </div>
-  <div id="tHint" class="lbl"><span><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span></div>
+  <div id="tHint" class="lbl"><span><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span><span><kbd>M</kbd>音 オン / オフ</span></div>
 </div>
 
 <div id="fhud" class="hidden">
@@ -1351,16 +1353,16 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
   const dir = Math.sign(D.x - srcX) || A.facing;
   if (!proj && kind !== 'su' && D.state === 'move' && inWin(D.mf, D.move.counterF)) {
     faceTo(D, A); D.yaw = D.facing * Math.PI / 2; startMove(D, A, D.move.counterTo || 'CT'); D.inv = 12;
-    stop = Math.max(stop, 12); D.shakeT = 12; D.flash = 6; ring(hx, hy, '#ffffff', 1.3, 0.25); burst(hx, hy, 12, 3.4, '#ffffff', 0, [0.03, 0.06], [0.15, 0.3]);
+    stop = Math.max(stop, 12); D.shakeT = 12; D.flash = 6; AU.se('parry'); ring(hx, hy, '#ffffff', 1.3, 0.25); burst(hx, hy, 12, 3.4, '#ffffff', 0, [0.03, 0.06], [0.15, 0.3]);
     return;
   }
   if (D.state === 'move' && D.armorLeft > 0 && inWin(D.mf, D.move.armorF) && kind !== 'su') {
-    D.armorLeft--; damage(A, D, Math.round(h.dmg * 0.5)); stop = Math.max(stop, 8); D.shakeT = 8; D.flash = 6;
+    D.armorLeft--; AU.se('hitL'); damage(A, D, Math.round(h.dmg * 0.5)); stop = Math.max(stop, 8); D.shakeT = 8; D.flash = 6;
     ring(hx, hy, '#ffffff', 1.1); burst(hx, hy, 8, 3, '#ffffff'); A.hitConfirm = true; return;
   }
   if (canBlock(D, h, srcX)) {
     D.state = 'block'; D.st = h.bstun; D.move = null; D.crouching = D.down; D.vx = 0;
-    play(D.M, 'Block', 1.6, 0.03);
+    play(D.M, 'Block', 1.6, 0.03); AU.se('block', 0.04);
     if (kind !== 'n') damage(A, D, Math.round(h.dmg * 0.15));
     pushback(A, D, dir, h.push * 0.9, proj);
     stop = Math.max(stop, Math.max(4, h.hs - 2)); D.shakeT = stop;
@@ -1396,6 +1398,7 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
   A.hitConfirm = true;
   gain(A, kind === 'su' ? 0 : h.dmg * 0.12); gain(D, h.dmg * 0.06);
   const big = h.dmg >= 90;
+  AU.se(big || h.kd ? 'hitH' : 'hitL', 0.03);
   burst(hx, hy, big ? 16 : 10, big ? 4.2 : 3.2, '#ffffff', 0, [0.03, 0.07], [0.15, 0.32]);
   burst(hx, hy, big ? 8 : 4, 2.4, h.elec ? '#ffe45c' : h.poison ? '#9b5cff' : '#ffd36b', 0, [0.03, 0.06], [0.2, 0.4]);
   ring(hx, hy, h.elec ? '#ffe45c' : '#ffffff', big ? 1.3 : 0.9, 0.2);
@@ -1561,7 +1564,7 @@ function clearProjs() { for (const P of projs) { scene.remove(P.mesh); if (P.hal
 
 // ---------------------------------------------------------------- super flash
 function superFlash(F, m) {
-  stop = Math.max(stop, 34); superT = 34; superBy = F;
+  stop = Math.max(stop, 34); superT = 34; superBy = F; AU.se('super');
   $('dim').classList.add('on');
   const el = $('superName'); el.textContent = m.name;
   el.style.left = F.side ? 'auto' : 'var(--gap)'; el.style.right = F.side ? 'var(--gap)' : 'auto';
@@ -1692,13 +1695,161 @@ function aiInput(F, O) {
   return I;
 }
 
+// ================================================================== sound: music and effects, all synthesized (no files)
+const AU = (() => {
+  let ctx = null, master, comp, musicBus, seBus, noiseBuf, muted = false;
+  try { muted = localStorage.getItem('fk_mute') === '1'; } catch (e) { /* storage may be off */ }
+  const VOL = { master: 0.9, music: 0.45, se: 1.0 };
+  function init(c) {
+    if (ctx) return;
+    ctx = c || new (window.AudioContext || window.webkitAudioContext)();
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+    master = ctx.createGain(); master.gain.value = muted ? 0 : VOL.master;
+    musicBus = ctx.createGain(); musicBus.gain.value = VOL.music;
+    seBus = ctx.createGain(); seBus.gain.value = VOL.se;
+    musicBus.connect(master); seBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function unlock() { try { init(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { /* no audio */ } }
+  const live = () => ctx && ctx.state !== 'closed';
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = s => { const m = /^([A-G])([#b]?)(-?\d)$/.exec(s); return NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; };
+
+  // ---------------------------------------------------------------- voices
+  function env(g, t, a, peak, dec, sus = 0, hold = 0) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
+    if (sus > 0) { g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(Math.max(0.0001, sus), t + a + hold + 0.05); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + dec);
+  }
+  function osc(type, f, t, dur, vol, out, { a = 0.005, dec = 0.25, f2 = 0, slide = 0, lp = 0, det = 0 } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det;
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (slide || dur));
+    let n = o;
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); n = fl; }
+    n.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a);
+    g.gain.setValueAtTime(vol, t + Math.max(a, dur - dec * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + dec * 0.7);
+    o.start(t); o.stop(t + dur + dec + 0.05);
+  }
+  function noise(t, dur, vol, out, { type = 'bandpass', f = 1000, f2 = 0, q = 1, a = 0.002 } = {}) {
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+  const pluck = (m, t, dur, vol, out) => { osc('triangle', hz(m), t, 0.02, vol, out, { a: 0.004, dec: Math.min(0.9, dur + 0.25) }); osc('sine', hz(m + 12), t, 0.01, vol * 0.25, out, { a: 0.003, dec: 0.2 }); };
+  const kick = (t, vol, out) => osc('sine', 150, t, 0.02, vol, out, { a: 0.002, dec: 0.28, f2: 42, slide: 0.12 });
+  const snare = (t, vol, out) => { noise(t, 0.16, vol, out, { f: 1900, q: 0.8 }); osc('triangle', 190, t, 0.01, vol * 0.5, out, { dec: 0.08 }); };
+  const hat = (t, vol, out) => noise(t, 0.035, vol, out, { type: 'highpass', f: 7500 });
+  const shaker = (t, vol, out) => noise(t, 0.06, vol, out, { type: 'bandpass', f: 6000, q: 1.5, a: 0.015 });
+
+  // ---------------------------------------------------------------- music
+  // melody: one token per 16th note; '.' holds, '-' rests
+  const parseMel = bars => { const out = []; bars.join(' ').trim().split(/\s+/).forEach((tk, i) => { if (tk === '.') { if (out.length && out[out.length - 1].on) out[out.length - 1].len++; } else if (tk === '-') out.push({ s: i, on: false }); else out.push({ s: i, m: midi(tk), len: 1, on: true }); }); return out.filter(n => n.on); };
+  const pat = s => [...s.replace(/\s/g, '')].map(c => c !== '.');
+  const CH = { maj: [0, 4, 7], min: [0, 3, 7] };
+  const chord = s => { const m = /^([A-G][#b]?)(m?)$/.exec(s); return { root: midi(m[1] + '2'), q: m[2] ? CH.min : CH.maj }; };
+  const TRACKS = {
+    title: { bpm: 92, chords: 'F Am Bb C F Am Bb C', lead: 'triangle', leadVol: 0.16, leadLp: 2400,
+      mel: ['A4 . . . C5 . . . F5 . . . E5 . C5 .', 'E5 . . . . . . . C5 . . . A4 . . .', 'D5 . . . F5 . D5 . Bb4 . . . . . . .', 'C5 . . . E5 . G5 . . . . . E5 . . .',
+        'F5 . . . A5 . . . G5 . F5 . E5 . . .', 'C5 . . . E5 . . . A4 . . . . . . .', 'Bb4 . D5 . F5 . . . E5 . . . D5 . . .', 'C5 . . . . . . . - . . . . . . .'],
+      bass(st, c, t, d, out) { if (st === 0) pluck(c.root + 12, t, d * 7, 0.2, out); if (st === 8) pluck(c.root + 12 + c.q[2], t, d * 7, 0.16, out); },
+      comp(st, c, t, d, out) { if (st % 2) return; const ar = [0, 1, 2, 3, 2, 1, 2, 3][st / 2], n = ar === 3 ? 12 : c.q[ar]; pluck(c.root + 24 + n, t, d * 2, 0.07, out); },
+      drums(st, t, out) { if (st === 4 || st === 12) shaker(t, 0.05, out); } },
+    sea: { bpm: 118, chords: 'C G Am F C G F G', lead: 'square', leadVol: 0.07, leadLp: 1900,
+      mel: ['E5 . G5 . . . E5 . D5 . C5 . . . D5 .', 'D5 . . . B4 . . . G4 . . . - . G4 .', 'A4 . C5 . E5 . . . D5 . C5 . . . A4 .', 'C5 . . . . . . . - . . . . . . .',
+        'G5 . E5 . G5 . A5 . G5 . E5 . . . C5 .', 'D5 . . . G5 . . . F5 . E5 . D5 . . .', 'C5 . A4 . C5 . D5 . . . C5 . A4 . . .', 'G4 . A4 . B4 . D5 . . . . . - . . .'],
+      bass(st, c, t, d, out) { const m = { 0: 0, 6: 0, 8: c.q[2], 11: c.q[2], 14: 12 }[st]; if (m !== undefined) osc('triangle', hz(c.root + 12 + m), t, d * 1.2, 0.3, out, { a: 0.004, dec: 0.12 }); },
+      comp(st, c, t, d, out) { if (st % 4 === 2) for (const n of c.q) pluck(c.root + 24 + n + (n < 5 ? 12 : 0), t, d, 0.05, out); },
+      drums(st, t, out) { if (st === 0 || st === 8) kick(t, 0.32, out); if (st === 4 || st === 12) snare(t, 0.07, out); if (st % 2 === 1) shaker(t, 0.035, out); } },
+    battle: { bpm: 150, chords: 'Am F G E Am F G E', lead: 'square', leadVol: 0.075, leadLp: 2600,
+      mel: ['A4 . . E5 . . A5 . G5 . E5 . . . C5 .', 'C5 . . A4 . . C5 . F5 . . . E5 . . .', 'D5 . . B4 . . D5 . G5 . . . F5 . E5 .', 'E5 . . . G#5 . . . B5 . . . G#5 . . .',
+        'A5 . . . E5 . . . A5 . B5 . C6 . . .', 'A5 . . . F5 . . . C5 . . . F5 . . .', 'G5 . F5 . E5 . D5 . B4 . . . D5 . . .', 'E5 . . . . . . . - . . . B4 . D5 .'],
+      bass(st, c, t, d, out) { if (st % 2) return; const m = [0, 12, 0, 12, 0, 12, c.q[2], 12][st / 2]; osc('sawtooth', hz(c.root + m), t, d * 1.5, 0.16, out, { a: 0.003, dec: 0.08, lp: 700 }); },
+      comp(st, c, t, d, out) { if (st === 0 || st === 3 || st === 6 || st === 10) for (const n of c.q) osc('square', hz(c.root + 36 + n), t, d * 0.8, 0.022, out, { a: 0.003, dec: 0.1, lp: 1800 }); },
+      drums(st, t, out) { if (st % 4 === 0 || st === 14) kick(t, 0.4, out); if (st === 4 || st === 12) snare(t, 0.16, out); if (st % 2 === 0) hat(t, 0.05, out); } },
+  };
+  for (const k in TRACKS) { const T = TRACKS[k]; T.mel = parseMel(T.mel); T.ch = T.chords.split(' ').map(chord); T.steps = T.ch.length * 16; }
+
+  let cur = null, curName = null, timer = 0;
+  function playTrack(name) {
+    if (name === curName || !live()) return; curName = name;
+    if (cur) { const g = cur.g; g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.6); setTimeout(() => g.disconnect(), 900); cur = null; }
+    if (!name) return;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.5); g.connect(musicBus);
+    cur = { T: TRACKS[name], g, step: 0, t: ctx.currentTime + 0.08 };
+    if (!timer) timer = setInterval(() => pump(), 25);
+  }
+  function pump(horizon) {
+    if (!cur || !live()) return;
+    const T = cur.T, d = 60 / T.bpm / 4;
+    if (cur.t < ctx.currentTime - 0.5) cur.t = ctx.currentTime + 0.05;   // tab was asleep: skip ahead instead of bursting
+    const end = horizon ?? ctx.currentTime + 0.15;
+    while (cur.t < end) {
+      const s = cur.step % T.steps, st = s % 16, c = T.ch[Math.floor(s / 16)], t = cur.t, out = cur.g;
+      T.bass(st, c, t, d, out); T.comp(st, c, t, d, out); T.drums(st, t, out);
+      for (const n of T.mel) if (n.s === s) osc(T.lead, hz(n.m), t, n.len * d * 0.92, T.leadVol, out, { a: 0.01, dec: 0.12, lp: T.leadLp });
+      cur.step++; cur.t += d;
+    }
+  }
+  function duck(on) { if (live()) musicBus.gain.setTargetAtTime(on ? VOL.music * 0.35 : VOL.music, ctx.currentTime, 0.1); }
+
+  // ---------------------------------------------------------------- effects
+  const seq = (ms, t, step, vol, type = 'square', lp = 3000) => ms.forEach((m, i) => osc(type, hz(m), t + i * step, step * 0.9, vol, seBus, { a: 0.004, dec: 0.12, lp }));
+  const SE = {
+    move(t) { osc('triangle', 1320, t, 0.025, 0.22, seBus, { dec: 0.05 }); },
+    ok(t) { seq([76, 83], t, 0.06, 0.14); },
+    back(t) { seq([76, 69], t, 0.06, 0.12); },
+    ready(t) { osc('triangle', hz(69), t, 0.12, 0.25, seBus, { dec: 0.2 }); },
+    go(t) { for (const m of [72, 76, 79, 84]) osc('square', hz(m), t, 0.22, 0.06, seBus, { dec: 0.3, lp: 3000 }); osc('triangle', hz(48), t, 0.2, 0.3, seBus, { dec: 0.3 }); },
+    whistle(t) { const o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); o.frequency.value = 2100; l.frequency.value = 28; lg.gain.value = 120; l.connect(lg); lg.connect(o.frequency); o.connect(g); g.connect(seBus); env(g, t, 0.01, 0.12, 0.6, 0.1, 0.4); o.start(t); l.start(t); o.stop(t + 1.1); l.stop(t + 1.1); },
+    count(t) { osc('square', 988, t, 0.06, 0.14, seBus, { dec: 0.08, lp: 3500 }); },
+    cast(t) { noise(t, 0.3, 0.9, seBus, { f: 500, f2: 2600, q: 2, a: 0.08 }); },
+    plop(t) { osc('sine', 600, t, 0.02, 0.5, seBus, { dec: 0.16, f2: 160, slide: 0.12 }); noise(t, 0.25, 0.12, seBus, { type: 'lowpass', f: 1400 }); },
+    nib(t) { osc('sine', 820, t, 0.01, 0.35, seBus, { dec: 0.08, f2: 520, slide: 0.06 }); },
+    bite(t) { noise(t, 0.3, 0.25, seBus, { type: 'lowpass', f: 1600 }); osc('triangle', hz(91), t + 0.02, 0.08, 0.2, seBus, { dec: 0.15 }); osc('triangle', hz(96), t + 0.1, 0.1, 0.2, seBus, { dec: 0.2 }); },
+    hook(t) { noise(t, 0.4, 0.6, seBus, { type: 'lowpass', f: 1800, f2: 500 }); seq([72, 79], t, 0.05, 0.13); },
+    reel(t) { noise(t, 0.018, 0.25, seBus, { type: 'highpass', f: 3500 }); },
+    snap(t) { osc('sawtooth', 1500, t, 0.02, 0.22, seBus, { dec: 0.12, f2: 180, slide: 0.12, lp: 4000 }); noise(t, 0.12, 0.25, seBus, { type: 'highpass', f: 2500 }); },
+    miss(t) { seq([67, 64, 60], t, 0.1, 0.07, 'triangle'); },
+    splash(t) { noise(t, 0.55, 0.7, seBus, { type: 'lowpass', f: 2400, f2: 600 }); },
+    catch(t) { seq([72, 76, 79, 84], t, 0.07, 0.09); for (const m of [72, 76, 79]) osc('triangle', hz(m + 12), t + 0.3, 0.3, 0.09, seBus, { dec: 0.4 }); },
+    twitch(t) { osc('sine', 400, t, 0.01, 0.3, seBus, { dec: 0.08, f2: 700, slide: 0.05 }); },
+    full(t) { seq([79, 84, 88], t, 0.08, 0.07); },
+    hitL(t) { noise(t, 0.09, 0.9, seBus, { f: 1300, q: 0.7 }); osc('sine', 160, t, 0.01, 0.7, seBus, { dec: 0.08, f2: 60, slide: 0.08 }); },
+    hitH(t) { noise(t, 0.2, 1.0, seBus, { f: 800, q: 0.6 }); osc('sine', 130, t, 0.02, 0.8, seBus, { dec: 0.22, f2: 40, slide: 0.18 }); noise(t, 0.05, 0.3, seBus, { type: 'highpass', f: 5000 }); },
+    block(t) { noise(t, 0.05, 0.6, seBus, { type: 'highpass', f: 3000 }); osc('triangle', 1700, t, 0.01, 0.25, seBus, { dec: 0.1 }); },
+    parry(t) { osc('triangle', 2093, t, 0.02, 0.28, seBus, { dec: 0.35 }); osc('triangle', 3136, t + 0.03, 0.02, 0.12, seBus, { dec: 0.3 }); },
+    super(t) { osc('sawtooth', 180, t, 0.4, 0.1, seBus, { a: 0.05, dec: 0.2, f2: 1400, slide: 0.45, lp: 3000 }); noise(t, 0.6, 0.12, seBus, { type: 'highpass', f: 4000, f2: 9000, a: 0.2 }); },
+    ko(t) { osc('sine', 110, t, 0.05, 0.6, seBus, { dec: 0.8, f2: 35, slide: 0.6 }); noise(t, 0.7, 0.35, seBus, { type: 'lowpass', f: 900 }); seq([76, 72, 67, 60], t + 0.15, 0.09, 0.06); },
+    win(t) { seq([72, 76, 79, 84, 79, 84], t, 0.11, 0.08); for (const m of [72, 76, 79, 84]) osc('triangle', hz(m), t + 0.7, 0.6, 0.08, seBus, { dec: 0.9 }); },
+    lose(t) { seq([69, 67, 64, 62], t, 0.16, 0.07, 'triangle'); osc('triangle', hz(57), t + 0.66, 0.5, 0.12, seBus, { dec: 0.8 }); },
+  };
+  const lastAt = {};
+  function se(name, minGap = 0) {
+    if (!live() || muted || ctx.state !== 'running') return;
+    const now = ctx.currentTime; if (minGap && now - (lastAt[name] || -9) < minGap) return; lastAt[name] = now;
+    SE[name](now + 0.005);
+  }
+  function toggle() { muted = !muted; try { localStorage.setItem('fk_mute', muted ? '1' : '0'); } catch (e) { /* ignore */ } if (live()) master.gain.setTargetAtTime(muted ? 0 : VOL.master, ctx.currentTime, 0.05); return muted; }
+  return { init, unlock, playTrack, se, duck, toggle, get muted() { return muted; }, get ctx() { return ctx; }, TRACKS, SE, _pumpTo: pump, _cur: () => cur };
+})();
+
 // ================================================================== input
 const KEYMAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I' };
 const keys = new Set(), pressQ = [];
+addEventListener('pointerdown', () => AU.unlock());
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
   if (k || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') e.preventDefault();
   if (e.repeat) return;
+  AU.unlock();
+  if (e.code === 'KeyM') { AU.toggle(); return; }
+  if (['title', 'select', 'haul', 'result', 'pause'].includes(game.mode)) { if (e.code === 'Enter') AU.se('ok'); else if (e.code === 'Escape') AU.se('back'); }
   if (k) { keys.add(k); if ('JKLI'.includes(k)) pressQ.push(k); }
   uiKey(e.code);
 });
@@ -1714,7 +1865,9 @@ const EMPTY = () => ({ h: 0, v: 0, pressed: {} });
 const game = { mode: 'loading', t: 0, round: 1, timer: ROUND_TIME, timerF: 0, winner: null, prev: null, pick: 0, cpu: null };
 const cam = { x: 0, y: 2, z: 11, lx: 0, ly: 1.3 };
 let annT = 0, superNameT = 0;
+const ANN_SE = { 'ファイト': 'go', 'スタート': 'go', 'K.O.': 'ko', 'よーい': 'ready', 'そこまで': 'whistle', 'いけすがいっぱい': 'whistle', 'タイムアップ': 'whistle', '引き分け': 'whistle' };
 function announce(text, cls, frames) {
+  AU.se(ANN_SE[text] || (/^第|ラウンド/.test(text) ? 'ready' : 'move'));
   const el = $('announce'); el.textContent = text; el.className = 'card show' + (cls ? ' ' + cls : ''); annT = frames;
 }
 function tick() {
@@ -1849,6 +2002,7 @@ const SEL_X = -0.1;
 const selList = () => (game.selMode === 'team' ? TEAM.me : IDS.map(id => ({ id })));
 function buildSelect() {
   const r = $('roster'); r.innerHTML = '';
+  r.classList.toggle('many', game.selMode === 'team' && selList().length > 6);   // up to 10 caught fish must fit on one screen
   selList().forEach((e, i) => {
     const d = document.createElement('div'); d.className = 'pick card' + (e.hpMax && e.hp <= 0 ? ' out' : '');
     d.innerHTML = '<img alt="" src="' + THUMBS[e.id] + '"><span>' + CHARS[e.id].name + '</span>' +
@@ -1876,6 +2030,7 @@ function enterSelect() {
 }
 function detachPreview() { if (preview.M) preview.turn.remove(preview.M.scene); preview.M = null; if (preview.shadow) preview.shadow.visible = false; }
 function setSel(i) {
+  if (game.mode === 'select') AU.se('move');
   const list = selList();
   game.pick = (i + list.length) % list.length;
   const e = list[game.pick], id = e.id, d = unitDef(id, e.hpMax ? e : null);
@@ -1916,12 +2071,12 @@ const SPECIES = {
   shark: { cls: 2, kg: [60, 260] }, marlin: { cls: 2, kg: [50, 320] }, mola: { cls: 2, kg: [80, 420] },
 };
 const CLS = [
-  { tag: '小さめ', len: [0.55, 0.85], odds: 0.5, hp: 0.6, atk: 0.72, notice: 4.6, rate: 0.95, wary: 1.0, nib: [0, 1], win: 0.75,
-    P: [0.25, 0.4], rush: [0.4, 0.9], rest: [0.8, 1.6], stam: [2.5, 4], reel: 5.0, slack: 2.2, speed: [0.7, 1.2], tg: 0.5 },
-  { tag: 'ふつう', len: [1.0, 1.5], odds: 0.33, hp: 0.8, atk: 0.88, notice: 4.4, rate: 0.55, wary: 1.4, nib: [1, 2], win: 0.6,
-    P: [0.5, 0.66], rush: [0.7, 1.4], rest: [0.9, 1.8], stam: [7, 11], reel: 3.2, slack: 1.7, speed: [0.5, 0.9], tg: 0.9 },
-  { tag: '大物', len: [1.9, 2.8], odds: 0.17, hp: 1.0, atk: 1.0, notice: 5.0, rate: 0.42, wary: 2.0, nib: [1, 3], win: 0.48,
-    P: [0.74, 0.94], rush: [1.0, 2.0], rest: [1.0, 1.9], stam: [16, 22], reel: 2.3, slack: 1.3, speed: [0.4, 0.7], tg: 1 },
+  { tag: '小さめ', len: [0.55, 0.85], odds: 0.5, hp: 0.6, atk: 0.72, notice: 5.6, rate: 1.8, wary: 0.5, nib: [0, 1], win: 1.3,
+    P: [0.2, 0.32], rush: [0.4, 0.8], rest: [0.9, 1.6], stam: [1.2, 2.2], reel: 6.0, slack: 3.2, speed: [0.7, 1.2], tg: 0.45 },
+  { tag: 'ふつう', len: [1.0, 1.5], odds: 0.33, hp: 0.8, atk: 0.88, notice: 5.6, rate: 1.2, wary: 0.8, nib: [0, 1], win: 1.15,
+    P: [0.38, 0.52], rush: [0.6, 1.1], rest: [1.0, 1.8], stam: [3.5, 5.5], reel: 4.6, slack: 2.8, speed: [0.5, 0.9], tg: 0.7 },
+  { tag: '大物', len: [1.9, 2.8], odds: 0.17, hp: 1.0, atk: 1.0, notice: 6.2, rate: 0.9, wary: 1.2, nib: [0, 2], win: 1.0,
+    P: [0.55, 0.72], rush: [0.8, 1.5], rest: [1.1, 1.9], stam: [7, 10], reel: 3.6, slack: 2.4, speed: [0.4, 0.7], tg: 0.82 },
 ];
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 function rollSpecies() {
@@ -2064,8 +2219,9 @@ function splash(x, z, n, power) {
 
 // ---------------------------------------------------------------- fishing state
 const FS = { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, powT: 0, lure: null, fish: [], hook: null, haul: [],
-  rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 8 };
-const FISH_N = 9;
+  rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: ANG_Z };
+const FISH_N = 15;
+const DECK_Z1 = 1.0;   // how far back from the rail the angler can walk
 function spawnFish(first) {
   const id = rollSpecies(), c = CLS[SPECIES[id].cls], s = rnd() ** 1.5;
   const len = c.len[0] + (c.len[1] - c.len[0]) * s;
@@ -2088,7 +2244,7 @@ function startFishing() {
     hideAllScreens(); setWorld('sea'); detachPreview();
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
     TEAM.on = true; TEAM.me = []; TEAM.cpu = []; TEAM.kos = 0;
-    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0 });
+    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: 0, az: ANG_Z, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0 });
     clearFish(); for (let i = 0; i < FISH_N; i++) spawnFish(true);
     $('fhud').classList.remove('hidden'); $('tension').classList.add('hidden'); updateBucket();
     game.mode = 'fish'; snapCam();
@@ -2099,15 +2255,15 @@ function updateBucket() {
   $('bList').innerHTML = FS.haul.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + u.kg + 'kg</div>').join('');
 }
 function castLure() {
-  const d = 3 + 11 * FS.pow, sx = FS.ax + Math.sin(FS.aim) * 0.6, sz = ANG_Z - 0.5;
-  let tx = FS.ax + Math.sin(FS.aim) * (d + 0.6), tz = ANG_Z - Math.cos(FS.aim) * (d + 0.6);
+  const d = 3 + 11 * FS.pow, sx = FS.ax + Math.sin(FS.aim) * 0.6, sz = FS.az - 0.5;
+  let tx = FS.ax + Math.sin(FS.aim) * (d + 0.6), tz = FS.az - Math.cos(FS.aim) * (d + 0.6);
   tx = clamp(tx, POND.x0 - 1, POND.x1 + 1); tz = clamp(tz, POND.z0 - 1, POND.z1);
   FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false };
-  FS.mode = 'cast'; FS.castT = 0;
+  FS.mode = 'cast'; FS.castT = 0; AU.se('cast');
 }
 function landLure() {
   const L = FS.lure; L.wet = true; L.x = L.tx; L.z = L.tz; FS.mode = 'wait';
-  splash(L.x, L.z, 10, 2); waterRing(L.x, L.z, 1.2);
+  splash(L.x, L.z, 10, 2); waterRing(L.x, L.z, 1.2); AU.se('plop');
   for (const f of FS.fish) {   // a splash right on top of a fish scares it; big fish are the most wary
     const d = Math.hypot(f.x - L.x, f.z - L.z), c = CLS[f.cls];
     if (f.state === 'wander' && d < c.wary + f.len * 0.3) fleeFish(f);
@@ -2115,27 +2271,28 @@ function landLure() {
 }
 function fleeFish(f) { f.state = 'flee'; f.ft = rr(1.2, 2); f.cool = rr(3, 5); if (FS.lure) f.hd = Math.atan2(f.z - FS.lure.z, f.x - FS.lure.x) + rr(-0.4, 0.4); if (FS.engaged === f) FS.engaged = null; }
 function hookFish(f) {
-  const L = FS.lure, d = Math.hypot(L.x - FS.ax, L.z - ANG_Z), c = CLS[f.cls];
-  FS.hook = { f, d, th: Math.atan2(L.x - FS.ax, -(L.z - ANG_Z)), T: 45, stam: rr(...c.stam), rush: false, rt: 0.4, runDir: 1, Pr: 0, slackT: 0, tired: false, splT: 0 };
+  const L = FS.lure, d = Math.hypot(L.x - FS.ax, L.z - FS.az), c = CLS[f.cls];
+  FS.hook = { f, d, th: Math.atan2(L.x - FS.ax, -(L.z - FS.az)), T: 32, stam: rr(...c.stam), rush: false, rt: 0.4, runDir: 1, Pr: 0, slackT: 0, tired: false, splT: 0 };
   f.state = 'hooked'; FS.engaged = null; FS.mode = 'fight'; FS.hookT = 0;
   L.under = true; splash(L.x, L.z, 14, 2.6); waterRing(L.x, L.z, 1.6); shakeCam(0.08);
-  fishMsg('かかった！', 50); $('tension').classList.remove('hidden'); $('mark').classList.add('hidden');
+  fishMsg('かかった！', 50); AU.se('hook'); $('tension').classList.remove('hidden'); $('mark').classList.add('hidden');
 }
 function loseFish(text) {
   const H = FS.hook; if (H) { fleeFish(H.f); H.f.ft = 2.5; }
+  AU.se(text === '糸が切れた' ? 'snap' : 'miss');
   FS.hook = null; FS.lure = null; FS.mode = 'idle'; fishMsg(text, 80); $('tension').classList.add('hidden');
 }
 function landFish() {
   const H = FS.hook, f = H.f, u = f.unit;
   FS.fish.splice(FS.fish.indexOf(f), 1); seaG.remove(f.mesh);
   FS.hook = null; FS.lure = null; FS.mode = 'idle'; $('tension').classList.add('hidden');
-  const fx = FS.ax + Math.sin(H.th) * H.d, fz = ANG_Z - Math.cos(H.th) * H.d;
+  const fx = FS.ax + Math.sin(H.th) * H.d, fz = FS.az - Math.cos(H.th) * H.d;
   const M = instModel(u.id), holder = new THREE.Group(); holder.add(M.scene); seaG.add(holder);
   const L = (CLS[u.cls].len[0] + (CLS[u.cls].len[1] - CLS[u.cls].len[0]) * u.s) * 1.15;
   holder.userData.sc = L / M.len * (u.id === 'eel' ? 1.5 : 1); // the eel coils up while it struggles holder.scale.setScalar(0.01);
   play(M, 'Hurt', 1, 0, true); M.cur.timeScale = 0.8;
   FS.rv = { u, M, holder, L, t: 0, from: new THREE.Vector3(fx, 0, fz), to: new THREE.Vector3(FS.ax - 1.1 - L * 0.2, 2.7 + L * 0.15, ANG_Z - 2.6) };
-  splash(fx, fz, 22, 3.4); waterRing(fx, fz, 2); FS.phase = 'reveal';
+  splash(fx, fz, 22, 3.4); waterRing(fx, fz, 2); FS.phase = 'reveal'; AU.se('splash');
 }
 function stepReveal() {
   const R = FS.rv; R.t += DT; const t = R.t;
@@ -2147,7 +2304,7 @@ function stepReveal() {
     h.scale.setScalar(sc * Math.min(1, 0.4 + u)); h.rotation.set(0, Math.PI / 2, Math.sin(u * 6) * 0.3);
   } else if (t < 2.3) {
     if (!R.shown) {
-      R.shown = true; screenFlash(0.35);
+      R.shown = true; screenFlash(0.35); AU.se('catch');
       for (let i = 0; i < 16; i++) { const a = rr(0, 6.28), v = rr(1.2, 3); spawnP(R.to.x, R.to.y, R.to.z + 0.3, Math.cos(a) * v, Math.sin(a) * v, rr(0.03, 0.06), rr(0.25, 0.45), i % 3 ? '#ffffff' : CHARS[R.u.id].color, 0, 2.5); }
       const u = R.u; $('rvTag').textContent = CLS[u.cls].tag; $('rvName').textContent = CHARS[u.id].name; $('rvKg').textContent = u.kg + ' kg';
       $('rvTag').style.color = CHARS[u.id].color; $('reveal').classList.add('show');
@@ -2182,22 +2339,26 @@ function fishTick() {
   }
   if (FS.phase === 'reveal') { stepReveal(); return; }
   if (FS.phase === 'over') { if (FS.t === 110) showHaul(); return; }
+  const lastSec = Math.ceil(FS.left);
   FS.left = Math.max(0, FS.left - DT);
+  if (Math.ceil(FS.left) !== lastSec && lastSec <= 6 && lastSec > 1) AU.se('count');
   if (FS.left <= 0 && FS.mode !== 'fight') { endFishing('そこまで'); return; }
   FS.twitchT = Math.max(0, FS.twitchT - DT);
   const L = FS.lure;
   switch (FS.mode) {
     case 'idle':
-      FS.ax = clamp(FS.ax + I.h * 3.2 * DT, DECK_X0, DECK_X); FS.walkT += Math.abs(I.h) * DT;
+      walkDeck(I);
       FS.aim = damp(FS.aim, 0, 3, DT);
       if (jDown) { FS.mode = 'charge'; FS.powT = 0; FS.pow = 0; }
       break;
     case 'charge':
       FS.powT += DT; FS.pow = 1 - Math.abs(1 - (FS.powT / 0.8) % 2);
       FS.aim = clamp(FS.aim + I.h * 1.3 * DT, -0.75, 0.75);
+      if (I.pressed.K) { FS.mode = 'idle'; FS.pow = 0; break; }
       if (!J) castLure();
       break;
     case 'cast': {
+      if (jDown || I.pressed.K) { reelIn(); break; }
       FS.castT += DT; L.t = Math.min(1, FS.castT / L.T);
       L.x = lerp(L.sx, L.tx, L.t); L.z = lerp(L.sz, L.tz, L.t); L.y = lerp(2.6, 0, L.t) + Math.sin(L.t * Math.PI) * (1.2 + 1.5 * FS.pow);
       if (L.t >= 1) landLure();
@@ -2207,23 +2368,36 @@ function fishTick() {
       const E = FS.engaged;
       if (jDown) {
         if (E && E.state === 'bite') { hookFish(E); break; }
-        if (E && (E.state === 'nibble' || (E.state === 'approach' && Math.hypot(E.x - L.x, E.z - L.z) < 1.6))) { fleeFish(E); fishMsg('はやすぎた…', 60); }
+        if (E && E.state === 'nibble') fishMsg('はやすぎた…', 60);
+        reelIn(); break;
       }
+      if (I.h || I.v) { reelIn(); walkDeck(I); break; }
       if (I.pressed.K) {   // twitch: draws fish from further away, but scares a big one that is close
-        L.z += 0.25; L.x += (FS.ax - L.x) * 0.03; FS.twitchT = 1; waterRing(L.x, L.z, 0.8, 0.5);
+        L.z += 0.25; L.x += (FS.ax - L.x) * 0.03; FS.twitchT = 1; AU.se('twitch'); waterRing(L.x, L.z, 0.8, 0.5);
         for (const f of FS.fish) if (f.cls === 2 && f.state === 'wander' && Math.hypot(f.x - L.x, f.z - L.z) < 2) fleeFish(f);
         if (E && E.state === 'nibble') { fleeFish(E); fishMsg('にげた…', 50); }
-      }
-      if (J && !(E && E.state === 'bite')) {
-        const dx = FS.ax - L.x, dz = ANG_Z - 0.5 - L.z, d = Math.hypot(dx, dz);
-        if (E) { fleeFish(E); }
-        if (d < 1.3) { FS.lure = null; FS.mode = 'idle'; break; }
-        L.x += dx / d * 6 * DT; L.z += dz / d * 6 * DT;
       }
       break;
     }
     case 'fight': fightStep(I, J); break;
   }
+}
+function walkDeck(I) {
+  const n = Math.hypot(I.h, I.v) || 1, sp = 3.2 / n;
+  let x = clamp(FS.ax + I.h * sp * DT, DECK_X0, DECK_X), z = clamp(FS.az - I.v * sp * DT, ANG_Z, DECK_Z1);
+  // the fish box (x 2.15..3.05, z 0.1..0.8) plus the angler's radius
+  const bx0 = 1.85, bx1 = 3.35, bz0 = -0.2;
+  if (x > bx0 && x < bx1 && z > bz0) {
+    const pen = [x - bx0, bx1 - x, z - bz0];
+    const m = pen.indexOf(Math.min(...pen));
+    if (m === 0) x = bx0; else if (m === 1) x = bx1; else z = bz0;
+  }
+  FS.walkT += Math.hypot(x - FS.ax, z - FS.az); FS.ax = x; FS.az = z;
+}
+function reelIn() {   // the line comes straight back: a cast can be taken back at any time
+  const L = FS.lure; if (L && L.wet) waterRing(L.x, L.z, 0.7, 0.4, 0.5); if (L) AU.se('nib');
+  if (FS.engaged) fleeFish(FS.engaged);
+  FS.lure = null; FS.mode = 'idle'; $('mark').classList.add('hidden');
 }
 function stepShadows() {
   const L = FS.lure, inWater = L && L.wet && FS.mode === 'wait';
@@ -2241,7 +2415,7 @@ function stepShadows() {
         const d = Math.hypot(f.x - L.x, f.z - L.z), boost = FS.twitchT > 0 ? 1.6 : 1;
         // smaller fish keep away from a bait that a big one is circling: aim near a big shadow to get the big one
         const big = f.cls < 2 && FS.fish.some(g => g.cls === 2 && g.state === 'wander' && Math.hypot(g.x - L.x, g.z - L.z) < 3.4);
-        if (!big && d < c.notice * boost && rnd() < c.rate * DT * (FS.twitchT > 0 ? 3 : 1)) { f.state = 'approach'; FS.engaged = f; }
+        if (!big && d < c.notice * boost && rnd() < c.rate * DT * (FS.twitchT > 0 ? 3 : 1)) { f.state = 'approach'; f.at = 0; FS.engaged = f; }
       }
     } else if (f.state === 'approach' || f.state === 'nibble' || f.state === 'bite') {
       if (!inWater) { f.state = 'wander'; if (FS.engaged === f) FS.engaged = null; }
@@ -2250,14 +2424,15 @@ function stepShadows() {
         const d = Math.hypot(hx - f.x, hz - f.z), want = Math.atan2(L.z - f.z, L.x - f.x);
         f.hd += Math.atan2(Math.sin(want - f.hd), Math.cos(want - f.hd)) * Math.min(1, 4 * DT);
         if (f.state === 'approach') {
-          spd = f.spd * 1.3;
-          if (d < 0.15) { f.state = 'nibble'; f.nib = ri(...c.nib); f.nt = rr(0.5, 1.1); }
+          spd = f.spd * 2.1;
+          if ((f.at += DT) > 6) { f.state = 'wander'; f.cool = 2; FS.engaged = null; }   // never got there (hull in the way): let another fish try
+          else if (d < 0.3) { f.state = 'nibble'; f.nib = ri(...c.nib); f.nt = rr(0.35, 0.8); }
         } else {
           spd = 0; f.x = lerp(f.x, hx, 0.2); f.z = lerp(f.z, hz, 0.2);
           if (f.state === 'nibble' && (f.nt -= DT) <= 0) {
-            if (f.nib > 0) { f.nib--; L.dip = 0.22; waterRing(L.x, L.z, 0.5, 0.4, 0.5); f.nt = rr(0.6, 1.4); }
-            else { f.state = 'bite'; f.bt = c.win; L.dip = c.win; splash(L.x, L.z, 6, 1.4); waterRing(L.x, L.z, 1, 0.5); }
-          } else if (f.state === 'bite' && (f.bt -= DT) <= 0) { fleeFish(f); fishMsg('エサだけ とられた', 60); }
+            if (f.nib > 0) { f.nib--; L.dip = 0.22; AU.se('nib'); waterRing(L.x, L.z, 0.5, 0.4, 0.5); f.nt = rr(0.45, 0.95); }
+            else { f.state = 'bite'; f.bt = c.win; L.dip = c.win; AU.se('bite'); splash(L.x, L.z, 6, 1.4); waterRing(L.x, L.z, 1, 0.5); }
+          } else if (f.state === 'bite' && (f.bt -= DT) <= 0) { fleeFish(f); fishMsg('エサだけ とられた', 60); AU.se('miss'); }
         }
       }
     } else if (f.state === 'flee') {
@@ -2275,9 +2450,10 @@ function stepShadows() {
 function fightStep(I, J) {
   const H = FS.hook, f = H.f, c = CLS[f.cls];
   FS.hookT += DT;
+  if (J) AU.se('reel', H.tired ? 0.06 : 0.09);
   if (!H.tired && (H.rt -= DT) <= 0) {
     H.rush = !H.rush; H.rt = H.rush ? rr(...c.rush) : rr(...c.rest);
-    if (H.rush) { H.runDir = H.th > 0.7 ? -1 : H.th < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s); H.T += f.cls * 6; }
+    if (H.rush) { H.runDir = H.th > 0.7 ? -1 : H.th < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s); H.T += f.cls * 3; }
   }
   const P = H.tired ? 0.08 : H.rush ? H.Pr : 0.15;
   const counter = H.rush && I.h === -H.runDir, withRun = H.rush && I.h === H.runDir;
@@ -2295,9 +2471,9 @@ function fightStep(I, J) {
   if (H.rush && (H.splT -= DT) <= 0) { H.splT = 0.28; const p = fightFishPos(); splash(p.x, p.z, 3 + f.cls * 2, 1.2 + P * 2); }
   if (H.T >= 100) { loseFish('糸が切れた'); shakeCam(0.1); return; }
   if (H.slackT > c.slack * (H.tired ? 1.6 : 1)) { loseFish('にげられた'); return; }
-  if (H.d <= 1.3) landFish();
+  if (H.d <= 1.3 + (FS.az - ANG_Z)) landFish();   // landed once it reaches the hull
 }
-function fightFishPos() { const H = FS.hook; return { x: FS.ax + Math.sin(H.th) * H.d, z: ANG_Z - Math.cos(H.th) * H.d }; }
+function fightFishPos() { const H = FS.hook; return { x: FS.ax + Math.sin(H.th) * H.d, z: FS.az - Math.cos(H.th) * H.d }; }
 
 // ---------------------------------------------------------------- fishing: drawing (every frame)
 const tipW = new THREE.Vector3(), tmpV = new THREE.Vector3();
@@ -2307,12 +2483,12 @@ function fishRender(dt) {
   const by = boat.position.y;
   // angler pose
   const A = ANG, fighting = FS.mode === 'fight' && FS.hook, H = FS.hook;
-  A.g.position.set(FS.ax, DECK_Y + by, ANG_Z);
+  A.g.position.set(FS.ax, DECK_Y + by, FS.az);
   let yaw = -FS.aim;
   if (fighting) yaw = -H.th * 0.6;
-  else if (FS.lure && FS.lure.wet) yaw = -Math.atan2(FS.lure.x - FS.ax, -(FS.lure.z - ANG_Z)) * 0.8;
+  else if (FS.lure && FS.lure.wet) yaw = -Math.atan2(FS.lure.x - FS.ax, -(FS.lure.z - FS.az)) * 0.8;
   A.body.rotation.y = damp(A.body.rotation.y, yaw, 8, dt);
-  const walking = FS.mode === 'idle' && keys.size && (keys.has('left') || keys.has('right')) && game.mode === 'fish';
+  const walking = FS.mode === 'idle' && (keys.has('left') || keys.has('right') || keys.has('up') || keys.has('down')) && game.mode === 'fish';
   const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
   A.legL.rotation.x = damp(A.legL.rotation.x, sw, 14, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 14, dt);
   A.body.position.y = walking ? Math.abs(Math.sin(perfT * 11)) * 0.04 : Math.sin(perfT * 2) * 0.01;
@@ -2324,7 +2500,7 @@ function fishRender(dt) {
   A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, FS.mode === 'cast' ? 30 : 10, dt);
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
-  const reeling = keys.has('J') && (fighting || (FS.mode === 'wait'));
+  const reeling = keys.has('J') && fighting;
   A.reel.rotation.x += reeling ? dt * 18 : 0;
   A.armL.rotation.x = damp(A.armL.rotation.x, 1.15 + (reeling ? Math.sin(perfT * 18) * 0.15 : 0) + (FS.mode === 'charge' ? 1.1 : 0), 12, dt);
   A.armR.rotation.x = damp(A.armR.rotation.x, 1.05 + (FS.mode === 'charge' ? 1.1 : 0), 12, dt);
@@ -2347,11 +2523,11 @@ function fishRender(dt) {
   } else fishLine.visible = false;
   // aim marker while charging
   aimRing.visible = FS.mode === 'charge';
-  if (aimRing.visible) { const d = 3.6 + 11 * FS.pow; aimRing.position.set(clamp(FS.ax + Math.sin(FS.aim) * d, POND.x0 - 1, POND.x1 + 1), 0.22, clamp(ANG_Z - Math.cos(FS.aim) * d, POND.z0 - 1, POND.z1)); }
+  if (aimRing.visible) { const d = 3.6 + 11 * FS.pow; aimRing.position.set(clamp(FS.ax + Math.sin(FS.aim) * d, POND.x0 - 1, POND.x1 + 1), 0.22, clamp(FS.az - Math.cos(FS.aim) * d, POND.z0 - 1, POND.z1)); }
   // shadows
   for (const f of FS.fish) {
     let x = f.x, z = f.z, hd = f.hd;
-    if (f.state === 'hooked' && H) { const p = fightFishPos(); x = f.x = p.x; z = f.z = p.z; hd = f.hd = Math.atan2(p.z - ANG_Z, p.x - FS.ax) + Math.sin(perfT * 9) * 0.25; }
+    if (f.state === 'hooked' && H) { const p = fightFishPos(); x = f.x = p.x; z = f.z = p.z; hd = f.hd = Math.atan2(p.z - FS.az, p.x - FS.ax) + Math.sin(perfT * 9) * 0.25; }
     const wig = f.state === 'nibble' || f.state === 'bite' ? Math.sin(perfT * 16) * 0.12 : Math.sin(perfT * 4 + f.len * 7) * 0.06;
     f.mesh.position.set(x, 0.21, z); f.mesh.rotation.y = -(hd + wig);
     f.mesh.material.opacity = f.a * (f.state === 'flee' ? 0.8 : 1) * 0.85;
@@ -2360,22 +2536,22 @@ function fishRender(dt) {
   const show = (el, on, p) => { el.classList.toggle('hidden', !on); if (on) { V.copy(p).project(camera); el.style.left = (V.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - V.y) / 2 * innerHeight + 'px'; } };
   const biting = L && FS.engaged && FS.engaged.state === 'bite' && FS.mode === 'wait';
   show($('mark'), biting && game.mode === 'fish', V.set(L ? L.x : 0, 0.75, L ? L.z : 0).clone());
-  show($('gauge'), FS.mode === 'charge' && game.mode === 'fish', V.set(FS.ax, DECK_Y + 2.3, ANG_Z).clone());
+  show($('gauge'), FS.mode === 'charge' && game.mode === 'fish', V.set(FS.ax, DECK_Y + 2.3, FS.az).clone());
   if (FS.mode === 'charge') $('gauge').firstChild.style.transform = 'scaleX(' + FS.pow.toFixed(3) + ')';
   // reveal camera / timer / tension / help
   if (game.mode === 'fish') {
     const left = Math.ceil(FS.left); $('fTimer').lastChild.textContent = left; $('fTimer').classList.toggle('low', left <= 10 && FS.phase === 'play');
     if (fighting) {
-      $('fDist').firstChild.textContent = Math.max(0, H.d - 1.3).toFixed(1);
+      $('fDist').firstChild.textContent = Math.max(0, H.d - 1.3 - (FS.az - ANG_Z)).toFixed(1);
       const tb = $('tBar'); tb.lastChild.style.transform = 'scaleX(' + (H.T / 100).toFixed(3) + ')';
       tb.classList.toggle('hot', H.T > 78); tb.classList.toggle('slack', H.T < 10);
       const hint = H.tired ? 'よわってきた　<kbd>J</kbd>で巻きあげる' : H.rush ? '<kbd>' + (H.runDir > 0 ? 'A' : 'D') + '</kbd>で反対に引く' : H.T < 10 ? 'ゆるんでいる　<kbd>J</kbd>で巻く' : '';
       if ($('tHintF').dataset.h !== hint) { $('tHintF').dataset.h = hint; $('tHintF').innerHTML = hint; }
     }
-    const help = FS.phase !== 'play' ? '' : FS.mode === 'idle' ? '<span><kbd>A</kbd><kbd>D</kbd>いどう</span><span><kbd>J</kbd>ながおしで投げる</span>'
-      : FS.mode === 'charge' ? '<span><kbd>A</kbd><kbd>D</kbd>ねらう</span><span><kbd>J</kbd>はなして投げる</span>'
+    const help = FS.phase !== 'play' ? '' : FS.mode === 'idle' ? '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>いどう</span><span><kbd>J</kbd>ながおしで投げる</span>'
+      : FS.mode === 'charge' ? '<span><kbd>A</kbd><kbd>D</kbd>ねらう</span><span><kbd>J</kbd>はなして投げる</span><span><kbd>K</kbd>やめる</span>'
       : FS.mode === 'fight' ? '<span><kbd>J</kbd>ながおしで巻く</span><span>魚と反対に<kbd>A</kbd><kbd>D</kbd></span>'
-      : '<span>ウキがしずんだら<kbd>J</kbd></span><span><kbd>J</kbd>ながおしで戻す</span><span><kbd>K</kbd>さそう</span>';
+      : '<span>ウキがしずんだら<kbd>J</kbd></span><span><kbd>K</kbd>さそう</span><span><kbd>J</kbd>もどす</span>';
     const fh = $('fHelp'); if (fh.dataset.h !== help) { fh.dataset.h = help; fh.innerHTML = help; fh.classList.toggle('hidden', !help); }
   }
 }
@@ -2385,7 +2561,7 @@ const TEAM = { on: false, me: [], cpu: [], kos: 0, best: null };
 function buildCpuTeam() {
   const mine = TEAM.me.reduce((a, u) => a + unitPower(u), 0), target = Math.max(0.45, mine * 0.88);
   const team = []; let pw = 0;
-  while ((pw < target || !team.length) && team.length < 8) { const u = makeUnit(rollSpecies(), rnd() ** 1.5); team.push(u); pw += unitPower(u); }
+  while ((pw < target || !team.length) && team.length < 10) { const u = makeUnit(rollSpecies(), rnd() ** 1.5); team.push(u); pw += unitPower(u); }
   return team;
 }
 function showHaul() {
@@ -2466,7 +2642,7 @@ function enterTitle() {
   game.mode = 'title'; $('title').classList.remove('hidden'); setTitleOpt(game.tOpt || 0);
 }
 function toTitle() { fadeThen(enterTitle); }
-function setTitleOpt(i) { game.tOpt = (i + 2) % 2; document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt)); }
+function setTitleOpt(i) { if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = (i + 2) % 2; document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt)); }
 function titleGo() {
   if (game.tOpt === 0) { game.mode = 'loading'; startFishing(); }
   else { game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('beach'); TEAM.on = false; game.selMode = 'free'; game.pick = 0; enterSelect(); }); }
@@ -2499,7 +2675,7 @@ function camTarget() {
   if (seaG.visible) {
     if (game.mode === 'title' || (game.mode === 'loading' && !TEAM.on)) { const a = 0.5 + Math.sin(perfT * 0.06) * 0.5; return { x: Math.sin(a) * 15 - 4, y: 5.6, z: Math.cos(a) * 15 + 1, look: 0.9, lz: -1, lx: -4.6 }; }
     if (FS.rv && FS.rv.t < 2.3) { const p = FS.rv.to, dist = 5.8 + FS.rv.L * 1.6, ox = 0.3 + FS.rv.L * 0.3; return { x: p.x + ox, y: p.y + dist * 0.3, z: p.z + dist, look: p.y - 0.1, lz: p.z, lx: p.x + ox }; }
-    const x = FS.ax * 0.7; return { x, y: 7.4, z: 7.6, look: 0.4, lz: -7, lx: x };
+    const x = FS.ax * 0.7, bz = (FS.az - ANG_Z) * 0.8; return { x, y: 7.4, z: 7.6 + bz, look: 0.4, lz: -7 + bz, lx: x };
   }
   if (!F1 || game.mode === 'select' || game.mode === 'loading' && !F1) return { x: 0.2, y: 1.75, z: 6.6, look: 1.2 };
   const mid = (F1.x + F2.x) / 2, sep = Math.abs(F1.x - F2.x);
@@ -2540,8 +2716,20 @@ function render(dt) {
   if (DEBUG && dbg.boxes && F1) drawBoxes();
 }
 let acc = 0, last = performance.now();
+let musicMode = null;
+function updateMusic() {
+  const m = game.mode, base = m === 'pause' ? game.prev : m;
+  if (m !== musicMode) {
+    if (m === 'result') AU.se($('resBig').textContent === 'あなたの勝ち' ? 'win' : 'lose');
+    musicMode = m;
+  }
+  const want = { title: 'title', select: 'title', fish: 'sea', haul: 'sea', intro: 'battle', fight: 'battle', ko: 'battle', timeup: 'battle', result: null }[base];
+  if (want !== undefined) AU.playTrack(want);
+  AU.duck(m === 'pause');
+}
 function frame(now) {
   requestAnimationFrame(frame);
+  updateMusic();
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1;
   acc += dt * n0;
@@ -2559,10 +2747,10 @@ const dbg = DEBUG ? (window.__dbg = {
   force(side, key) { const F = side ? F2 : F1, O = side ? F1 : F2; if (key === 'T') { if (throwOk(F, O)) startThrow(F, O); } else startMove(F, O, key); },
   place(x1, x2) { F1.x = x1; F2.x = x2; faceTo(F1, F2); faceTo(F2, F1); for (const F of [F1, F2]) { F.yaw = F.facing * Math.PI / 2; syncRoot(F); } snapCam(); },
   sel: i => setSel(i), CHARS, MODELS,
-  get FS() { return FS; }, get TEAM() { return TEAM; }, CLS, SPECIES, makeUnit, startFishing, showHaul, haulGo, enterTitle, titleGo, uiKey,
+  AU, get FS() { return FS; }, get TEAM() { return TEAM; }, CLS, SPECIES, makeUnit, startFishing, showHaul, haulGo, enterTitle, titleGo, uiKey,
   render: () => render(DT),
   hookTest(id, s, d) { FS.phase = 'play'; FS.left = 60; const f = spawnFish(true); f.id = id; f.unit = makeUnit(id, s); f.cls = SPECIES[id].cls;
-    FS.lure = { x: FS.ax, z: ANG_Z - d, y: 0, wet: true, dip: 0 }; FS.mode = 'wait'; hookFish(f); },
+    FS.lure = { x: FS.ax, z: FS.az - d, y: 0, wet: true, dip: 0 }; FS.mode = 'wait'; hookFish(f); },
 }) : null;
 function drawBoxes() {
   const cv = $('dbgc'); if (cv.width !== innerWidth) { cv.width = innerWidth; cv.height = innerHeight; }
