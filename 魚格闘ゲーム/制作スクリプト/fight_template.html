@@ -375,7 +375,7 @@ window.addEventListener('error', e => { $('error').textContent = String(e.messag
 // ================================================================== settings
 const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
-const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4;
+const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_SPEED = 1.25, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 const IDS = ['puffer', 'shark', 'marlin', 'eel', 'angler', 'piranha', 'flyfish', 'mola', 'lionfish', 'catfish'];
 const THUMBS = { puffer: '__THUMB_PUFFER__', shark: '__THUMB_SHARK__', marlin: '__THUMB_MARLIN__', eel: '__THUMB_EEL__', angler: '__THUMB_ANGLER__', piranha: '__THUMB_PIRANHA__', flyfish: '__THUMB_FLYFISH__', mola: '__THUMB_MOLA__', lionfish: '__THUMB_LIONFISH__', catfish: '__THUMB_CATFISH__' };
 
@@ -1063,15 +1063,17 @@ function instModel(id) {
   return { id, scene: sc, mixer, acts, bones, mats, w: new Map(), from: new Map(), cur: null, curName: '', curLoop: false, u: 1, c0: 1, fade: 0, clips: base.clips, len: base.len };
 }
 // a caught fish's own stats: size scales the body (and every box with it), weight class scales stamina and bite
+// how big each fish is next to the others, roughly as in life (a shark dwarfs a piranha), squeezed so every match still fits the screen
+const SIZE = { shark: 1.35, marlin: 1.2, mola: 1.25, catfish: 1.15, eel: 1.0, angler: 0.9, lionfish: 0.8, puffer: 0.8, piranha: 0.75, flyfish: 0.75 };
 function unitDef(id, u) {
-  const b = CHARS[id], k = u ? u.k : 1, d = Object.assign({}, b);
-  if (!u) return d;
+  const b = CHARS[id], k = (SIZE[id] || 1) * (u ? u.k : 1), d = Object.assign({}, b);
   for (const key of ['scale', 'hover', 'lie', 'shadow', 'crouch', 'push']) d[key] = b[key] * k;
   d.hurt = Object.fromEntries(Object.entries(b.hurt).map(([q, v]) => [q, v * k]));
-  d.hp = u.hpMax; d.atk = (b.atk || 1) * u.atkMul;
+  if (u) { d.hp = u.hpMax; d.atk = (b.atk || 1) * u.atkMul; }
   d.moves = {};
   for (const [key, m] of Object.entries(b.moves)) {
     const c = Object.assign({}, m);
+    if (m.range) c.range = m.range * (0.4 + 0.6 * k);   // the CPU swings from about as far as the move now reaches
     c.hits = m.hits.map(h => Object.assign({}, h, { ox: h.ox * k, oy: h.oy * k, r: h.r * k }));
     if (m.hold) c.hold = Object.assign({}, m.hold, { ox: m.hold.ox * k, oy: m.hold.oy * k });
     d.moves[key] = c;
@@ -1922,7 +1924,15 @@ const AU = (() => {
 const KEYMAP = { KeyQ: 'camL', KeyE: 'camR', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I' };
 const keys = new Set(), pressQ = [];
 addEventListener('pointerdown', () => AU.unlock());
-addEventListener('pointermove', e => { if ((e.buttons & 1) && game.mode === 'fish') FS.dragDX += e.movementX; });
+const aimRay = new THREE.Raycaster(), aimPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), aimHit = new THREE.Vector3();
+addEventListener('pointermove', e => {
+  if (game.mode !== 'fish') return;
+  if (FS.mode === 'aim' && !(e.buttons & 1)) {
+    aimRay.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
+    if (aimRay.ray.intersectPlane(aimPlane, aimHit)) { FS.aimX = aimHit.x; FS.aimZ = aimHit.z; FS.aimKeys = false; aimClamp(); }
+  } else if (e.buttons & 1) FS.dragDX += e.movementX;
+});
+addEventListener('pointerdown', e => { if (game.mode === 'fish' && FS.phase === 'play' && e.button === 0 && FS.mode === 'aim' && e.target.tagName === 'CANVAS') pressQ.push('J'); });
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
   if (k || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') e.preventDefault();
@@ -1978,7 +1988,7 @@ function roundLogic() {
     if (game.t === 0 && game.annNext) { $('vs').classList.add('hidden'); announce(game.annNext, '', 66); game.annNext = null; }
     if (game.t === 72) { announce('ファイト', '', 40); game.mode = 'fight'; }
   } else if (game.mode === 'fight') {
-    if (++game.timerF >= 60) { game.timerF = 0; game.timer--; if (game.timer <= 0) timeUp(); }
+    if (++game.timerF >= 60 * BATTLE_SPEED) { game.timerF = 0; game.timer--; if (game.timer <= 0) timeUp(); }
   } else if (game.mode === 'ko' || game.mode === 'timeup') {
     const W = game.winner;
     if (W && game.t > 70 && W.state !== 'win' && NEUTRAL.includes(W.state)) { W.state = 'win'; W.crouching = false; play(W.M, 'Win', 1, 0.2, true); }
@@ -2343,7 +2353,7 @@ function splash(x, z, n, power) {
 // ---------------------------------------------------------------- fishing state
 const FS = { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, powT: 0, lure: null, fish: [], hook: null, haul: [],
   rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: START.z, cam: 0, camS: 0, dragDX: 0, walkHd: 0, walking: false,
-  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss' };
+  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss', lastAX: null, lastAZ: null, aimKeys: false };
 const FISH_N = 22;
 function spawnFish(first) {
   const id = rollSpecies(), c = CLS[SPECIES[id].cls], s = rnd() ** 1.5;
@@ -2413,35 +2423,52 @@ function aimStep(f) {   // the marker circles the fish, in and out a little: big
   if (inHull(x, z, 0.9)) { const h = Math.atan2(x - FS.ax, -(z - FS.az)); for (let k = 0; k < 60 && inHull(x, z, 0.9); k++) { x += Math.sin(h) * 0.3; z -= Math.cos(h) * 0.3; } }
   FS.aimX = x; FS.aimZ = z; FS.aimQ = baitSpot(f, x, z);
 }
-function castLure() {
-  const f = FS.target;
-  let tx, tz, h;
-  if (f) {   // the bait lands where the marker was against the fish: the fish swims on while it flies, so does the spot
-    const lead = f.spd * (0.35 + 0.25 * clamp((Math.hypot(FS.aimX - FS.ax, FS.aimZ - FS.az) - 3.6) / 11, 0, 1));
-    tx = FS.aimX + Math.cos(f.hd) * lead; tz = FS.aimZ + Math.sin(f.hd) * lead; h = Math.atan2(tx - FS.ax, -(tz - FS.az));
+const AIM_MIN = 3.4, AIM_MAX = 15;
+function aimClamp() {   // keep the cursor on open water, within casting range
+  let dx = FS.aimX - FS.ax, dz = FS.aimZ - FS.az, d = Math.hypot(dx, dz) || 1;
+  const k = clamp(d, AIM_MIN, AIM_MAX) / d; FS.aimX = FS.ax + dx * k; FS.aimZ = FS.az + dz * k;
+  const h = Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));
+  for (let i = 0; i < 60 && inHull(FS.aimX, FS.aimZ, 0.9); i++) { FS.aimX += Math.sin(h) * 0.3; FS.aimZ -= Math.cos(h) * 0.3; }
+}
+function startAim() {
+  FS.mode = 'aim'; AU.se('move');
+  const ok = FS.lastAX !== null && Math.hypot(FS.lastAX - FS.ax, FS.lastAZ - FS.az) <= AIM_MAX && Math.hypot(FS.lastAX - FS.ax, FS.lastAZ - FS.az) >= AIM_MIN;
+  if (ok) { FS.aimX = FS.lastAX; FS.aimZ = FS.lastAZ; }   // where the last cast went, if it is still in reach
+  else { FS.aimX = FS.ax + Math.sin(FS.camS) * 8; FS.aimZ = FS.az - Math.cos(FS.camS) * 8; }
+  aimClamp();
+}
+function moveAim(I) {   // W/S away / toward, A/D across, as the camera sees it; the view swings round to follow
+  if (I.h || I.v) {
+    const h = FS.camS, n = Math.hypot(I.h, I.v);
+    FS.aimX += (I.h * Math.cos(h) + I.v * Math.sin(h)) / n * 7 * DT; FS.aimZ += (I.h * Math.sin(h) - I.v * Math.cos(h)) / n * 7 * DT;
+    FS.aimKeys = true;
   }
-  else { h = FS.camS; [tx, tz] = landPoint(h, 0.4); }
+  aimClamp();
+  if (FS.aimKeys) FS.cam = FS.camS + wrapA(Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az)) - FS.camS);
+}
+function castLure() {
+  const f = null, tx = FS.aimX, tz = FS.aimZ, h = Math.atan2(tx - FS.ax, -(tz - FS.az));
+  FS.lastAX = tx; FS.lastAZ = tz;
   const sx = FS.ax + Math.sin(h) * 0.6, sz = FS.az - Math.cos(h) * 0.6, d = Math.hypot(tx - FS.ax, tz - FS.az);
   FS.pow = clamp((d - 3.6) / 11, 0, 1); FS.aim = wrapA(h - FS.camS);
-  FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false, fish: f, q: FS.aimQ };
+  FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false };
   FS.mode = 'cast'; FS.castT = 0; AU.se('cast');
 }
 function landLure() {
   const L = FS.lure; L.wet = true; L.x = L.tx; L.z = L.tz; FS.mode = 'wait';
   splash(L.x, L.z, 10, 2); waterRing(L.x, L.z, 1.2); AU.se('plop');
-  const T = L.fish;
-  if (T && T.state === 'wander' && FS.fish.includes(T)) {   // the aimed fish judges where the bait fell (it has moved on a little meanwhile)
-    const q = L.q, c = CLS[T.cls];
-    if (q === 'spook') {   // a splash on its head: it bolts, and the fish around it go too
-      fleeFish(T); fishMsg('ちかすぎて にげた', 60); AU.se('miss');
-      for (const g of FS.fish) if (g !== T && g.state === 'wander' && Math.hypot(g.x - L.x, g.z - L.z) < 3.5) fleeFish(g);
-    }
-    else if (rnd() < (q === 'good' ? c.come : q === 'side' ? c.side : 0)) { T.state = 'approach'; T.at = 0; FS.engaged = T; }
-    else { T.cool = 2.5; fishMsg(q === 'side' ? '気づかれなかった' : 'ずれた', 50); }
+  // every fish judges where the bait fell: just in front of its nose it comes, beside it maybe, on its head it bolts
+  const near = FS.fish.filter(f => f.state === 'wander' && f.a > 0.8).map(f => ({ f, q: baitSpot(f, L.x, L.z), d: Math.hypot(f.x - L.x, f.z - L.z) }));
+  const spooked = near.filter(n => n.q === 'spook');
+  if (spooked.length) {   // a splash on a fish's head: it bolts, and the fish around it go too
+    fishMsg('ちかすぎて にげた', 60); AU.se('miss');
+    for (const n of near) if (n.d < 3.5) fleeFish(n.f);
+    return;
   }
-  for (const f of FS.fish) {   // a splash right on top of another fish scares it
-    const d = Math.hypot(f.x - L.x, f.z - L.z), c = CLS[f.cls];
-    if (f !== T && f.state === 'wander' && d < c.wary * 0.6) fleeFish(f);
+  for (const n of near.filter(n => n.q !== 'miss').sort((a, b) => a.d - b.d)) {
+    const c = CLS[n.f.cls];
+    if (rnd() < (n.q === 'good' ? c.come : c.side)) { n.f.state = 'approach'; n.f.at = 0; FS.engaged = n.f; break; }
+    n.f.cool = 2.5;
   }
 }
 function fleeFish(f) { f.state = 'flee'; f.ft = rr(1.2, 2); f.cool = rr(3, 5); if (FS.lure) f.hd = Math.atan2(f.z - FS.lure.z, f.x - FS.lure.x) + rr(-0.4, 0.4); if (FS.engaged === f) FS.engaged = null; }
@@ -2535,9 +2562,12 @@ function fishTick() {
       walkDeck(I);
       FS.aim = damp(FS.aim, 0, 3, DT);
       FS.skipT = Math.max(0, FS.skipT - DT);
-      if (I.pressed.K && FS.target) { FS.skip = FS.target; FS.skipT = 1.2; FS.target = null; AU.se('move'); }
-      { const prev = FS.target; FS.target = pickTarget(); if (FS.target !== prev) FS.aimT = rr(0, 6); }
-      if (FS.target) { FS.aimT += DT; aimStep(FS.target); }
+      FS.target = null;
+      if (jDown) startAim();
+      break;
+    case 'aim':
+      if (I.pressed.K) { FS.mode = 'idle'; AU.se('move'); break; }
+      moveAim(I);
       if (jDown) castLure();
       break;
     case 'cast': {
@@ -2589,7 +2619,8 @@ function stepShadows() {
         const d = Math.hypot(f.x - L.x, f.z - L.z), boost = FS.twitchT > 0 ? 1.6 : 1;
         // smaller fish keep away from a bait that a big one is circling: aim near a big shadow to get the big one
         const big = f.cls < 2 && FS.fish.some(g => g.cls === 2 && g.state === 'wander' && Math.hypot(g.x - L.x, g.z - L.z) < 3.4);
-        if (!big && d < c.notice * boost && rnd() < c.rate * DT * (FS.twitchT > 0 ? 3 : 1)) { f.state = 'approach'; f.at = 0; FS.engaged = f; }
+        const ahead = Math.abs(wrapA(Math.atan2(L.z - f.z, L.x - f.x) - f.hd)) < c.cone + 0.3;
+        if (!big && ahead && d < c.notice * boost && rnd() < c.rate * DT * (FS.twitchT > 0 ? 3 : 1)) { f.state = 'approach'; f.at = 0; FS.engaged = f; }
       }
     } else if (f.state === 'approach' || f.state === 'nibble' || f.state === 'bite') {
       if (!inWater) { f.state = 'wander'; if (FS.engaged === f) FS.engaged = null; }
@@ -2635,15 +2666,16 @@ function fightStep(I, J) {
       H.ph = 'rush'; H.rt = rr(...c.rush) + 0.2;
       const rel = wrapA(H.th - H.h0); H.runDir = rel > 0.7 ? -1 : rel < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s);
       AU.se('bite'); shakeCam(0.04 + f.cls * 0.02);
+      if (J) H.T += 14 + 8 * f.cls;   // reeling when it bolts: a jolt on the line
     } else { H.ph = 'calm'; H.rt = rr(...c.rest) + 0.3; }
   }
   H.rush = H.ph === 'rush';
   const P = H.tired ? 0.08 : H.rush ? H.Pr : 0.15;
   if (H.rush) {
-    if (J) { H.T += (110 + 30 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
+    if (J) { H.T += (150 + 40 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
     else { H.T = damp(H.T, 22, 3, DT); H.d += (1.3 + 0.9 * f.cls) * DT; }   // let it run: safe, but it takes line
     H.slackT = 0;
-  } else if (J) { H.T = damp(H.T, 30 + 18 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; H.slackT = 0; }
+  } else if (J) { H.T = damp(H.T, 40 + 22 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; H.slackT = 0; }
   else { H.T = damp(H.T, 10, 3, DT); if (H.ph === 'calm') H.slackT += DT; }
   H.T = clamp(H.T, 0, 100);
   if (H.d >= 18) { loseFish('糸を出しきった'); return; }
@@ -2722,7 +2754,7 @@ function fishRender(dt) {
   else if (FS.rv) yaw = -FS.rv.h;   // faces the camera for the catch photo
   else if (FS.lure && FS.lure.wet) yaw = -Math.atan2(FS.lure.x - FS.ax, -(FS.lure.z - FS.az));
   else if (walking) yaw = -FS.walkHd;
-  else if (FS.target && FS.mode === 'idle') yaw = -Math.atan2(FS.target.x - FS.ax, -(FS.target.z - FS.az));
+  else if (FS.mode === 'aim') yaw = -Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));
   A.body.rotation.y = dampA(A.body.rotation.y, yaw, 8, dt);
   const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
   A.legL.rotation.x = damp(A.legL.rotation.x, sw, 14, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 14, dt);
@@ -2764,8 +2796,8 @@ function fishRender(dt) {
     const r = 0.9 + TG.len * 0.75, pu = 1 + Math.sin(perfT * 4) * 0.04;
     aimRing.position.set(TG.x, 0.22, TG.z); aimRing.scale.set(r * pu, 1, r * pu); aimRing.material.opacity = 0.45;
   }
-  aimDot.visible = aimRing.visible;
-  if (aimDot.visible) { aimDot.position.set(FS.aimX, 0.23, FS.aimZ); aimDot.material.color.set(FS.aimQ === 'good' ? '#ffd23f' : FS.aimQ === 'spook' ? '#ff4f4f' : '#ffffff'); aimDot.scale.setScalar(FS.aimQ === 'good' ? 1.25 : 1); }
+  aimDot.visible = FS.mode === 'aim' && FS.phase === 'play' && game.mode === 'fish';
+  if (aimDot.visible) { aimDot.position.set(FS.aimX, 0.23, FS.aimZ); aimDot.material.color.set('#ffd23f'); aimDot.scale.setScalar(1 + Math.sin(perfT * 6) * 0.06); }
   // shadows
   for (const f of FS.fish) {
     let x = f.x, z = f.z, hd = f.hd;
@@ -2796,9 +2828,11 @@ function fishRender(dt) {
     let main = '', sub = '', now = false;
     if (FS.phase === 'play') {
       if (FS.mode === 'idle') {
-        main = FS.target ? (FS.aimQ === 'good' ? K('J') + 'いま投げる' : '輪が黄色になったら' + K('J')) : '魚影のほうを向こう';
-        now = FS.target && FS.aimQ === 'good';
-        sub = '<span>' + K('W') + K('A') + K('S') + K('D') + 'いどう</span><span>' + K('Q') + K('E') + '視点</span>' + (FS.target ? '<span>' + K('K') + 'ほかの魚</span>' : '');
+        main = K('J') + 'ねらう';
+        sub = '<span>' + K('W') + K('A') + K('S') + K('D') + 'いどう</span><span>' + K('Q') + K('E') + '視点</span>';
+      } else if (FS.mode === 'aim') {
+        main = K('J') + '投げる'; now = true;
+        sub = '<span>' + K('W') + K('A') + K('S') + K('D') + '投げる場所</span><span>' + K('K') + 'やめる</span>';
       } else if (FS.mode === 'cast' || FS.mode === 'wait') {
         if (biting) { main = K('J') + 'いま！'; now = true; }
         else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('J');
@@ -3007,12 +3041,12 @@ function frame(now) {
   requestAnimationFrame(frame);
   updateMusic();
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;   // the first frame's stamp can be earlier than the load time
-  const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1;
-  acc += dt * n0;
+  const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1, sp = BATTLE_MODES.includes(game.mode) ? BATTLE_SPEED : 1;
+  acc += dt * n0 * sp;
   let n = 0;
-  while (acc >= DT && n < 6 * n0) { acc -= DT; n++; tick(); }
-  if (acc > DT * 6) acc = 0;
-  render(dt);
+  while (acc >= DT && n < 8 * n0) { acc -= DT; n++; tick(); }
+  if (acc > DT * 8) acc = 0;
+  render(dt * sp);
 }
 
 // ================================================================== debug
