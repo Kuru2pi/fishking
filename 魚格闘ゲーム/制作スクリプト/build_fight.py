@@ -6,17 +6,17 @@ characters the page uses and embedded as woff2.
 
 usage: python3 build_fight.py <template.html> <three_vendor_dir> <glb_dir> <thumb_dir> <out.html> <font_medium> <font_bold> [prop_dir] [--debug]
   (prop_dir is only read when the template still has __PROP_*__ placeholders)
-  glb_dir   = folder with the ten <fish>.glb
+  glb_dir   = folder with one <fish>.glb for every __GLB_<FISH>__ in the template
+  うた/     = next to the template: title.m4a sea.m4a battle.m4a (made by sing.py)
   prop_dir  = (optional 8th arg) folder with palm.glb rock.glb boat.glb hut.glb; default: ../props next to glb_dir
   thumb_dir = folder with the same names as .png
   --debug   = also expose window.__dbg for automated testing
 """
-import base64, io, os, sys
+import base64, io, os, re, sys
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 debug = "--debug" in sys.argv
 template, three_dir, glb_dir, thumb_dir, out, font_m, font_b = args[:7]
-FISH = ["puffer", "shark", "marlin", "eel", "angler", "piranha", "flyfish", "mola", "lionfish", "catfish"]
 PROPS = ["palm", "rock", "boat", "hut"]
 
 
@@ -51,6 +51,7 @@ def subset_font(path, chars):
 
 
 html = read(template)
+FISH = [m.lower() for m in re.findall(r"__GLB_([A-Z0-9]+)__", html)]   # every fish the page asks for
 chars = "".join(sorted(set(html) | set(chr(c) for c in range(0x20, 0x7f)) | set("0123456789…・　")))
 
 three = read(os.path.join(three_dir, "build", "three.module.js"))
@@ -67,6 +68,9 @@ for f in FISH:
     g = b64file(os.path.join(glb_dir, f + ".glb"))
     subs.append(("__GLB_%s__" % f.upper(), "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
     subs.append(("__THUMB_%s__" % f.upper(), "data:image/png;base64," + b64file(os.path.join(thumb_dir, f + ".png"))))
+
+for k in re.findall(r"__VOX_([A-Z]+)__", html):   # the sung tracks (sing.py) sit in うた/ next to the template
+    subs.append(("__VOX_%s__" % k, b64file(os.path.join(os.path.dirname(os.path.abspath(template)), "うた", k.lower() + ".m4a"))))
 
 prop_dir = os.path.join(os.path.dirname(os.path.abspath(glb_dir)), "props") if len(args) < 8 else args[7]
 for f in (PROPS if "__PROP_" in html else []):   # the stage props are built in the page itself now

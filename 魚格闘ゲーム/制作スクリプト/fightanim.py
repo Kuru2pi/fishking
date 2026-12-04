@@ -34,6 +34,19 @@ for _f in ("piranha", "flyfish", "lionfish", "catfish"):
                      pecs=("pec.L", "pec.R"), dorsal="dorsal", lure=[])
 ROLES["mola"] = dict(body="body", front=["head"], back=["tail1"], tail="clavus", jaw="jaw", pecs=("pec.L", "pec.R"),
                      dorsal="dorsal", anal="anal", lure=[])
+# 第3弾（fishkit.py で作った 20 種）：動きは「土台の魚」から全部借り、足りない技を「借りる魚」から 1 つ足す
+KITS = {
+    "clown": ("lionfish", None, []), "aji": ("piranha", None, []), "kawahagi": ("piranha", "lionfish", ["Counter", "CounterHit"]),
+    "madai": ("shark", None, []), "ishidai": ("shark", "piranha", ["Leap"]), "buri": ("marlin", None, []),
+    "hata": ("shark", "mola", ["Press"]), "tuna": ("marlin", "shark", ["Tackle"]), "shiira": ("marlin", "piranha", ["Leap"]),
+    "napoleon": ("mola", "shark", ["Tackle"]),
+    "ayu": ("flyfish", None, []), "yamame": ("piranha", None, []), "oikawa": ("lionfish", None, []), "trout": ("marlin", None, []),
+    "bass": ("shark", None, []), "koi": ("mola", "marlin", ["Rising"]), "snakehead": ("piranha", "shark", ["Grab", "Thrash"]),
+    "arapaima": ("shark", None, []), "sturgeon": ("catfish", None, []), "gar": ("marlin", "piranha", ["Rush"]),
+}
+for _f in KITS:
+    ROLES[_f] = dict(body="body", front=["head"], back=["tail1", "tail2"], tail="tail_fin", jaw="jaw",
+                     pecs=("pec.L", "pec.R"), dorsal="dorsal", anal="anal", lure=[])
 SIZE = {"puffer": 1.0, "shark": 1.7, "marlin": 1.4, "eel": 1.6, "angler": 1.1, "piranha": 0.9, "flyfish": 1.3,
         "mola": 0.9, "lionfish": 1.0, "catfish": 1.5}
 # constant pose offsets added to every clip made with stance=True (fighting stance)
@@ -54,6 +67,9 @@ STANCE = {
     "lionfish": {("dorsal", "rot", 0): -4, ("pec.L", "rot", 0): -6, ("pec.R", "rot", 0): -6},
     "catfish": {},
 }
+for _f in KITS:
+    SIZE[_f] = 1.5 if _f in ("gar", "sturgeon", "snakehead") else 1.3
+    STANCE[_f] = {}
 
 
 class Rig:
@@ -1086,8 +1102,37 @@ def export(path):
 
 if FISH == "puffer":
     add_puffer_markers()
+CLIPS = {"puffer": clips_puffer, "shark": clips_shark, "marlin": clips_marlin, "eel": clips_eel,
+         "angler": clips_angler, "piranha": clips_piranha, "flyfish": clips_flyfish, "mola": clips_mola,
+         "lionfish": clips_lionfish, "catfish": clips_catfish}
+
+
+def clips_kit(r):
+    base, extra, want = KITS[r.fish]
+    if extra:
+        CLIPS[extra](r)
+    keep = set(want)
+    n0 = len(r.made)
+    CLIPS[base](r)
+    keep |= {a.name for a in r.made[n0:]}
+    for a in list(bpy.data.actions):   # drop what the extra fish made but this one does not use
+        if a.name not in keep:
+            bpy.data.actions.remove(a)
+    nla = arm.animation_data.nla_tracks   # one muted track per action left
+    for tr in list(nla):
+        nla.remove(tr)
+    for a in bpy.data.actions:
+        tr = nla.new()
+        tr.name = a.name
+        tr.strips.new(a.name, 0, a)
+        tr.mute = True
+
+
 r = Rig(FISH)
-{"puffer": clips_puffer, "shark": clips_shark, "marlin": clips_marlin, "eel": clips_eel,
+if FISH in KITS:
+    clips_kit(r)
+else:
+  {"puffer": clips_puffer, "shark": clips_shark, "marlin": clips_marlin, "eel": clips_eel,
  "angler": clips_angler, "piranha": clips_piranha, "flyfish": clips_flyfish, "mola": clips_mola,
  "lionfish": clips_lionfish, "catfish": clips_catfish}[FISH](r)
 for a in bpy.data.actions:

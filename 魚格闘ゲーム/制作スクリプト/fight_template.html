@@ -125,7 +125,7 @@
   #brand .lbl { margin-top: 2px; }
   #info { position: fixed; right: var(--gap); top: min(46%, calc(100% - 384px)); transform: translateY(-50%); width: 340px; padding: 26px 28px 24px; display: grid; gap: 18px; box-sizing: border-box; }
   #foe:not(.hidden) + #info { top: calc(var(--gap) + 128px); transform: none; }   /* team pick: the info card sits under the opponent card */
-  #iName { font-size: 32px; font-weight: 900; font-style: italic; letter-spacing: .04em; line-height: 1.2; }
+  #iName { font-size: var(--nfs, 32px); font-weight: 900; font-style: italic; letter-spacing: .04em; line-height: 1.2; }
   #iType { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--y); }
   #iDesc { font-size: 13px; line-height: 1.7; white-space: pre-line; min-height: 3.4em; }
   .stats { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 12px; color: var(--sub); }
@@ -258,6 +258,15 @@
   .pick .pmt { height: 3px; margin-top: 2px; } .pick .pmt i { background: var(--sp); }
   #roster.many .pick { padding: 4px 6px 6px; }
   #roster.many .pick img { width: 80px; height: 38px; }
+  /* フリー対戦：30 種を海・川に分けて 5 列。名前は右のカードに大きく出すので、ここは絵だけ */
+  #lcol.dex { width: 344px; }
+  #roster.dex { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #roster.dex .pick { width: auto; padding: 5px 2px 6px; }
+  #roster.dex .pick span { display: none; }
+  #roster.dex .pick img { width: 58px; height: 36px; }
+  .secH { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--sub); letter-spacing: .08em; }
+  #roster .secH { justify-self: start; padding: 4px 16px 5px; color: #fff; }
+  #recGrid .secH { padding-top: 6px; }
   #foe { position: fixed; right: var(--gap); top: var(--gap); width: 340px; padding: 14px 24px 15px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; }
   #foe img { width: 80px; height: 50px; object-fit: contain; transform: scaleX(-1); }
   #foe .lbl:first-child { color: var(--r); font-weight: 900; font-style: italic; letter-spacing: .06em; }
@@ -294,7 +303,10 @@
 
   /* ---------- records ---------- */
   #records .box { gap: 14px; }
-  #recGrid { margin: 6px 0 2px; gap: 14px 10px; }
+  #recGrid { display: grid; grid-template-columns: repeat(5, 168px); gap: 6px 8px; margin: 2px 0; }
+  #recGrid .rc { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; align-items: center; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  #recGrid .rc img { grid-row: span 2; width: 52px; height: 32px; object-fit: contain; }
+  #recGrid .rc span { font-size: 10px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
   #recGrid .no img { filter: brightness(0) invert(1); opacity: .14; }
   #recGrid .no { color: var(--sub); }
   #error { position: fixed; left: var(--gap); right: var(--gap); bottom: 90px; color: #ff8a80; font-size: 13px; white-space: pre-wrap; }
@@ -361,7 +373,8 @@
     <div class="logo">フィシュキング</div>
     <div class="lbl tsub">釣った魚で、たたかう。</div>
     <div id="tMenu">
-      <div class="opt on">あそぶ<span class="lbl">60秒釣って、その魚たちで勝ちぬき戦</span></div>
+      <div class="opt on">海であそぶ<span class="lbl">60秒釣って、その魚たちで勝ちぬき戦</span></div>
+      <div class="opt">川であそぶ<span class="lbl">川の魚だけが釣れる</span></div>
       <div class="opt">フリー対戦<span class="lbl">釣ったことのある魚で1対1</span></div>
       <div class="opt mini">きろく</div>
       <div class="opt mini">せってい</div>
@@ -415,7 +428,7 @@
 <div id="records" class="overlay"><div class="card box">
   <div class="big" style="font-size:28px">きろく</div>
   <div id="recSum" class="lbl"></div>
-  <div class="hgrid" id="recGrid" style="--cols:5"></div>
+  <div id="recGrid"></div>
   <div class="acts"><button id="bRecBack"><kbd>Esc</kbd>もどる</button></div>
 </div></div>
 <canvas id="dbgc" class="hidden"></canvas>
@@ -423,6 +436,9 @@
 <div id="loading">読み込み中…</div>
 <div id="error"></div>
 
+<script id="vox_title" type="application/octet-stream">__VOX_TITLE__</script>
+<script id="vox_sea" type="application/octet-stream">__VOX_SEA__</script>
+<script id="vox_battle" type="application/octet-stream">__VOX_BATTLE__</script>
 <script id="glb_puffer" type="application/octet-stream">__GLB_PUFFER__</script>
 <script id="glb_shark" type="application/octet-stream">__GLB_SHARK__</script>
 <script id="glb_marlin" type="application/octet-stream">__GLB_MARLIN__</script>
@@ -433,6 +449,26 @@
 <script id="glb_mola" type="application/octet-stream">__GLB_MOLA__</script>
 <script id="glb_lionfish" type="application/octet-stream">__GLB_LIONFISH__</script>
 <script id="glb_catfish" type="application/octet-stream">__GLB_CATFISH__</script>
+<script id="glb_clown" type="application/octet-stream">__GLB_CLOWN__</script>
+<script id="glb_aji" type="application/octet-stream">__GLB_AJI__</script>
+<script id="glb_kawahagi" type="application/octet-stream">__GLB_KAWAHAGI__</script>
+<script id="glb_madai" type="application/octet-stream">__GLB_MADAI__</script>
+<script id="glb_ishidai" type="application/octet-stream">__GLB_ISHIDAI__</script>
+<script id="glb_buri" type="application/octet-stream">__GLB_BURI__</script>
+<script id="glb_hata" type="application/octet-stream">__GLB_HATA__</script>
+<script id="glb_tuna" type="application/octet-stream">__GLB_TUNA__</script>
+<script id="glb_shiira" type="application/octet-stream">__GLB_SHIIRA__</script>
+<script id="glb_napoleon" type="application/octet-stream">__GLB_NAPOLEON__</script>
+<script id="glb_ayu" type="application/octet-stream">__GLB_AYU__</script>
+<script id="glb_yamame" type="application/octet-stream">__GLB_YAMAME__</script>
+<script id="glb_oikawa" type="application/octet-stream">__GLB_OIKAWA__</script>
+<script id="glb_trout" type="application/octet-stream">__GLB_TROUT__</script>
+<script id="glb_bass" type="application/octet-stream">__GLB_BASS__</script>
+<script id="glb_koi" type="application/octet-stream">__GLB_KOI__</script>
+<script id="glb_snakehead" type="application/octet-stream">__GLB_SNAKEHEAD__</script>
+<script id="glb_arapaima" type="application/octet-stream">__GLB_ARAPAIMA__</script>
+<script id="glb_sturgeon" type="application/octet-stream">__GLB_STURGEON__</script>
+<script id="glb_gar" type="application/octet-stream">__GLB_GAR__</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -446,9 +482,9 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '4.8';
-const SET = { music: 7, se: 8, voice: 2, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0 };
-try { Object.assign(SET, JSON.parse(localStorage.getItem('fk_settings') || '{}')); } catch (e) { /* storage may be off */ }
+const VERSION = '4.9';
+const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0, sv: 2 };
+try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
 const SPEEDS = [1, 1.25, 1.5], battleSpeed = () => SPEEDS[SET.speed] || 1.25;
 const unlocked = id => !!SET.all || !!(REC[id] && REC[id].n > 0);   // free play: caught at least once (or the debug switch)
@@ -460,8 +496,10 @@ function addRecord(u) {
   try { localStorage.setItem('fk_records', JSON.stringify(REC)); } catch (e) { /* ignore */ }
   return first ? 'はじめて釣った' : best ? 'きろく更新' : '';
 }
-const IDS = ['puffer', 'shark', 'marlin', 'eel', 'angler', 'piranha', 'flyfish', 'mola', 'lionfish', 'catfish'];
-const THUMBS = { puffer: '__THUMB_PUFFER__', shark: '__THUMB_SHARK__', marlin: '__THUMB_MARLIN__', eel: '__THUMB_EEL__', angler: '__THUMB_ANGLER__', piranha: '__THUMB_PIRANHA__', flyfish: '__THUMB_FLYFISH__', mola: '__THUMB_MOLA__', lionfish: '__THUMB_LIONFISH__', catfish: '__THUMB_CATFISH__' };
+const IDS = ['puffer', 'shark', 'marlin', 'eel', 'angler', 'piranha', 'flyfish', 'mola', 'lionfish', 'catfish',
+  'clown', 'aji', 'kawahagi', 'madai', 'ishidai', 'buri', 'hata', 'tuna', 'shiira', 'napoleon', 'ayu', 'yamame', 'oikawa', 'trout', 'bass', 'koi', 'snakehead', 'arapaima', 'sturgeon', 'gar'];
+const THUMBS = { puffer: '__THUMB_PUFFER__', shark: '__THUMB_SHARK__', marlin: '__THUMB_MARLIN__', eel: '__THUMB_EEL__', angler: '__THUMB_ANGLER__', piranha: '__THUMB_PIRANHA__', flyfish: '__THUMB_FLYFISH__', mola: '__THUMB_MOLA__', lionfish: '__THUMB_LIONFISH__', catfish: '__THUMB_CATFISH__',
+  clown: '__THUMB_CLOWN__', aji: '__THUMB_AJI__', kawahagi: '__THUMB_KAWAHAGI__', madai: '__THUMB_MADAI__', ishidai: '__THUMB_ISHIDAI__', buri: '__THUMB_BURI__', hata: '__THUMB_HATA__', tuna: '__THUMB_TUNA__', shiira: '__THUMB_SHIIRA__', napoleon: '__THUMB_NAPOLEON__', ayu: '__THUMB_AYU__', yamame: '__THUMB_YAMAME__', oikawa: '__THUMB_OIKAWA__', trout: '__THUMB_TROUT__', bass: '__THUMB_BASS__', koi: '__THUMB_KOI__', snakehead: '__THUMB_SNAKEHEAD__', arapaima: '__THUMB_ARAPAIMA__', sturgeon: '__THUMB_STURGEON__', gar: '__THUMB_GAR__' };
 
 let seed = (Date.now() & 0xffff) | 1;
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -722,6 +760,71 @@ const CHARS = {
     },
   },
 };
+// ------------------------------------------------------------------ 第3弾の 20 種（海 10・川 10）
+// 体の形は fishkit.py。技は「土台の魚」の技をそのまま借り、必殺技を 1 つだけ別の魚から借りることがある（from）。
+// 大きさ（scale）と当たりの箱（hurt）は、読み込んだ模型の寸法から決める（L = 画面での体長）
+const KIT = {
+  clown:    { base: 'lionfish', L: 1.05, name: 'クマノミ', color: '#ef7a22', type: 'カウンタータイプ', stats: [2, 3, 3], desc: 'イソギンチャクのように構えて、\n受けた攻撃をはね返す。', sn: { S1: 'ヒレの舞', S2: 'イソギンチャク返し', SU: 'クマノミ乱舞' } },
+  aji:      { base: 'piranha', L: 1.3, name: 'アジ', color: '#7f9ea3', type: 'ラッシュタイプ', stats: [2, 5, 2], desc: '小さくて速い。\n群れで休まず攻めたてる。', sn: { S1: '群れアタック', S2: 'とびはね', SU: 'アジの大群' } },
+  kawahagi: { base: 'piranha', L: 1.1, name: 'カワハギ', color: '#a8916a', type: 'カウンタータイプ', stats: [2, 4, 2], desc: 'エサ取り名人。\n攻撃をかわして、すかさず返す。', from: { S2: 'lionfish' }, sn: { S1: 'おちょぼかみ', S2: 'かわし返し', SU: 'エサどろぼう' } },
+  madai:    { base: 'shark', L: 1.75, name: 'マダイ', color: '#e2667a', type: 'パワータイプ', stats: [4, 3, 3], desc: '魚の王さま。\n重いかみつきと突進で押しきる。', sn: { S1: 'めでたいタックル', S2: 'かみつき投げ', SU: '大漁ラッシュ' } },
+  ishidai:  { base: 'shark', L: 1.65, name: 'イシダイ', color: '#3a3a40', type: 'パワータイプ', stats: [4, 3, 3], desc: 'サザエもかみくだくアゴ。\nとびかかって上からかみつく。', from: { S2: 'piranha' }, sn: { S1: 'しまもようタックル', S2: 'サザエくだき', SU: '石割りラッシュ' } },
+  buri:     { base: 'marlin', L: 1.85, name: 'ブリ', color: '#3d7f9e', type: 'スピードタイプ', stats: [3, 5, 3], desc: '出世魚。\n速い突進で一気に間合いをつめる。', sn: { S1: '出世ダッシュ', S2: 'ライジングブリ', SU: 'ブリおこし' } },
+  hata:     { base: 'shark', L: 1.75, name: 'ハタ', color: '#8a5a3c', type: 'パワータイプ', stats: [5, 2, 3], desc: '岩かげのぬし。\n大きな体で上からのしかかる。', from: { S2: 'mola:S1' }, sn: { S1: '岩かげタックル', S2: 'ずっしりプレス', SU: 'まるのみラッシュ' } },
+  tuna:     { base: 'marlin', L: 2.9, name: 'マグロ', color: '#2d3f73', type: 'スピードタイプ', stats: [4, 5, 3], desc: '海の弾丸。\n止まらない突進で押しまくる。', from: { S1: 'shark' }, sn: { S1: 'マグロ特急', S2: 'ライジングマグロ', SU: '大回遊' } },
+  shiira:   { base: 'marlin', L: 2.7, name: 'シイラ', color: '#d6c13a', type: 'スカイタイプ', stats: [3, 5, 3], desc: '水面を跳ねるハンター。\n高く跳んで上から襲う。', from: { S2: 'piranha' }, sn: { S1: '水面ダッシュ', S2: 'ジャンプアタック', SU: '金色の連撃' } },
+  napoleon: { base: 'mola', L: 2.6, name: 'ナポレオンフィッシュ', color: '#3fa79a', type: 'タンクタイプ', stats: [5, 1, 3], desc: '大きなコブ頭のぬし。\nどっしり構えて体当たり。', from: { S2: 'shark:S1' }, sn: { S1: 'コブ頭プレス', S2: 'ナポレオン突進', SU: 'ぬしの大回転' } },
+  ayu:      { base: 'flyfish', L: 1.3, name: 'アユ', color: '#a3a067', type: 'スカイタイプ', stats: [2, 4, 4], desc: '清流をのぼる。\n空中でもう一度ジャンプできる。', sn: { S1: 'なわばり風', S2: '清流のぼり', AS: '急流ダイブ', SU: '天然遡上' } },
+  yamame:   { base: 'piranha', L: 1.3, name: 'ヤマメ', color: '#8a7f62', type: 'ラッシュタイプ', stats: [3, 5, 2], desc: '渓流の女王。\nすばやく何度もかみつく。', sn: { S1: '渓流ラッシュ', S2: 'とびつき', SU: 'ヤマメの群れ' } },
+  oikawa:   { base: 'lionfish', L: 1.2, name: 'オイカワ', color: '#d9644e', type: 'カウンタータイプ', stats: [2, 4, 3], desc: '婚姻色のヒレで舞う。\n構えて受けた攻撃をはね返す。', sn: { S1: '婚姻色の舞', S2: 'カウンター', SU: '虹色乱舞' } },
+  trout:    { base: 'marlin', L: 1.7, name: 'ニジマス', color: '#d9798a', type: 'スピードタイプ', stats: [3, 5, 3], desc: '虹色の体。\n足が速く、突進で切りこむ。', sn: { S1: 'レインボーダッシュ', S2: '虹のぼり', SU: '虹色連撃' } },
+  bass:     { base: 'shark', L: 1.7, name: 'ブラックバス', color: '#5d7a3a', type: 'パワータイプ', stats: [4, 3, 3], desc: '大きな口でなんでものみこむ。\nかみついて振り回す。', sn: { S1: 'バスタックル', S2: 'まるのみ投げ', SU: 'ビッグマウスラッシュ' } },
+  koi:      { base: 'mola', L: 1.8, name: 'コイ', color: '#e05a3a', type: 'タンクタイプ', stats: [4, 2, 3], desc: 'がまん強い。\n滝をのぼる勢いで突き上げる。', from: { S2: 'marlin' }, sn: { S1: 'コイのぼりプレス', S2: '滝のぼり', SU: '登竜門' } },
+  snakehead:{ base: 'piranha', L: 1.85, name: 'ライギョ', color: '#5a5a3e', type: 'ラッシュタイプ', stats: [4, 4, 2], desc: '池のギャング。\nかみついたら離さない。', from: { S2: 'shark' }, sn: { S1: 'ライギョラッシュ', S2: 'かみつき振り回し', SU: '池のギャング' } },
+  arapaima: { base: 'shark', L: 3.0, name: 'ピラルク', color: '#b5463a', type: 'パワータイプ', stats: [5, 2, 3], desc: '大昔からいる巨大魚。\n赤い尾で重い一撃。', sn: { S1: 'アマゾンタックル', S2: 'まるのみ投げ', SU: '古代魚ラッシュ' } },
+  sturgeon: { base: 'catfish', L: 2.9, name: 'チョウザメ', color: '#8a96a0', type: '地震タイプ', stats: [4, 2, 4], desc: '川底をゆらして足元をねらう。\n泥が当たると動きがにぶる。', sn: { S1: '川底ならし', S2: '泥はね', SU: '古代の地震' } },
+  gar:      { base: 'marlin', L: 3.0, name: 'アリゲーターガー', color: '#6f7d4a', type: 'スピードタイプ', stats: [4, 4, 5], desc: 'ワニのような長い口。\n遠くからかみつく。', beak: 1, from: { S1: 'piranha' }, sn: { S1: 'ワニぐちラッシュ', S2: 'ライジングガー', SU: 'ワニぐち千本' } },
+};
+{
+  const dup = v => Array.isArray(v) ? v.map(dup) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dup(x)])) : v;
+  const walk = (v, f) => { if (Array.isArray(v)) v.forEach(x => walk(x, f)); else if (v && typeof v === 'object') { f(v); Object.values(v).forEach(x => walk(x, f)); } };
+  const linked = m => m.counter ? ['CT'] : m.grab ? [m.grab.to] : [];   // follow-up moves a special starts
+  for (const [id, K] of Object.entries(KIT)) {
+    const B = CHARS[K.base], d = dup(B);
+    Object.assign(d, { name: K.name, color: K.color, type: K.type, desc: K.desc, stats: K.stats, kit: K });
+    d.ai = Object.assign({}, B.ai); delete d.ai.healer;
+    for (const [slot, src] of Object.entries(K.from || {})) {
+      const [fid, fslot] = src.split(':'), m = dup(CHARS[fid].moves[fslot || slot]);
+      for (const k of linked(d.moves[slot])) delete d.moves[k];
+      for (const k of linked(m)) d.moves[k] = dup(CHARS[fid].moves[k]);
+      d.moves[slot] = m;
+      if (m.counter) d.ai.counter = 1;
+      if (m.grab) d.ai.grappler = 1;
+      if (d.ai.aa === slot && !m.jump) d.ai.aa = 'H';
+      if (d.ai.ender === slot && !m.hits.length && !m.fire) d.ai.ender = 'S1';
+    }
+    for (const [k, n] of Object.entries(K.sn)) if (d.moves[k]) d.moves[k].name = n;
+    const BONE = { bill_tip: K.beak ? 'bill_tip' : 'mouth_tip', fan_tipL: 'mouth_tip', spine_tip: 'mouth_tip' };
+    walk(d.moves, o => { if (o.bone && BONE[o.bone]) o.bone = BONE[o.bone]; delete o.poison; });
+    for (const k of ['cL', 'cH']) for (const h of d.moves[k].hits) h.oy = Math.max(h.oy, 0.12);   // 細い魚はしゃがむと口が地面に近すぎる
+    if (d.mouth === 'head') d.mouth = 'mouth_tip';
+    CHARS[id] = d;
+  }
+}
+// 第3弾の魚は模型の寸法から大きさと当たりの箱を決める（模型は頭が +z、上が +y、根元の骨が原点）
+// 技の届く距離や当たりの大きさは土台の魚のもの。体長の比 q を SIZE に入れて、unitDef でまとめて伸び縮みさせる
+function fitKit(id, def, box) {
+  const sc = def.kit.L / (box.max.z - box.min.z), top = box.max.y * sc, bot = -box.min.y * sc;
+  const B = CHARS[def.kit.base], bb = MODELS[def.kit.base].box, q = def.kit.L / ((bb.max.z - bb.min.z) * B.scale * (SIZE[def.kit.base] || 1));
+  def.scale = sc;
+  // 細い魚でも当たりの箱は低くしすぎない（低すぎると相手の攻撃が頭の上を通りぬける）
+  const r = Math.sqrt(def.kit.L), y1 = Math.max(top * 0.85, 0.3 * r), y0 = Math.max(bot * 0.9, 0.25 * r);
+  def.hurt = { x0: box.min.z * sc * 0.8, x1: box.max.z * sc * 0.92, y0: -y0, y1, cy1: y1 * 0.65 };
+  def.hover = Math.max(bot, y0) + 0.2; def.lie = Math.max(0.3, bot * 0.8); def.shadow = def.kit.L * 0.75; def.crouch = Math.min(0.26, y1 * 0.5);
+  for (const k of ['scale', 'hover', 'lie', 'shadow', 'crouch']) def[k] /= q;
+  for (const k in def.hurt) def.hurt[k] /= q;
+  def.push = B.push * (SIZE[def.kit.base] || 1); SIZE[id] = q;
+}
 for (const [k, d] of Object.entries(CHARS)) d.id = k;
 const CANCEL = { L: ['L', 'H', 'cL', 'cH', 'S1', 'S2', 'SU'], cL: ['cL', 'L', 'S1', 'S2', 'SU'], H: ['S1', 'S2', 'SU'] };
 
@@ -1130,6 +1233,8 @@ async function loadModel(id) {
   });
   const sz = box.getSize(new THREE.Vector3());
   M.len = Math.max(sz.x, sz.y, sz.z);
+  M.box = box;
+  if (CHARS[id].kit) fitKit(id, CHARS[id], box);
   MODELS[id] = M;
   prepMoves(CHARS[id], M);
 }
@@ -1877,6 +1982,7 @@ const AU = (() => {
   try { muted = localStorage.getItem('fk_mute') === '1'; } catch (e) { /* storage may be off */ }
   const VOL = { master: 0.9 };
   const lv = { music: () => 0.64 * SET.music / 10, se: () => 1.25 * SET.se / 10, voice: () => 0.5 * SET.voice / 10, crowd: () => 0.6 * SET.crowd / 10 };
+  const VOX = {};
   function init(c) {
     if (ctx) return;
     ctx = c || new (window.AudioContext || window.webkitAudioContext)();
@@ -1888,6 +1994,12 @@ const AU = (() => {
     crowdBus = ctx.createGain(); crowdBus.gain.value = lv.crowd();
     for (const b of [musicBus, seBus, voiceBus, crowdBus]) b.connect(master);
     master.connect(comp); comp.connect(ctx.destination);
+    // the sung part of each tune (made by sing.py): one loop long, started with the loop
+    for (const k of ['title', 'sea', 'battle']) {
+      const el = document.getElementById('vox_' + k); if (!el) continue;
+      try { const b = Uint8Array.from(atob(el.textContent.replace(/\s/g, '')), c => c.charCodeAt(0));
+        ctx.decodeAudioData(b.buffer).then(buf => { VOX[k] = buf; }, () => {}); } catch (e) { /* no song */ }
+    }
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -1953,10 +2065,7 @@ const AU = (() => {
       comp(st, c, t, d, out) { if (st === 0 || st === 3 || st === 6 || st === 10) for (const n of c.q) osc('square', hz(c.root + 36 + n), t, d * 0.8, 0.022, out, { a: 0.003, dec: 0.1, lp: 1800 }); },
       drums(st, t, out) { if (st % 4 === 0 || st === 14) kick(t, 0.4, out); if (st === 4 || st === 12) snare(t, 0.16, out); if (st % 2 === 0) hat(t, 0.05, out); } },
   };
-  // lyrics, very quiet under the tune: one kana per 16th note ('.' holds, '-' stops)
-  TRACKS.title.lyr = { 4: 'さ . . . か . . . な . さ . か . な .', 5: 'つ - - - て . . . た . た . か . う .' };
-  TRACKS.sea.lyr = { 0: 'つ . れ . - - つ . れ . さ . . . か .', 1: 'な . . . - - - - - - - - - - - -', 4: 'つ . れ . - - つ . れ . さ . . . か .', 5: 'な . . . - - - - - - - - - - - -' };
-  TRACKS.battle.lyr = { 4: 'さ . か . な . - - さ . か . な . - -', 5: 'さ . か . な . - - さ . か . な . - -', 6: 'た . た . か . え . さ . か . な . - -', 7: 'さ . . . か . . . な . . . - - - -' };
+  // lyrics: sung by a recorded voice (sing.py writes the words); the old buzz singer below is kept but unused
   const parseLyr = (L, mel) => {
     const out = [];
     for (const b of Object.keys(L).map(Number).sort((x, y) => x - y)) L[b].trim().split(/\s+/).forEach((tk, i) => {
@@ -1975,7 +2084,7 @@ const AU = (() => {
     if (cur) { for (const g of [cur.g, cur.v]) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.6); setTimeout(() => g.disconnect(), 900); } cur = null; }
     if (!name) return;
     const fadeIn = out => { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.5); g.connect(out); return g; };
-    cur = { T: TRACKS[name], g: fadeIn(musicBus), v: fadeIn(voiceBus), step: 0, t: ctx.currentTime + 0.08 };
+    cur = { T: TRACKS[name], g: fadeIn(musicBus), v: fadeIn(voiceBus), step: 0, t: ctx.currentTime + 0.08, name };
     if (!timer) timer = setInterval(() => pump(), 25);
   }
   function pump(horizon) {
@@ -1987,7 +2096,7 @@ const AU = (() => {
       const s = cur.step % T.steps, st = s % 16, c = T.ch[Math.floor(s / 16)], t = cur.t, out = cur.g;
       T.bass(st, c, t, d, out); T.comp(st, c, t, d, out); T.drums(st, t, out);
       for (const n of T.mel) if (n.s === s) osc(T.lead, hz(n.m), t, n.len * d * 0.92, T.leadVol, out, { a: 0.01, dec: 0.12, lp: T.leadLp });
-      for (const y of T.ly) if (y.s === s) sing(y.k, hz(y.m), t, y.len * d, cur.v);
+      if (s === 0 && VOX[cur.name]) { const src = ctx.createBufferSource(); src.buffer = VOX[cur.name]; src.connect(cur.v); src.start(t); }
       cur.step++; cur.t += d;
     }
   }
@@ -2297,9 +2406,9 @@ function uiKey(code) {
   const m = game.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyJ';
   if (m === 'title') {
     const o = game.tOpt;
-    if (code === 'ArrowUp' || code === 'KeyW') setTitleOpt(o === 0 ? 2 : o === 1 ? 0 : 1);
-    else if (code === 'ArrowDown' || code === 'KeyS') setTitleOpt(o === 0 ? 1 : o === 1 ? 2 : 0);
-    else if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(code) && o >= 2) setTitleOpt(o === 2 ? 3 : 2);
+    if (code === 'ArrowUp' || code === 'KeyW') setTitleOpt(o === 0 ? 3 : o >= 3 ? 2 : o - 1);
+    else if (code === 'ArrowDown' || code === 'KeyS') setTitleOpt(o >= 3 ? 0 : o + 1);
+    else if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(code) && o >= 3) setTitleOpt(o === 3 ? 4 : 3);
     else if (ok) titleGo();
   } else if (m === 'settings') {
     const r = game.sRow;
@@ -2313,8 +2422,8 @@ function uiKey(code) {
   } else if (m === 'select') {
     if (code === 'ArrowLeft' || code === 'KeyA') setSel(game.pick - 1);
     else if (code === 'ArrowRight' || code === 'KeyD') setSel(game.pick + 1);
-    else if (code === 'ArrowUp' || code === 'KeyW') setSel(game.pick - 2);
-    else if (code === 'ArrowDown' || code === 'KeyS') setSel(game.pick + 2);
+    else if (code === 'ArrowUp' || code === 'KeyW') setSel(game.pick - (game.selMode === 'team' ? 2 : 5));
+    else if (code === 'ArrowDown' || code === 'KeyS') setSel(game.pick + (game.selMode === 'team' ? 2 : 5));
     else if (ok) decide();
     else if (code === 'Escape' && game.selMode !== 'team') { game.mode = 'loading'; toTitle(); }
   } else if (m === 'haul') {
@@ -2337,12 +2446,14 @@ $('bResume').onclick = () => pause(false); $('bQuit').onclick = () => quitToMenu
 // ---------------------------------------------------------------- select screen (free play: every species / team play: your catch)
 const preview = { root: new THREE.Group(), turn: new THREE.Group(), shadow: null, M: null };
 preview.root.add(preview.turn); scene.add(preview.root);
-const SEL_X = -0.1;
+const SEL_X = 0.12;   // 30 種の表で左の列が広がったぶん、少し右
 const selList = () => (game.selMode === 'team' ? TEAM.me : IDS.map(id => ({ id })));
 function buildSelect() {
   const r = $('roster'); r.innerHTML = '';
   r.classList.toggle('many', game.selMode === 'team' && selList().length > 6);   // up to 10 caught fish must fit on one screen
-  selList().forEach((e, i) => {
+  const dex = game.selMode !== 'team', all = selList(); r.classList.toggle('dex', dex); $('lcol').classList.toggle('dex', dex);
+  all.forEach((e, i) => {
+    if (dex && (i === 0 || SPECIES[e.id].map !== SPECIES[all[i - 1].id].map)) { const h = document.createElement('div'); h.className = 'secH card'; h.textContent = MAPS[SPECIES[e.id].map].name; r.appendChild(h); }
     const d = document.createElement('div'), lock = game.selMode !== 'team' && !unlocked(e.id); d.className = 'pick card' + (e.hpMax && e.hp <= 0 ? ' out' : '') + (lock ? ' lock' : '');
     d.innerHTML = '<img alt="" src="' + THUMBS[e.id] + '"><span>' + (lock ? '？？？' : CHARS[e.id].name) + '</span>' +
       (e.hpMax ? '<span class="kg">' + e.kg + ' kg</span><span class="php"><i style="transform:scaleX(' + (e.hp / e.hpMax).toFixed(3) + ')"></i></span>' +
@@ -2385,8 +2496,9 @@ function setSel(i) {
   document.querySelectorAll('.pick').forEach((el, k) => el.classList.toggle('on', k === game.pick));
   document.documentElement.style.setProperty('--acc', d.color);
   $('iName').textContent = lock ? '？？？' : d.name;
+  $('iName').style.setProperty('--nfs', Math.min(32, Math.floor(272 / ((lock ? 3 : d.name.length) * 1.06))) + 'px');   // 長い名前も 1 行に収める
   $('iType').textContent = lock ? 'シークレット' : e.hpMax ? e.kg + ' kg・' + CLS[e.cls].tag : d.type;
-  $('iDesc').textContent = lock ? '釣ったことのある魚だけ えらべる。\n「あそぶ」で釣ってみよう。' : d.desc;
+  $('iDesc').textContent = lock ? '釣ったことのある魚だけ えらべる。\n「' + MAPS[SPECIES[id].map].name + 'であそぶ」で釣ってみよう。' : d.desc;
   $('iStats').classList.toggle('hidden', lock); $('iMoves').classList.toggle('hidden', lock);
   if (e.hpMax) $('iHp').innerHTML = '<div class="row"><span>たいりょく</span><span>' + Math.round(e.hp) + ' / ' + e.hpMax + '</span></div><div class="hpb"><i style="transform:scaleX(' + (e.hp / e.hpMax).toFixed(3) + ')"></i></div>';
   // free play shows the species' stats; a caught fish shows its own power (its size class scales the bite)
@@ -2399,10 +2511,11 @@ function setSel(i) {
     '<span class="k"><kbd>I</kbd></span><span>' + mv.SU.name + '</span>';
   detachPreview();
   const M = MODELS[id]; preview.M = M; preview.turn.add(M.scene); silhouette(M, lock);
-  preview.root.scale.setScalar(d.scale);
-  preview.root.position.set(SEL_X, d.hover + 0.15, 0);
+  const fit = Math.min(1, 2.5 / ((M.box.max.z - M.box.min.z) * d.scale));   // 大きな魚も左右のカードにかからない大きさに
+  preview.root.scale.setScalar(d.scale * fit);
+  preview.root.position.set(SEL_X, d.hover * fit + 0.15, 0);
   preview.turn.rotation.set(0, Math.PI / 2 - 0.55, 0);
-  preview.shadow.visible = true; preview.shadow.userData.size = d.shadow * 1.05; placeShadow(preview.shadow, SEL_X, 0.15);
+  preview.shadow.visible = true; preview.shadow.userData.size = d.shadow * fit * 1.05; placeShadow(preview.shadow, SEL_X, 0.15);
   play(M, 'Idle', 1, 0, true);
 }
 function decide() {
@@ -2416,11 +2529,20 @@ function decide() {
 
 // ================================================================== fishing: 60 s on a boat, the catch becomes the team
 // size class of every species: small fish bite fast and come in easily but hit softly; big ones fight long and hit hard
+// map: どのマップで釣れるか（海 20 種・川 10 種、重なりなし）
 const SPECIES = {
   piranha: { cls: 0, kg: [0.3, 1.4] }, flyfish: { cls: 0, kg: [0.2, 0.9] }, puffer: { cls: 0, kg: [0.4, 1.8] }, lionfish: { cls: 0, kg: [0.3, 1.3] },
+  clown: { cls: 0, kg: [0.1, 0.3] }, aji: { cls: 0, kg: [0.1, 0.6] }, kawahagi: { cls: 0, kg: [0.2, 0.9] },
   eel: { cls: 1, kg: [2, 16] }, catfish: { cls: 1, kg: [3, 28] }, angler: { cls: 1, kg: [2, 22] },
+  madai: { cls: 1, kg: [1, 9] }, ishidai: { cls: 1, kg: [1, 6] }, buri: { cls: 1, kg: [3, 12] }, hata: { cls: 1, kg: [2, 25] },
   shark: { cls: 2, kg: [60, 260] }, marlin: { cls: 2, kg: [50, 320] }, mola: { cls: 2, kg: [80, 420] },
+  tuna: { cls: 2, kg: [60, 400] }, shiira: { cls: 2, kg: [8, 30] }, napoleon: { cls: 2, kg: [30, 190] },
+  ayu: { cls: 0, kg: [0.05, 0.3], map: 'river' }, yamame: { cls: 0, kg: [0.1, 0.6], map: 'river' }, oikawa: { cls: 0, kg: [0.03, 0.15], map: 'river' },
+  trout: { cls: 1, kg: [0.5, 5], map: 'river' }, bass: { cls: 1, kg: [0.5, 5], map: 'river' }, koi: { cls: 1, kg: [2, 20], map: 'river' }, snakehead: { cls: 1, kg: [1, 8], map: 'river' },
+  arapaima: { cls: 2, kg: [50, 200], map: 'river' }, sturgeon: { cls: 2, kg: [20, 150], map: 'river' }, gar: { cls: 2, kg: [20, 130], map: 'river' },
 };
+for (const sp of Object.values(SPECIES)) sp.map = sp.map || 'sea';
+const mapIds = (c, m = MAP) => Object.keys(SPECIES).filter(k => SPECIES[k].map === m && (c === undefined || SPECIES[k].cls === c));
 const CLS = [
   { tag: '小さめ', len: [0.55, 0.85], odds: 0.5, hp: 0.6, atk: 0.72, notice: 3.4, rate: 0.3, wary: 0.5, nib: [1, 2], win: 1.3, come: 0.95, side: 0.4, cone: 0.8, orbit: 2.3,
     P: [0.2, 0.32], rush: [0.4, 0.8], rest: [0.9, 1.6], stam: [1.2, 2.2], reel: 4.8, slack: 3.2, speed: [0.7, 1.2], tg: 0.45 },
@@ -2432,7 +2554,7 @@ const CLS = [
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 function rollSpecies() {
   const r = rnd(), c = r < CLS[0].odds ? 0 : r < CLS[0].odds + CLS[1].odds ? 1 : 2;
-  const ids = Object.keys(SPECIES).filter(k => SPECIES[k].cls === c); return ids[Math.floor(rnd() * ids.length)];
+  const ids = mapIds(c); return ids[Math.floor(rnd() * ids.length)];
 }
 function makeUnit(id, s) {
   const sp = SPECIES[id], c = CLS[sp.cls], kg = sp.kg[0] + (sp.kg[1] - sp.kg[0]) * s;
@@ -2448,17 +2570,68 @@ const WATER = {};
 {
   const geo = new THREE.PlaneGeometry(110, 110, 84, 84); geo.rotateX(-Math.PI / 2);
   WATER.geo = geo; WATER.base = Float32Array.from(geo.attributes.position.array);
-  seaG.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#2a97d2', roughness: 0.32, metalness: 0.04, flatShading: true })));
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: '#2b93cc', roughness: 0.4 }));
+  WATER.mat = new THREE.MeshStandardMaterial({ color: '#2a97d2', roughness: 0.32, metalness: 0.04, flatShading: true });
+  seaG.add(new THREE.Mesh(geo, WATER.mat));
+  WATER.farMat = new THREE.MeshStandardMaterial({ color: '#2b93cc', roughness: 0.4 });
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), WATER.farMat);
   far.rotation.x = -Math.PI / 2; far.position.y = -0.22; seaG.add(far);
 }
-const waveH = (x, z, t) => Math.sin(x * 0.35 + t * 1.1) * 0.08 + Math.sin(z * 0.5 - t * 0.8 + x * 0.12) * 0.06 + Math.sin((x + z) * 0.9 + t * 1.7) * 0.025;
+// ---------------------------------------------------------------- river map: the same water and boat between two green banks
+let MAP = 'sea';
+const MAPS = {
+  sea: { water: '#2a97d2', far: '#2b93cc', name: '海' },
+  river: { water: '#3d8f84', far: '#3a887e', name: '川' },
+};
+const riverG = new THREE.Group(); riverG.visible = false; seaG.add(riverG);
+{
+  const EDGE = 21;   // the fish swim inside |z| < 18
+  for (const s of [-1, 1]) {
+    const geo = new THREE.PlaneGeometry(200, 44, 100, 22); geo.rotateX(-Math.PI / 2);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), d = p.getZ(i) * s + 22;   // 0 at the water's edge, 44 far inland
+      const h = d < 1.2 ? -0.35 + d * 0.45 : 0.2 + Math.min(1, (d - 1.2) / 5) * 0.9 + Math.sin(x * 0.21) * 0.25 + Math.sin(x * 0.07 + d * 0.3) * 0.4;
+      p.setY(i, h);
+    }
+    geo.computeVertexNormals();
+    const bank = new THREE.Mesh(paint(geo, (x, y) => (y < 0.12 ? '#a39c86' : y < 0.5 ? '#79a95a' : '#6a9c4c'), 0.05), vcMat);
+    bank.position.z = s * (EDGE + 22); riverG.add(bank);
+  }
+  // cedars and round trees on the banks, a few stones at the water's edge, hills far behind
+  const cedar = (h) => { const g = new THREE.Group(); const t = solid(new THREE.CylinderGeometry(0.12, 0.16, h * 0.35, 5), '#6b4a2b'); t.position.y = h * 0.17; g.add(t);
+    for (let k = 0; k < 3; k++) { const c = solid(new THREE.ConeGeometry(h * (0.3 - k * 0.07), h * 0.42, 6), k % 2 ? '#3f7a45' : '#356c3c'); c.position.y = h * (0.42 + k * 0.2); g.add(c); } return g; };
+  const roundTree = (h) => { const g = new THREE.Group(); const t = solid(new THREE.CylinderGeometry(0.1, 0.14, h * 0.45, 5), '#7a5532'); t.position.y = h * 0.22; g.add(t);
+    const c = new THREE.Mesh(paint(jitterGeo(new THREE.IcosahedronGeometry(h * 0.32, 1), h * 0.05), (x, y) => (y > 0 ? '#5f9e4a' : '#4f8a3e'), 0.05), vcMat); c.position.y = h * 0.62; g.add(c); return g; };
+  const R = (() => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();   // fixed layout every visit
+  for (const s of [-1, 1]) for (let x = -70; x < 70; x += 3.2 + R() * 3) {
+    const z = s * (EDGE + 5 + R() * 14), t = (R() < 0.55 ? cedar : roundTree)(2.6 + R() * 2.4);
+    t.position.set(x, 1.0, z); t.rotation.y = R() * 6; riverG.add(t);
+  }
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, r = makeRock(0.35 + R() * 0.5); r.position.set(-60 + R() * 120, -0.05, s * (EDGE + 0.4 + R() * 0.8)); riverG.add(r); }
+  for (let i = 0; i < 7; i++) {
+    const hill = new THREE.Mesh(paint(jitterGeo(new THREE.IcosahedronGeometry(1, 1), 0.12), (x, y) => (y > 0.45 ? '#6f9a63' : '#5e8a55'), 0.04), vcMat);
+    hill.scale.set(22 + R() * 14, 9 + R() * 8, 14); hill.position.set(-90 + i * 30 + R() * 10, -2, -78 - R() * 10); riverG.add(hill);
+  }
+}
+function applyMap(m) {
+  MAP = m; const M = MAPS[m];
+  WATER.mat.color.set(M.water); WATER.farMat.color.set(M.far);
+  riverG.visible = m === 'river'; boatSkin.sea.visible = m === 'sea'; boatSkin.river.visible = m === 'river';
+}
+const waveH = (x, z, t) => MAP === 'river'
+  ? Math.sin(x * 0.5 - t * 1.9) * 0.045 + Math.sin(z * 0.8 + x * 0.25 - t * 1.3) * 0.03 + Math.sin((x - z) * 1.1 - t * 2.4) * 0.015   // ripples running downstream
+  : Math.sin(x * 0.35 + t * 1.1) * 0.08 + Math.sin(z * 0.5 - t * 0.8 + x * 0.12) * 0.06 + Math.sin((x + z) * 0.9 + t * 1.7) * 0.025;
 function updateWater(t) {
   const p = WATER.geo.attributes.position, a = p.array, b = WATER.base;
   for (let i = 0; i < p.count; i++) a[i * 3 + 1] = waveH(b[i * 3], b[i * 3 + 2], t);
   p.needsUpdate = true;
 }
-function makeFishingBoat() {
+// 海は白い釣り船、川は木の屋形船。形は同じなので、甲板の広さや歩ける所（BOATD）は共通
+const BOAT_STYLE = {
+  sea: { keel: '#c8463a', band: '#2f6f9e', hull: '#f4f2ec', plank: ['#c99a62', '#b98a55'], rail: '#8d6238', cabin: '#f4f2ec', roof: '#2f6f9e', win: '#36556e', lamp: '#ffd36b' },
+  river: { keel: '#3b2a20', band: '#8a3a2a', hull: '#7a5436', plank: ['#b48a5c', '#a37c50'], rail: '#4a3222', cabin: '#efe6cf', roof: '#3d3f45', win: '#c9b48c', lamp: '#e2553a' },
+};
+function makeFishingBoat(st = BOAT_STYLE.sea) {
   const g = new THREE.Group();
   const SX = 1.9, SZ = 1.9;   // stretched out from the original 10 m boat: room to walk round and to fight on
   const xs = [-5, -4.7, -3.6, -2, 0, 1.8, 3.0, 3.9, 4.6, 5.1, 5.45].map(x => x * SX);
@@ -2480,26 +2653,26 @@ function makeFishingBoat() {
     tri(c0, m(R[0][0]), new THREE.Vector3(xs[0], R[0][0].y, 0));
   }
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.add(new THREE.Mesh(paint(hg, (x, y) => (y < 0.02 ? '#c8463a' : y > 0.8 && y < 0.94 ? '#2f6f9e' : '#f4f2ec'), 0.03), vcMatD));
+  g.add(new THREE.Mesh(paint(hg, (x, y) => (y < 0.02 ? st.keel : y > 0.8 && y < 0.94 ? st.band : st.hull), 0.03), vcMatD));
   // deck: planks along the boat
   const sh = new THREE.Shape(); const n = 24;
   for (let i = 0; i <= n; i++) { const x = (-4.9 + 10.2 * i / n) * SX, w = wAt(x) * 0.96; i ? sh.lineTo(x, w) : sh.moveTo(x, w); }
   for (let i = n; i >= 0; i--) { const x = (-4.9 + 10.2 * i / n) * SX, w = wAt(x) * 0.96; sh.lineTo(x, -w); }
   const dg = new THREE.ShapeGeometry(sh, 2); dg.rotateX(Math.PI / 2);
-  const deck = new THREE.Mesh(paint(dg, (x, y, z) => (Math.floor((z + 4) / 0.32) % 2 ? '#c99a62' : '#b98a55'), 0.04), vcMatD); deck.position.y = DECK_Y; g.add(deck);
+  const deck = new THREE.Mesh(paint(dg, (x, y, z) => st.plank[Math.floor((z + 4) / 0.32) % 2 ? 0 : 1], 0.04), vcMatD); deck.position.y = DECK_Y; g.add(deck);
   // gunwale cap
   for (const s of [1, -1]) {
     const pts = []; for (let i = 0; i <= 40; i++) { const x = (-5 + 10.45 * i / 40) * SX; pts.push(new THREE.Vector3(x, sheer(x) + 0.02, wAt(x) * s * 0.99)); }
-    g.add(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.07, 4, false), '#8d6238'));
+    g.add(solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.07, 4, false), st.rail));
   }
   // cabin with windows, roof, mast and a life ring
   const CX = -3.75 * SX, CW = 2.3, CH = 1.5, CD = 2.2;
-  const cab = solid(new THREE.BoxGeometry(CW, CH, CD), '#f4f2ec'); cab.position.set(CX, DECK_Y + CH / 2, 0); g.add(cab);
-  const roof = solid(new THREE.BoxGeometry(CW + 0.35, 0.12, CD + 0.3), '#2f6f9e'); roof.position.set(CX, DECK_Y + CH + 0.06, 0); g.add(roof);
-  for (const s of [1, -1]) for (const x of [CX - 0.55, CX + 0.55]) { const w = solid(new THREE.BoxGeometry(0.72, 0.44, 0.04), '#36556e'); w.position.set(x, DECK_Y + 1.05, s * (CD / 2 + 0.01)); g.add(w); }
-  const fw = solid(new THREE.BoxGeometry(0.04, 0.46, 1.5), '#36556e'); fw.position.set(CX + CW / 2 + 0.01, DECK_Y + 1.05, 0); g.add(fw);
+  const cab = solid(new THREE.BoxGeometry(CW, CH, CD), st.cabin); cab.position.set(CX, DECK_Y + CH / 2, 0); g.add(cab);
+  const roof = solid(new THREE.BoxGeometry(CW + 0.35, 0.12, CD + 0.3), st.roof); roof.position.set(CX, DECK_Y + CH + 0.06, 0); g.add(roof);
+  for (const s of [1, -1]) for (const x of [CX - 0.55, CX + 0.55]) { const w = solid(new THREE.BoxGeometry(0.72, 0.44, 0.04), st.win); w.position.set(x, DECK_Y + 1.05, s * (CD / 2 + 0.01)); g.add(w); }
+  const fw = solid(new THREE.BoxGeometry(0.04, 0.46, 1.5), st.win); fw.position.set(CX + CW / 2 + 0.01, DECK_Y + 1.05, 0); g.add(fw);
   const mast = solid(new THREE.CylinderGeometry(0.05, 0.06, 1.9, 5), '#d9dde2'); mast.position.set(CX - 0.5, DECK_Y + CH + 1.0, 0); g.add(mast);
-  const lamp = solid(new THREE.IcosahedronGeometry(0.1, 0), '#ffd36b'); lamp.position.set(CX - 0.5, DECK_Y + CH + 2.0, 0); g.add(lamp);
+  const lamp = solid(new THREE.IcosahedronGeometry(0.1, 0), st.lamp); lamp.position.set(CX - 0.5, DECK_Y + CH + 2.0, 0); g.add(lamp);
   const lr = new THREE.Mesh(paint(new THREE.TorusGeometry(0.24, 0.07, 5, 12), (x, y) => (Math.floor((Math.atan2(y, x) + 3.2) / 0.785) % 2 ? '#f4f2ec' : '#e2574c'), 0.02), vcMat);
   lr.position.set(CX, DECK_Y + 0.62, CD / 2 + 0.03); g.add(lr);
   // fish box and rod holders
@@ -2510,8 +2683,9 @@ function makeFishingBoat() {
     blocks: [{ x0: CX - CW / 2 - 0.2, x1: CX + CW / 2, z0: -CD / 2, z1: CD / 2 }, { x0: BX - 0.45, x1: BX + 0.45, z0: BZ - 0.35, z1: BZ + 0.35 }] };
   return g;
 }
-const boat = makeFishingBoat(); seaG.add(boat);
-const BOATD = boat.userData;
+const boat = new THREE.Group(), boatSkin = { sea: makeFishingBoat(), river: makeFishingBoat(BOAT_STYLE.river) };
+boat.add(boatSkin.sea, boatSkin.river); boatSkin.river.visible = false; seaG.add(boat);
+const BOATD = boat.userData = boatSkin.sea.userData;
 // inside the hull outline (boat-local x/z), grown by m
 function inHull(x, z, m = 0) {
   if (x < BOATD.x0 - m || x > BOATD.x1 + m) return false;
@@ -3152,7 +3326,10 @@ function boatBattleRender(dt) {
 }
 
 // ---------------------------------------------------------------- result: the losing fish becomes sashimi and the winner's angler eats it
-const FLESH = { piranha: '#f0cfc0', flyfish: '#ecb9a8', puffer: '#f3efe7', lionfish: '#f4e4d8', eel: '#e9c6a4', catfish: '#f1ddcf', angler: '#f2e6dc', shark: '#efd5c9', marlin: '#e46f78', mola: '#f6f1e8' };
+const FLESH = {
+  clown: '#f3e3d6', aji: '#e9c3b4', kawahagi: '#f4ece4', madai: '#f3d6cc', ishidai: '#f1e2da', buri: '#e7a79a', hata: '#f4ebe2', tuna: '#c9404c', shiira: '#f2ddd2', napoleon: '#f3e7de',
+  ayu: '#f1e4d8', yamame: '#f0b7a0', oikawa: '#efe0d4', trout: '#ee9a7a', bass: '#f4eadf', koi: '#ecd2c6', snakehead: '#f2e9e0', arapaima: '#f3e4d6', sturgeon: '#f1e2d4', gar: '#efe2d2',
+  piranha: '#f0cfc0', flyfish: '#ecb9a8', puffer: '#f3efe7', lionfish: '#f4e4d8', eel: '#e9c6a4', catfish: '#f1ddcf', angler: '#f2e6dc', shark: '#efd5c9', marlin: '#e46f78', mola: '#f6f1e8' };
 const FEAST = { on: false, g: null, A: null, C: null, slices: [], hand: null, t: 0, x: 0, z: 1.9, ph: 'walk', i: 0, bt: 0, took: false, px: 0, pz: 0 };
 function makeSashimi(id) {
   const g = new THREE.Group(), fl = FLESH[id] || '#f1ddcf', skin = CHARS[id].color, Y = 0.56;
@@ -3343,10 +3520,10 @@ function showHaul() {
   game.mode = 'haul';
   $('fhud').classList.add('hidden');
   let big;
-  if (!FS.haul.length) { const ids = Object.keys(SPECIES).filter(k => SPECIES[k].cls === 0); FS.haul.push(makeUnit(ids[Math.floor(rnd() * ids.length)], rnd() * 0.5)); big = 'ボウズ…　おまけで 1ぴき'; }
+  if (!FS.haul.length) { const ids = mapIds(0); FS.haul.push(makeUnit(ids[Math.floor(rnd() * ids.length)], rnd() * 0.5)); big = 'ボウズ…　おまけで 1ぴき'; }
   else big = FS.haul.length + 'ひき 釣れた';
   TEAM.me = FS.haul.slice(); TEAM.kos = 0;
-  TEAM.cpu = NPC.haul.length ? NPC.haul.slice() : [makeUnit(Object.keys(SPECIES).filter(k => SPECIES[k].cls === 0)[Math.floor(rnd() * 4)], rnd() * 0.5)];   // the rival's catch
+  TEAM.cpu = NPC.haul.length ? NPC.haul.slice() : [makeUnit(mapIds(0)[Math.floor(rnd() * mapIds(0).length)], rnd() * 0.5)];   // the rival's catch
   TEAM.best = TEAM.me.reduce((a, u) => (!a || u.kg > a.kg ? u : a), null);
   $('hBig').textContent = big;
   $('hMine').innerHTML = TEAM.me.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + CHARS[u.id].name + '<span>' + u.kg + ' kg</span></div>').join('');
@@ -3432,11 +3609,15 @@ function enterTitle() {
   game.mode = 'title'; $('title').classList.remove('hidden'); setTitleOpt(game.tOpt || 0);
 }
 function toTitle() { fadeThen(enterTitle); }
-function setTitleOpt(i) { i = (i + 4) % 4; if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = i; document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt)); }
+function setTitleOpt(i) {
+  i = (i + 5) % 5; if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = i;
+  document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt));
+  if (i < 2) applyMap(i ? 'river' : 'sea');   // the scene behind the menu shows where you'll fish
+}
 function titleGo() {
-  if (game.tOpt === 0) { game.mode = 'loading'; startFishing(); }
-  else if (game.tOpt === 1) { game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('beach'); TEAM.on = false; game.selMode = 'free'; game.pick = Math.max(0, IDS.findIndex(unlocked)); enterSelect(); }); }
-  else if (game.tOpt === 2) openRecords();
+  if (game.tOpt < 2) { game.mode = 'loading'; applyMap(game.tOpt ? 'river' : 'sea'); startFishing(); }
+  else if (game.tOpt === 2) { game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('beach'); TEAM.on = false; game.selMode = 'free'; game.pick = Math.max(0, IDS.findIndex(unlocked)); enterSelect(); }); }
+  else if (game.tOpt === 3) openRecords();
   else openSettings();
 }
 $('tVer').textContent = 'ver ' + VERSION;
@@ -3494,12 +3675,15 @@ $('bPSet').onclick = () => { if (game.mode === 'pause') openSettings(); };
 // ---------------------------------------------------------------- records screen: the biggest of each species you have caught
 function openRecords() {
   game.setFrom = 'title'; game.mode = 'records'; $('title').classList.add('hidden');
-  const ids = Object.keys(SPECIES); let tot = 0, kinds = 0;
-  $('recGrid').innerHTML = ids.map(id => {
-    const r = REC[id];
-    if (!r || !r.n) return '<div class="no"><img alt="" src="' + THUMBS[id] + '">？？？<span>—</span><span>&nbsp;</span></div>';
-    tot += r.n; kinds++;
-    return '<div><img alt="" src="' + THUMBS[id] + '">' + CHARS[id].name + '<span>さいだい ' + r.best + ' kg</span><span>' + r.n + 'ひき</span></div>';
+  const ids = IDS.filter(id => SPECIES[id]); let tot = 0, kinds = 0;
+  $('recGrid').innerHTML = ['sea', 'river'].map(m => {
+    const list = ids.filter(id => SPECIES[id].map === m);
+    return '<div class="secH">' + MAPS[m].name + '　' + list.filter(id => REC[id] && REC[id].n).length + ' / ' + list.length + '</div>' + list.map(id => {
+      const r = REC[id];
+      if (!r || !r.n) return '<div class="rc no"><img alt="" src="' + THUMBS[id] + '">？？？<span>—</span></div>';
+      tot += r.n; kinds++;
+      return '<div class="rc"><img alt="" src="' + THUMBS[id] + '">' + CHARS[id].name + '<span>さいだい ' + r.best + ' kg・' + r.n + 'ひき</span></div>';
+    }).join('');
   }).join('');
   $('recSum').textContent = 'しゅるい ' + kinds + ' / ' + ids.length + '　・　ぜんぶで ' + tot + 'ひき';
   $('records').classList.add('show'); AU.se('ok');

@@ -1124,6 +1124,7 @@ def catfish():
 
 DESIGNS = {"shark": shark, "marlin": marlin, "eel": eel, "angler": angler, "piranha": piranha,
            "flyfish": flyfish, "mola": mola, "lionfish": lionfish, "catfish": catfish}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fishkit.py"), encoding="utf-8").read())   # 追加の 20 種
 
 
 # ================================================================== build scene objects
