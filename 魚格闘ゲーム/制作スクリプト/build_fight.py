@@ -69,6 +69,10 @@ for f in FISH:
     subs.append(("__GLB_%s__" % f.upper(), "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
     subs.append(("__THUMB_%s__" % f.upper(), "data:image/png;base64," + b64file(os.path.join(thumb_dir, f + ".png"))))
 
+for c in re.findall(r"__CHAR_([A-Z]+)__", html):   # people (the anglers): glb only, no thumbnail
+    g = b64file(os.path.join(glb_dir, c.lower() + ".glb"))
+    subs.append(("__CHAR_%s__" % c, "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
+
 for k in re.findall(r"__VOX_([A-Z]+)__", html):   # the sung tracks (sing.py) sit in うた/ next to the template
     subs.append(("__VOX_%s__" % k, b64file(os.path.join(os.path.dirname(os.path.abspath(template)), "うた", k.lower() + ".m4a"))))
 

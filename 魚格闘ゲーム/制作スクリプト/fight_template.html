@@ -469,6 +469,7 @@
 <script id="glb_arapaima" type="application/octet-stream">__GLB_ARAPAIMA__</script>
 <script id="glb_sturgeon" type="application/octet-stream">__GLB_STURGEON__</script>
 <script id="glb_gar" type="application/octet-stream">__GLB_GAR__</script>
+<script id="glb_fisher" type="application/octet-stream">__CHAR_FISHER__</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -482,7 +483,7 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '5.0';
+const VERSION = '5.1';
 const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0, sv: 2 };
 try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
@@ -2784,21 +2785,13 @@ function toWater(x, z, m, h) {
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 const dampA = (a, b, k, dt) => a + wrapA(b - a) * (1 - Math.exp(-k * dt));
 
+// the anglers are the Meshy model (3D素材/釣り人): a skinned body driven by the same pivots the old blocky one had.
+// Posing code turns armL / armR / legL / legR / body / rodP as before; syncAngler copies those turns onto the bones.
+const ANGLERS = [];
 function makeAngler(col = {}) {
-  const C = Object.assign({ coat: '#f2b33d', belt: '#e2574c', hat: '#3a8dff', pants: '#34506b' }, col);
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const leg = () => { const p = new THREE.Group(); const m = solid(new THREE.CylinderGeometry(0.1, 0.11, 0.48, 6).translate(0, -0.24, 0), C.pants);
-    const b = solid(new THREE.BoxGeometry(0.17, 0.12, 0.27).translate(0, -0.47, -0.03), '#2c3238'); p.add(m, b); return p; };
-  const legL = leg(), legR = leg(); legL.position.set(0.12, 0.53, 0); legR.position.set(-0.12, 0.53, 0); body.add(legL, legR);
-  const torso = solid(new THREE.CylinderGeometry(0.24, 0.3, 0.6, 8), C.coat); torso.position.y = 0.84; body.add(torso);
-  const belt = solid(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 8), C.belt); belt.position.y = 0.6; body.add(belt);
-  const head = solid(new THREE.IcosahedronGeometry(0.23, 1), '#f1c7a3'); head.position.y = 1.36; body.add(head);
-  const brim = solid(new THREE.CylinderGeometry(0.36, 0.38, 0.04, 10), C.hat); brim.position.y = 1.49; body.add(brim);
-  const crown = solid(new THREE.CylinderGeometry(0.18, 0.23, 0.2, 8), C.hat); crown.position.y = 1.6; body.add(crown);
-  for (const s of [1, -1]) { const e = solid(new THREE.BoxGeometry(0.04, 0.06, 0.03), '#1f2328'); e.position.set(s * 0.08, 1.38, -0.21); body.add(e); }
-  const arm = s => { const p = new THREE.Group(); p.add(solid(new THREE.CylinderGeometry(0.07, 0.065, 0.46, 6).translate(0, -0.23, 0), C.coat));
-    const h = solid(new THREE.IcosahedronGeometry(0.07, 0).translate(0, -0.48, 0), '#f1c7a3'); p.add(h); p.position.set(s * 0.29, 1.06, 0); return p; };
-  const armL = arm(1), armR = arm(-1); body.add(armL, armR);
+  const piv = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); return p; };
+  const legL = piv(0.1, 0.8), legR = piv(-0.1, 0.8), armL = piv(0.21, 1.27), armR = piv(-0.21, 1.27);   // moved onto the joints once the model is in
   // rod: yaw → pitch → six segments that bend
   const rodP = new THREE.Group(); rodP.position.set(0, 0.86, -0.36); body.add(rodP);
   const segs = []; let parent = rodP;
@@ -2810,7 +2803,62 @@ function makeAngler(col = {}) {
   }
   const reel = solid(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8).rotateZ(Math.PI / 2), '#d9dde2'); reel.position.set(0.06, 0.2, 0.03); segs[0].add(reel);
   const tip = new THREE.Object3D(); tip.position.y = 0.42; segs[5].add(tip);
-  return { g, body, legL, legR, armL, armR, rodP, segs, tip, reel };
+  const A = { g, body, legL, legR, armL, armR, rodP, segs, tip, reel, npc: !!col.coat, drive: [] };
+  ANGLERS.push(A); return A;
+}
+const FISHER_H = 1.74;   // standing height, hat included
+// the other angler wears red with a navy hat: recolour the texture (yellow coat → red, light-blue hat → navy)
+function npcTexture(tex) {
+  const im = tex.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  const col = new THREE.Color(), hsl = {};
+  for (let i = 0; i < p.length; i += 4) {
+    col.setRGB(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255); col.getHSL(hsl); const h = hsl.h * 360;
+    if (h > 25 && h < 58 && hsl.s > 0.4) col.setHSL(5 / 360, 0.72, hsl.l * 0.92);                       // coat
+    else if (h > 188 && h < 222 && hsl.l > 0.42) col.setHSL(216 / 360, 0.42, hsl.l * 0.4);               // hat
+    else continue;
+    p[i] = col.r * 255; p[i + 1] = col.g * 255; p[i + 2] = col.b * 255;
+  }
+  x.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.flipY = tex.flipY; t.colorSpace = tex.colorSpace; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.anisotropy = 4; return t;
+}
+let NPC_TEX = null;
+async function loadFisher() {
+  const buf = b64buf('glb_fisher');
+  for (const A of ANGLERS) {
+    const gltf = await new Promise((res, rej) => loader.parse(buf.slice(0), '', res, rej));
+    const m = gltf.scene, bones = {};
+    m.traverse(o => {
+      if (o.isMesh) {
+        o.frustumCulled = false; o.castShadow = true;
+        o.material = new THREE.MeshStandardMaterial({ map: o.material.map, roughness: 0.85, metalness: 0 });   // matte cloth, no shine
+        if (A.npc) o.material.map = NPC_TEX || (NPC_TEX = npcTexture(o.material.map));
+      }
+      if (o.isBone) bones[o.name] = o;
+    });
+    // size and face it: the model looks down +Z, the game's anglers look down -Z
+    m.rotation.y = Math.PI; m.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(m), k = FISHER_H / (box.max.y - box.min.y);
+    m.scale.setScalar(k); m.position.y = -box.min.y * k; A.body.add(m);
+    A.g.updateMatrixWorld(true);
+    const bq = A.body.getWorldQuaternion(new THREE.Quaternion()).invert(), inBody = v => A.body.worldToLocal(v);
+    const wp = b => inBody(b.getWorldPosition(new THREE.Vector3())), wq = b => bq.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion()));
+    for (const [pv, side, up, low] of [[A.armL, 1, 'Arm', 'ForeArm'], [A.armR, -1, 'Arm', 'ForeArm'], [A.legL, 1, 'UpLeg', 'Leg'], [A.legR, -1, 'UpLeg', 'Leg']]) {
+      const pick = ['Left', 'Right'].find(n => Math.sign(wp(bones[n + up]).x) === side), b = bones[pick + up];
+      pv.position.copy(wp(b)); if (pv === A.armL) A.hand = bones[pick + 'Hand'];
+      // rest: arms hang a little out from the body, legs as modelled
+      const dir = wp(bones[pick + low]).sub(pv.position).normalize();
+      const r0 = up === 'Arm' ? new THREE.Quaternion().setFromUnitVectors(dir, new THREE.Vector3(side * 0.16, -1, 0.05).normalize()) : new THREE.Quaternion();
+      A.drive.push({ pv, b, pre: wq(b.parent).invert(), post: r0.multiply(wq(b)) });
+    }
+    // the rod sits in the hands when the arms reach forward (old pose: arms at ~1.1 rad)
+    const sh = A.armL.position, reach = wp(A.hand).distanceTo(sh);
+    A.rodP.position.set(0, sh.y - Math.cos(1.1) * reach * 0.9, -Math.sin(1.1) * reach * 0.9);
+  }
+}
+const _q = new THREE.Quaternion();
+function syncAngler(A) {   // pivot turn (in body space) → bone turn (in its parent's space)
+  for (const d of A.drive) d.b.quaternion.copy(d.pre).multiply(_q.copy(d.pv.quaternion)).multiply(d.post);
 }
 const ANG = makeAngler(); seaG.add(ANG.g);
 
@@ -3853,6 +3901,7 @@ function render(dt) {
   camera.position.set(cam.x + sx, cam.y + sy, cam.z); camera.lookAt(cam.lx + sx * 0.5, cam.ly + sy * 0.5, cam.lz || 0);
   flashA = clamp(flashA - dt * 2.2, 0, 1); $('flashW').style.opacity = flashA;
   skyDome.position.copy(camera.position);
+  for (const A of ANGLERS) syncAngler(A);
   renderer.render(scene, camera);
   if (F1 && !$('hud').classList.contains('hidden')) updateHud(dt);
   if (DEBUG && dbg.boxes && F1) drawBoxes();
@@ -3919,6 +3968,7 @@ function drawBoxes() {
   try {
     for (const id of IDS) await loadModel(id);
     await loadProps();
+    await loadFisher();
     $('loading').remove();
     game.selMode = 'free';
     enterTitle();
