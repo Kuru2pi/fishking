@@ -2166,12 +2166,12 @@ const SPECIES = {
   shark: { cls: 2, kg: [60, 260] }, marlin: { cls: 2, kg: [50, 320] }, mola: { cls: 2, kg: [80, 420] },
 };
 const CLS = [
-  { tag: '小さめ', len: [0.55, 0.85], odds: 0.5, hp: 0.6, atk: 0.72, notice: 5.6, rate: 1.8, wary: 0.5, nib: [0, 1], win: 1.3,
-    P: [0.2, 0.32], rush: [0.4, 0.8], rest: [0.9, 1.6], stam: [1.2, 2.2], reel: 6.0, slack: 3.2, speed: [0.7, 1.2], tg: 0.45 },
-  { tag: 'ふつう', len: [1.0, 1.5], odds: 0.33, hp: 0.8, atk: 0.88, notice: 5.6, rate: 1.2, wary: 0.8, nib: [0, 1], win: 1.15,
-    P: [0.38, 0.52], rush: [0.6, 1.1], rest: [1.0, 1.8], stam: [3.5, 5.5], reel: 4.6, slack: 2.8, speed: [0.5, 0.9], tg: 0.7 },
-  { tag: '大物', len: [1.9, 2.8], odds: 0.17, hp: 1.0, atk: 1.0, notice: 6.2, rate: 0.9, wary: 1.2, nib: [0, 2], win: 1.0,
-    P: [0.55, 0.72], rush: [0.8, 1.5], rest: [1.1, 1.9], stam: [7, 10], reel: 3.6, slack: 2.4, speed: [0.4, 0.7], tg: 0.82 },
+  { tag: '小さめ', len: [0.55, 0.85], odds: 0.5, hp: 0.6, atk: 0.72, notice: 3.4, rate: 0.3, wary: 0.5, nib: [1, 2], win: 1.3, come: 0.95, side: 0.4, cone: 0.8, orbit: 2.3,
+    P: [0.2, 0.32], rush: [0.4, 0.8], rest: [0.9, 1.6], stam: [1.2, 2.2], reel: 4.8, slack: 3.2, speed: [0.7, 1.2], tg: 0.45 },
+  { tag: 'ふつう', len: [1.0, 1.5], odds: 0.33, hp: 0.8, atk: 0.88, notice: 3.4, rate: 0.2, wary: 0.8, nib: [1, 3], win: 1.15, come: 0.85, side: 0.25, cone: 0.65, orbit: 2.8,
+    P: [0.38, 0.52], rush: [0.6, 1.1], rest: [1.0, 1.8], stam: [3.5, 5.5], reel: 3.6, slack: 2.8, speed: [0.5, 0.9], tg: 0.7 },
+  { tag: '大物', len: [1.9, 2.8], odds: 0.17, hp: 1.0, atk: 1.0, notice: 3.8, rate: 0.1, wary: 1.2, nib: [2, 4], win: 1.0, come: 0.75, side: 0.1, cone: 0.5, orbit: 3.3,
+    P: [0.55, 0.72], rush: [0.8, 1.5], rest: [1.1, 1.9], stam: [7, 10], reel: 2.7, slack: 2.4, speed: [0.4, 0.7], tg: 0.82 },
 ];
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 function rollSpecies() {
@@ -2319,6 +2319,8 @@ const fishLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: '#
 fishLine.frustumCulled = false; seaG.add(fishLine);
 const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false }));
 aimRing.visible = false; seaG.add(aimRing);
+const aimDot = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.38, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false }));
+aimDot.visible = false; seaG.add(aimDot);
 
 // fish shadows: a soft silhouette (body + tail) seen through the water; nothing tells the species apart but the size
 const shadowFishTex = (() => {
@@ -2341,7 +2343,7 @@ function splash(x, z, n, power) {
 // ---------------------------------------------------------------- fishing state
 const FS = { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, powT: 0, lure: null, fish: [], hook: null, haul: [],
   rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: START.z, cam: 0, camS: 0, dragDX: 0, walkHd: 0, walking: false,
-  target: null, skip: null, skipT: 0, earlyT: 0 };
+  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss' };
 const FISH_N = 22;
 function spawnFish(first) {
   const id = rollSpecies(), c = CLS[SPECIES[id].cls], s = rnd() ** 1.5;
@@ -2397,24 +2399,46 @@ function pickTarget() {
   }
   return best;
 }
+// where a bait at (x, z) lands for fish f: in front of its nose it comes, beside it maybe, behind it never, on top of it it bolts
+function baitSpot(f, x, z) {
+  const c = CLS[f.cls], dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz), ang = Math.abs(wrapA(Math.atan2(dz, dx) - f.hd));
+  if (d < 0.55 + mouthGap(f)) return 'spook';
+  if (d > 1.0 + mouthGap(f) + 1.6) return 'miss';
+  return ang < c.cone ? 'good' : ang < 1.9 ? 'side' : 'miss';
+}
+function aimStep(f) {   // the marker circles the fish, in and out a little: bigger fish, faster marker
+  const c = CLS[f.cls], t = FS.aimT, g = mouthGap(f);
+  const a = t * c.orbit, r = g + 1.15 + 0.55 * Math.sin(t * c.orbit * 1.37 + 1);
+  let x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r;
+  if (inHull(x, z, 0.9)) { const h = Math.atan2(x - FS.ax, -(z - FS.az)); for (let k = 0; k < 60 && inHull(x, z, 0.9); k++) { x += Math.sin(h) * 0.3; z -= Math.cos(h) * 0.3; } }
+  FS.aimX = x; FS.aimZ = z; FS.aimQ = baitSpot(f, x, z);
+}
 function castLure() {
   const f = FS.target;
   let tx, tz, h;
-  if (f) {   // just ahead of its nose, so it swims straight onto the bait
-    tx = f.x + Math.cos(f.hd) * (mouthGap(f) + 0.9); tz = f.z + Math.sin(f.hd) * (mouthGap(f) + 0.9);
-    h = Math.atan2(tx - FS.ax, -(tz - FS.az));
-    for (let k = 0; k < 60 && inHull(tx, tz, 0.9); k++) { tx += Math.sin(h) * 0.3; tz -= Math.cos(h) * 0.3; }
-  } else { h = FS.camS; [tx, tz] = landPoint(h, 0.4); }
+  if (f) {   // the bait lands where the marker was against the fish: the fish swims on while it flies, so does the spot
+    const lead = f.spd * (0.35 + 0.25 * clamp((Math.hypot(FS.aimX - FS.ax, FS.aimZ - FS.az) - 3.6) / 11, 0, 1));
+    tx = FS.aimX + Math.cos(f.hd) * lead; tz = FS.aimZ + Math.sin(f.hd) * lead; h = Math.atan2(tx - FS.ax, -(tz - FS.az));
+  }
+  else { h = FS.camS; [tx, tz] = landPoint(h, 0.4); }
   const sx = FS.ax + Math.sin(h) * 0.6, sz = FS.az - Math.cos(h) * 0.6, d = Math.hypot(tx - FS.ax, tz - FS.az);
   FS.pow = clamp((d - 3.6) / 11, 0, 1); FS.aim = wrapA(h - FS.camS);
-  FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false, fish: f };
+  FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false, fish: f, q: FS.aimQ };
   FS.mode = 'cast'; FS.castT = 0; AU.se('cast');
 }
 function landLure() {
   const L = FS.lure; L.wet = true; L.x = L.tx; L.z = L.tz; FS.mode = 'wait';
   splash(L.x, L.z, 10, 2); waterRing(L.x, L.z, 1.2); AU.se('plop');
   const T = L.fish;
-  if (T && T.state === 'wander' && FS.fish.includes(T)) { T.state = 'approach'; T.at = 0; FS.engaged = T; }   // the fish aimed at always comes
+  if (T && T.state === 'wander' && FS.fish.includes(T)) {   // the aimed fish judges where the bait fell (it has moved on a little meanwhile)
+    const q = L.q, c = CLS[T.cls];
+    if (q === 'spook') {   // a splash on its head: it bolts, and the fish around it go too
+      fleeFish(T); fishMsg('ちかすぎて にげた', 60); AU.se('miss');
+      for (const g of FS.fish) if (g !== T && g.state === 'wander' && Math.hypot(g.x - L.x, g.z - L.z) < 3.5) fleeFish(g);
+    }
+    else if (rnd() < (q === 'good' ? c.come : q === 'side' ? c.side : 0)) { T.state = 'approach'; T.at = 0; FS.engaged = T; }
+    else { T.cool = 2.5; fishMsg(q === 'side' ? '気づかれなかった' : 'ずれた', 50); }
+  }
   for (const f of FS.fish) {   // a splash right on top of another fish scares it
     const d = Math.hypot(f.x - L.x, f.z - L.z), c = CLS[f.cls];
     if (f !== T && f.state === 'wander' && d < c.wary * 0.6) fleeFish(f);
@@ -2512,7 +2536,8 @@ function fishTick() {
       FS.aim = damp(FS.aim, 0, 3, DT);
       FS.skipT = Math.max(0, FS.skipT - DT);
       if (I.pressed.K && FS.target) { FS.skip = FS.target; FS.skipT = 1.2; FS.target = null; AU.se('move'); }
-      FS.target = pickTarget();
+      { const prev = FS.target; FS.target = pickTarget(); if (FS.target !== prev) FS.aimT = rr(0, 6); }
+      if (FS.target) { FS.aimT += DT; aimStep(FS.target); }
       if (jDown) castLure();
       break;
     case 'cast': {
@@ -2527,7 +2552,8 @@ function fishTick() {
       FS.earlyT = Math.max(0, FS.earlyT - DT);
       if (jDown) {
         if (E && E.state === 'bite') { hookFish(E); break; }
-        if (E) { FS.earlyT = 0.8; break; }   // too early: nothing lost, just wait for the bobber to go under
+        if (E && E.state === 'nibble') { fleeFish(E); fishMsg('はやすぎた', 60); AU.se('miss'); break; }   // struck at a nibble: the fish is gone
+        if (E) { FS.earlyT = 0.8; break; }   // still swimming up: nothing lost
         reelIn(); break;   // nothing coming: J takes the line back
       }
       if (I.pressed.K || I.h || I.v) { reelIn(); if (I.h || I.v) walkDeck(I); break; }
@@ -2574,16 +2600,13 @@ function stepShadows() {
         if (f.state === 'approach') {
           spd = f.spd * 2.1;
           if ((f.at += DT) > 6) { f.state = 'wander'; f.cool = 2; FS.engaged = null; }   // never got there (hull in the way): let another fish try
-          else if (d < 0.3) { f.state = 'nibble'; f.nib = ri(0, 1); f.nt = rr(0.35, 0.7); }
+          else if (d < 0.3) { f.state = 'nibble'; f.nib = ri(c.nib[0], c.nib[1]); f.nt = rr(0.5, 1.0); }
         } else {
           spd = 0; f.x = lerp(f.x, hx, 0.2); f.z = lerp(f.z, hz, 0.2);
           if (f.state === 'nibble' && (f.nt -= DT) <= 0) {
-            if (f.nib > 0) { f.nib--; L.dip = 0.22; AU.se('nib'); waterRing(L.x, L.z, 0.5, 0.4, 0.5); f.nt = rr(0.45, 0.95); }
-            else { f.state = 'bite'; f.bt = c.win + 0.45; L.dip = c.win + 0.45; AU.se('bite'); splash(L.x, L.z, 6, 1.4); waterRing(L.x, L.z, 1, 0.5); }
-          } else if (f.state === 'bite' && (f.bt -= DT) <= 0) {
-            if (!f.again) { f.again = true; f.state = 'nibble'; f.nib = 0; f.nt = rr(0.5, 0.8); }   // one more go
-            else { fleeFish(f); fishMsg('エサだけ とられた', 60); AU.se('miss'); }
-          }
+            if (f.nib > 0) { f.nib--; L.dip = 0.22; AU.se('nib'); waterRing(L.x, L.z, 0.5, 0.4, 0.5); f.nt = rr(0.5, 1.1); }
+            else { f.state = 'bite'; f.bt = c.win * 0.55; L.dip = f.bt; AU.se('bite'); splash(L.x, L.z, 6, 1.4); waterRing(L.x, L.z, 1, 0.5); }
+          } else if (f.state === 'bite' && (f.bt -= DT) <= 0) { fleeFish(f); fishMsg('エサだけ とられた', 60); AU.se('miss'); }
         }
       }
     } else if (f.state === 'flee') {
@@ -2607,7 +2630,7 @@ function fightStep(I, J) {
   if (J) AU.se('reel', H.tired ? 0.06 : 0.09);
   // calm → warning (the "!" shows) → thrash → calm …; a tired fish only comes in
   if (!H.tired && (H.rt -= DT) <= 0) {
-    if (H.ph === 'calm') { H.ph = 'warn'; H.rt = 0.5; AU.se('nib'); }
+    if (H.ph === 'calm') { H.ph = 'warn'; H.rt = 0.4 - 0.05 * f.cls; AU.se('nib'); }
     else if (H.ph === 'warn') {
       H.ph = 'rush'; H.rt = rr(...c.rush) + 0.2;
       const rel = wrapA(H.th - H.h0); H.runDir = rel > 0.7 ? -1 : rel < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s);
@@ -2617,11 +2640,14 @@ function fightStep(I, J) {
   H.rush = H.ph === 'rush';
   const P = H.tired ? 0.08 : H.rush ? H.Pr : 0.15;
   if (H.rush) {
-    if (J) { H.T += (46 + 14 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
-    else { H.T = damp(H.T, 22, 3, DT); H.d += (0.9 + 0.6 * f.cls) * DT; }   // let it run a little: safe
-  } else if (J) { H.T = damp(H.T, 26 + 12 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; }
-  else H.T = damp(H.T, 10, 3, DT);
-  H.d = Math.min(H.d, 18); H.T = clamp(H.T, 0, 100);
+    if (J) { H.T += (110 + 30 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
+    else { H.T = damp(H.T, 22, 3, DT); H.d += (1.3 + 0.9 * f.cls) * DT; }   // let it run: safe, but it takes line
+    H.slackT = 0;
+  } else if (J) { H.T = damp(H.T, 30 + 18 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; H.slackT = 0; }
+  else { H.T = damp(H.T, 10, 3, DT); if (H.ph === 'calm') H.slackT += DT; }
+  H.T = clamp(H.T, 0, 100);
+  if (H.d >= 18) { loseFish('糸を出しきった'); return; }
+  if (H.slackT > 1.6) { loseFish('糸がゆるんで 外れた'); return; }
   if (H.rush) H.th = clamp(H.th + H.runDir * (0.6 + 1.6 * P) / Math.max(2, H.d) * DT, H.h0 - 1.15, H.h0 + 1.15);
   if (!H.tired) {
     H.stam -= DT * (H.rush ? 1 : 0.5) * (J ? 1.2 : 1);
@@ -2736,8 +2762,10 @@ function fishRender(dt) {
   aimRing.visible = !!TG && FS.mode === 'idle' && FS.phase === 'play' && game.mode === 'fish';
   if (aimRing.visible) {
     const r = 0.9 + TG.len * 0.75, pu = 1 + Math.sin(perfT * 4) * 0.04;
-    aimRing.position.set(TG.x, 0.22, TG.z); aimRing.scale.set(r * pu, 1, r * pu); aimRing.material.opacity = 0.7;
+    aimRing.position.set(TG.x, 0.22, TG.z); aimRing.scale.set(r * pu, 1, r * pu); aimRing.material.opacity = 0.45;
   }
+  aimDot.visible = aimRing.visible;
+  if (aimDot.visible) { aimDot.position.set(FS.aimX, 0.23, FS.aimZ); aimDot.material.color.set(FS.aimQ === 'good' ? '#ffd23f' : FS.aimQ === 'spook' ? '#ff4f4f' : '#ffffff'); aimDot.scale.setScalar(FS.aimQ === 'good' ? 1.25 : 1); }
   // shadows
   for (const f of FS.fish) {
     let x = f.x, z = f.z, hd = f.hd;
@@ -2768,11 +2796,12 @@ function fishRender(dt) {
     let main = '', sub = '', now = false;
     if (FS.phase === 'play') {
       if (FS.mode === 'idle') {
-        main = FS.target ? K('J') + '投げる' : '魚影のほうを向こう';
+        main = FS.target ? (FS.aimQ === 'good' ? K('J') + 'いま投げる' : '輪が黄色になったら' + K('J')) : '魚影のほうを向こう';
+        now = FS.target && FS.aimQ === 'good';
         sub = '<span>' + K('W') + K('A') + K('S') + K('D') + 'いどう</span><span>' + K('Q') + K('E') + '視点</span>' + (FS.target ? '<span>' + K('K') + 'ほかの魚</span>' : '');
       } else if (FS.mode === 'cast' || FS.mode === 'wait') {
         if (biting) { main = K('J') + 'いま！'; now = true; }
-        else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキがしずんだら' + K('J');
+        else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('J');
         sub = '<span>' + K('K') + 'もどす</span>';
       } else if (fighting) {
         if (H.ph === 'warn' || H.rush) { main = 'あばれてる　はなす！'; now = true; }
@@ -2865,7 +2894,7 @@ function setWorld(w) {
   if (w === 'boat') {
     seaG.position.set(BATTLE_AT.x, GROUND_Y - DECK_Y, BATTLE_AT.z);
     clearFish(); FS.lure = null; FS.hook = null; FS.rv = null; FS.mode = 'idle';
-    bobber.visible = fishLine.visible = aimRing.visible = false; Object.assign(CHEER, { x: -5.0, y: 0, vy: 0, evT: 0, ev: 0 });
+    bobber.visible = fishLine.visible = aimRing.visible = aimDot.visible = false; Object.assign(CHEER, { x: -5.0, y: 0, vy: 0, evT: 0, ev: 0 });
   } else seaG.position.set(0, 0, 0);
   if (preview.shadow) preview.shadow.visible = false;
 }
@@ -2996,6 +3025,7 @@ const dbg = DEBUG ? (window.__dbg = {
   sel: i => setSel(i), CHARS, MODELS,
   AU, get FS() { return FS; }, camera, ANG, THREE, get TEAM() { return TEAM; }, CLS, SPECIES, makeUnit, startFishing, showHaul, haulGo, enterTitle, titleGo, uiKey,
   render: () => render(DT),
+  aimStep, baitSpot,
   hookTest(id, s, d) { FS.phase = 'play'; FS.left = 60; const f = spawnFish(true); f.id = id; f.unit = makeUnit(id, s); f.cls = SPECIES[id].cls;
     FS.lure = { x: FS.ax, z: FS.az - d, y: 0, wet: true, dip: 0 }; FS.mode = 'wait'; hookFish(f); },
 }) : null;
