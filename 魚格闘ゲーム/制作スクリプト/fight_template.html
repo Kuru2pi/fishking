@@ -87,7 +87,7 @@
   .pick img { width: 96px; height: 60px; object-fit: contain; pointer-events: none; }
   .pick span { font-size: 12px; font-weight: 700; white-space: nowrap; }
   .pick.on { border-color: var(--acc); }
-  #selHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; }
+  #selHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 18px; color: var(--ink); }
   #selHint span + span { margin-left: 16px; }
 
   /* ---------- overlays ---------- */
@@ -111,7 +111,7 @@
   #tMenu .opt { display: grid; gap: 2px; padding: 12px 16px; border-radius: 10px; border: 2px solid #eceef0; font-weight: 700; font-size: 17px; cursor: pointer; }
   #tMenu .opt .lbl { font-weight: 500; }
   #tMenu .opt.on { border-color: var(--sp); }
-  #tHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; }
+  #tHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 18px; color: var(--ink); }
   #tHint span + span { margin-left: 16px; }
 
   /* ---------- fishing ---------- */
@@ -121,43 +121,54 @@
   #fTimer.low b { color: var(--hp); }
   #bucket { position: fixed; top: var(--gap); left: var(--gap); padding: 12px 16px 14px; display: grid; gap: 8px; min-width: 150px; box-sizing: border-box; }
   #bucket .row { justify-content: space-between; }
-  #bucket b { font-size: 15px; }
+  #bucket b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  #bucket b small { font-size: 12px; font-weight: 500; color: var(--sub); }
+  #bucket.add { animation: bump .35s ease-out; }
+  @keyframes bump { 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
   #bList { display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; }
   #bList:empty { display: none; }
   #bList div { width: 52px; display: grid; justify-items: center; font-size: 10px; color: var(--sub); font-variant-numeric: tabular-nums; }
   #bList img { width: 52px; height: 32px; object-fit: contain; }
-  #tension { position: fixed; right: var(--gap); top: 50%; transform: translateY(-50%); width: 300px; padding: 12px 18px 14px; display: grid; gap: 8px; box-sizing: border-box; }
-  #tension .row b { font-size: 20px; font-variant-numeric: tabular-nums; }
-  #tension .row b small { font-size: 12px; font-weight: 500; color: var(--sub); margin-left: 2px; }
-  .tbar { position: relative; height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
+  /* one card at the bottom says what to do now: the main action big, the rest small */
+  #fAct { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); width: 400px; padding: 14px 20px 13px; box-sizing: border-box; display: grid; gap: 9px; }
+  #fAct.hidden { display: none; }
+  .fa-main { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700; white-space: nowrap; line-height: 1.3; }
+  .fa-main kbd { font-size: 13px; line-height: 1.75; min-width: 1.9em; margin: 0; }
+  .fa-main.now { color: var(--hp); }
+  .fa-sub { display: flex; justify-content: center; gap: 18px; font-size: 12px; color: var(--sub); white-space: nowrap; }
+  .fa-sub kbd { margin-right: 3px; }
+  .fa-sub:empty { display: none; }
+  #tension { display: grid; gap: 8px; }
+  #tension.hidden { display: none !important; }
+  #tension .row { font-size: 12px; color: var(--sub); }
+  #tension .row b { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tbar { position: relative; height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
   .tbar .tf { position: absolute; inset: 0; border-radius: inherit; background: var(--sp); transform-origin: left center; }
   .tbar.hot .tf { background: var(--hp); }
-  .tbar.slack .tf { background: #f2b33d; }
-  .tbar .tz { position: absolute; top: 0; bottom: 0; left: 80%; right: 0; background: rgba(255, 91, 79, .18); }
-  #tHintF { font-size: 13px; display: flex; align-items: center; gap: 4px; }
-  #tHintF:empty { display: none; }
-  #fHelp { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); padding: 10px 18px; display: flex; gap: 14px; font-size: 12px; white-space: nowrap; align-items: center; }
-  #fHelp kbd { margin-right: 3px; }
-  #gauge { position: fixed; width: 92px; height: 10px; padding: 5px; box-sizing: content-box; transform: translate(-50%, -100%); }
-  #gauge div { height: 100%; border-radius: 4px; background: var(--sp); transform-origin: left center; }
-  #mark { position: fixed; padding: 2px 12px 4px; font-weight: 700; font-size: 22px; color: var(--hp); transform: translate(-50%, -100%); }
+  .tbar .tz { position: absolute; top: 0; bottom: 0; left: 78%; right: 0; background: rgba(255, 91, 79, .2); }
+  #gauge { display: none; }
+  #mark { position: fixed; width: 46px; height: 46px; margin: -58px 0 0 -23px; display: grid; place-items: center; font-weight: 700; font-size: 28px; color: #fff;
+          background: var(--hp); border-radius: 50%; box-shadow: 0 4px 14px rgba(255, 91, 79, .35); animation: pop .22s ease-out; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   #fMsg { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); padding: 10px 24px; font-weight: 700; font-size: 20px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
   #fMsg.show { opacity: 1; }
-  #reveal { position: fixed; right: var(--gap); top: 50%; min-width: 220px; box-sizing: border-box; transform: translateY(-50%) scale(.96); padding: 16px 30px 18px; display: grid; justify-items: center; gap: 4px; opacity: 0; transition: opacity .2s, transform .25s; pointer-events: none; }
-  #reveal.show { opacity: 1; transform: translateY(-50%) scale(1); }
+  #reveal { position: fixed; left: 50%; bottom: var(--gap); min-width: 260px; box-sizing: border-box; transform: translate(-50%, 8px); padding: 14px 32px 15px; display: grid; justify-items: center; gap: 3px; opacity: 0; transition: opacity .2s, transform .25s; pointer-events: none; }
+  #reveal.show { opacity: 1; transform: translate(-50%, 0); }
   #rvTag { font-size: 12px; font-weight: 700; color: var(--sp); }
   #rvName { font-size: 30px; font-weight: 700; line-height: 1.2; }
   #rvKg { font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; }
 
   /* ---------- haul ---------- */
   #haul .box { min-width: 420px; max-width: min(92vw, 640px); max-height: calc(100vh - 2 * var(--gap)); box-sizing: border-box; gap: 14px; }
-  .hgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+  .hgrid { display: grid; grid-template-columns: repeat(var(--cols, 5), 100px); justify-content: center; gap: 10px 10px; }
   .hgrid div { width: 100px; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .hgrid div span { font-size: 11px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
   .hgrid img { width: 76px; height: 42px; object-fit: contain; }
   .hgrid .q { width: 76px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #eef1f4; color: var(--sub); font-size: 20px; }
   .hsec { display: grid; gap: 10px; justify-items: center; width: 100%; }
-  .hsec + .hsec { border-top: 1px solid #eceef0; padding-top: 16px; }
+  .hsec + .hsec { border-top: 1px solid #eceef0; padding-top: 18px; }
+  .hhead { font-size: 15px; font-weight: 700; }
+  .hhead span { font-size: 12px; font-weight: 500; color: var(--sub); margin-left: 6px; }
 
   /* ---------- team pick ---------- */
   .pick .kg { font-size: 10px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
@@ -229,7 +240,7 @@
     <div class="stats" id="iStats"></div>
     <div class="moves" id="iMoves"></div>
   </div>
-  <div id="selHint" class="lbl"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span></div>
+  <div id="selHint" class="lbl card"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span></div>
 </div>
 
 <div id="title" class="hidden">
@@ -241,18 +252,20 @@
       <div class="opt">フリー対戦<span class="lbl">すきな魚をえらんで1対1</span></div>
     </div>
   </div>
-  <div id="tHint" class="lbl"><span><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span><span><kbd>M</kbd>音 オン / オフ</span></div>
+  <div id="tHint" class="lbl card"><span><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span><span><kbd>M</kbd>音 オン / オフ</span></div>
 </div>
 
 <div id="fhud" class="hidden">
   <div id="fTimer" class="card"><span class="lbl">のこり</span><b>60</b></div>
   <div id="bucket" class="card"><div class="row"><span class="lbl">いけす</span><b id="bCount">0 ひき</b></div><div id="bList"></div></div>
-  <div id="tension" class="card hidden">
-    <div class="row"><span class="lbl">テンション</span><span><span class="lbl">あと </span><b id="fDist">0.0<small>m</small></b></span></div>
-    <div class="tbar" id="tBar"><div class="tz"></div><div class="tf"></div></div>
-    <div id="tHintF"></div>
+  <div id="fAct" class="card">
+    <div class="fa-main" id="faMain"></div>
+    <div id="tension" class="hidden">
+      <div class="tbar" id="tBar"><div class="tz"></div><div class="tf"></div></div>
+      <div class="row"><span>糸のはり</span><span>あと <b id="fDist">0.0</b> m</span></div>
+    </div>
+    <div class="fa-sub" id="faSub"></div>
   </div>
-  <div id="fHelp" class="card"></div>
   <div id="gauge" class="card hidden"><div></div></div>
   <div id="mark" class="card hidden">！</div>
   <div id="fMsg" class="card"></div>
@@ -261,7 +274,7 @@
 
 <div id="haul" class="overlay"><div class="card box">
   <div class="hsec"><div id="hBig" class="big" style="font-size:28px"></div><div class="hgrid" id="hMine"></div></div>
-  <div class="hsec"><div class="lbl" id="hFoeT"></div><div class="hgrid" id="hFoe"></div></div>
+  <div class="hsec"><div class="hhead" id="hFoeT"></div><div class="hgrid" id="hFoe"></div></div>
   <div class="acts"><button id="bFight"><kbd>Enter</kbd>たたかう</button></div>
 </div></div>
 
@@ -577,15 +590,17 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const HORIZON = '#e2f4fc';
-scene.background = (() => {
-  const c = document.createElement('canvas'); c.width = 2; c.height = 512;
-  const g = c.getContext('2d'); const grd = g.createLinearGradient(0, 0, 0, 512);
-  grd.addColorStop(0, '#4ea9ec'); grd.addColorStop(0.55, HORIZON); grd.addColorStop(1, HORIZON);
-  g.fillStyle = grd; g.fillRect(0, 0, 2, 512);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+scene.background = new THREE.Color(HORIZON);
+// sky dome: the gradient follows the real horizon whatever way the camera looks (a screen-space gradient showed a seam when looking down)
+const skyDome = (() => {
+  const geo = new THREE.SphereGeometry(600, 32, 24), top = new THREE.Color('#4ea9ec'), hor = new THREE.Color(HORIZON), c = new THREE.Color(), pos = geo.attributes.position, col = [];
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 600, u = THREE.MathUtils.smoothstep(y, 0.0, 0.2); c.copy(hor).lerp(top, u); col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
+  m.renderOrder = -1; m.frustumCulled = false; scene.add(m); return m;
 })();
 scene.fog = new THREE.Fog(HORIZON, 22, 85);
-const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 220);
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 1400);
 scene.add(new THREE.HemisphereLight('#d6f1ff', '#e8cf9c', 1.5));
 const sun = new THREE.DirectionalLight('#fff3dc', 2.4); sun.position.set(4, 8, 6); scene.add(sun);
 const front = new THREE.DirectionalLight('#ffffff', 1.0); front.position.set(0, 2, 10); scene.add(front);
@@ -1936,7 +1951,7 @@ function showResult() {
   $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け';
   $('resSub').textContent = F1.def.name + '　' + F1.rounds + ' - ' + F2.rounds + '　' + F2.def.name;
   $('resStats').innerHTML = ''; $('bAgain').innerHTML = '<kbd>Enter</kbd>もう一度'; $('bSel').innerHTML = '<kbd>Esc</kbd>キャラ選択';
-  $('result').classList.add('show');
+  $('hud').classList.add('hidden'); $('result').classList.add('show');
 }
 function fadeThen(fn, instant) {
   if (instant) { fn(); return; }
@@ -2251,7 +2266,8 @@ function splash(x, z, n, power) {
 
 // ---------------------------------------------------------------- fishing state
 const FS = { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, powT: 0, lure: null, fish: [], hook: null, haul: [],
-  rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: START.z, cam: 0, camS: 0, dragDX: 0, walkHd: 0, walking: false };
+  rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: START.z, cam: 0, camS: 0, dragDX: 0, walkHd: 0, walking: false,
+  target: null, skip: null, skipT: 0, earlyT: 0 };
 const FISH_N = 22;
 function spawnFish(first) {
   const id = rollSpecies(), c = CLS[SPECIES[id].cls], s = rnd() ** 1.5;
@@ -2276,14 +2292,14 @@ function startFishing() {
     hideAllScreens(); setWorld('sea'); detachPreview();
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
     TEAM.on = true; TEAM.me = []; TEAM.cpu = []; TEAM.kos = 0;
-    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: START.x, az: START.z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0 });
+    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: START.x, az: START.z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0, target: null, skip: null, skipT: 0 });
     clearFish(); for (let i = 0; i < FISH_N; i++) spawnFish(true);
     $('fhud').classList.remove('hidden'); $('tension').classList.add('hidden'); updateBucket();
     game.mode = 'fish'; snapCam();
   });
 }
 function updateBucket() {
-  $('bCount').textContent = FS.haul.length + ' ひき';
+  $('bCount').innerHTML = FS.haul.length + '<small> / ' + FS.bucketMax + ' ひき</small>';
   $('bList').innerHTML = FS.haul.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + u.kg + 'kg</div>').join('');
 }
 // where a cast lands: straight ahead of the view (plus the aim), always out in the water past the hull
@@ -2293,28 +2309,51 @@ function landPoint(h, pow) {
   for (let k = 0; k < 80 && inHull(x, z, 0.9); k++) { x += fx * 0.3; z += fz * 0.3; }
   return [clamp(x, SEA.x0 - 1, SEA.x1 + 1), clamp(z, SEA.z0 - 1, SEA.z1 + 1)];
 }
+// the fish the cast will go to: the nearest shadow in front of the view (K skips to the next one)
+function pickTarget() {
+  let best = null, bs = 1e9;
+  for (const f of FS.fish) {
+    if (f.state !== 'wander' || f.a < 0.8 || (f === FS.skip && FS.skipT > 0)) continue;
+    const dx = f.x - FS.ax, dz = f.z - FS.az, d = Math.hypot(dx, dz);
+    if (d < 4.2 || d > 16) continue;
+    const da = Math.abs(wrapA(Math.atan2(dx, -dz) - FS.camS));
+    if (da > 1.5) continue;
+    const sc = d * (1 + da * 1.3) * (f === FS.target ? 0.7 : 1);
+    if (sc < bs) { bs = sc; best = f; }
+  }
+  return best;
+}
 function castLure() {
-  const h = FS.camS + FS.aim, sx = FS.ax + Math.sin(h) * 0.6, sz = FS.az - Math.cos(h) * 0.6;
-  const [tx, tz] = landPoint(h, FS.pow);
-  FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false };
+  const f = FS.target;
+  let tx, tz, h;
+  if (f) {   // just ahead of its nose, so it swims straight onto the bait
+    tx = f.x + Math.cos(f.hd) * (mouthGap(f) + 0.9); tz = f.z + Math.sin(f.hd) * (mouthGap(f) + 0.9);
+    h = Math.atan2(tx - FS.ax, -(tz - FS.az));
+    for (let k = 0; k < 60 && inHull(tx, tz, 0.9); k++) { tx += Math.sin(h) * 0.3; tz -= Math.cos(h) * 0.3; }
+  } else { h = FS.camS; [tx, tz] = landPoint(h, 0.4); }
+  const sx = FS.ax + Math.sin(h) * 0.6, sz = FS.az - Math.cos(h) * 0.6, d = Math.hypot(tx - FS.ax, tz - FS.az);
+  FS.pow = clamp((d - 3.6) / 11, 0, 1); FS.aim = wrapA(h - FS.camS);
+  FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false, fish: f };
   FS.mode = 'cast'; FS.castT = 0; AU.se('cast');
 }
 function landLure() {
   const L = FS.lure; L.wet = true; L.x = L.tx; L.z = L.tz; FS.mode = 'wait';
   splash(L.x, L.z, 10, 2); waterRing(L.x, L.z, 1.2); AU.se('plop');
-  for (const f of FS.fish) {   // a splash right on top of a fish scares it; big fish are the most wary
+  const T = L.fish;
+  if (T && T.state === 'wander' && FS.fish.includes(T)) { T.state = 'approach'; T.at = 0; FS.engaged = T; }   // the fish aimed at always comes
+  for (const f of FS.fish) {   // a splash right on top of another fish scares it
     const d = Math.hypot(f.x - L.x, f.z - L.z), c = CLS[f.cls];
-    if (f.state === 'wander' && d < c.wary + f.len * 0.3) fleeFish(f);
+    if (f !== T && f.state === 'wander' && d < c.wary * 0.6) fleeFish(f);
   }
 }
 function fleeFish(f) { f.state = 'flee'; f.ft = rr(1.2, 2); f.cool = rr(3, 5); if (FS.lure) f.hd = Math.atan2(f.z - FS.lure.z, f.x - FS.lure.x) + rr(-0.4, 0.4); if (FS.engaged === f) FS.engaged = null; }
 function hookFish(f) {
   const L = FS.lure, d = Math.hypot(L.x - FS.ax, L.z - FS.az), c = CLS[f.cls];
   const th0 = Math.atan2(L.x - FS.ax, -(L.z - FS.az)); FS.cam = th0;
-  FS.hook = { f, d, th: th0, h0: th0, T: 32, stam: rr(...c.stam), rush: false, rt: 0.4, runDir: 1, Pr: 0, slackT: 0, tired: false, splT: 0 };
+  FS.hook = { f, d, th: th0, h0: th0, T: 20, stam: rr(...c.stam), rush: false, ph: 'calm', rt: rr(0.9, 1.4), runDir: 1, Pr: 0, slackT: 0, tired: false, splT: 0 };
   f.state = 'hooked'; FS.engaged = null; FS.mode = 'fight'; FS.hookT = 0;
   L.under = true; splash(L.x, L.z, 14, 2.6); waterRing(L.x, L.z, 1.6); shakeCam(0.08);
-  fishMsg('かかった！', 50); AU.se('hook'); $('tension').classList.remove('hidden'); $('mark').classList.add('hidden');
+  fishMsg('かかった！', 50); AU.se('hook'); $('tension').classList.remove('hidden'); $('mark').classList.add('hidden'); FS.target = null;
 }
 function loseFish(text) {
   const H = FS.hook; if (H) { fleeFish(H.f); H.f.ft = 2.5; }
@@ -2327,10 +2366,14 @@ function landFish() {
   FS.hook = null; FS.lure = null; FS.mode = 'idle'; $('tension').classList.add('hidden');
   const fx = FS.ax + Math.sin(H.th) * H.d, fz = FS.az - Math.cos(H.th) * H.d;
   const M = instModel(u.id), holder = new THREE.Group(); holder.add(M.scene); seaG.add(holder);
-  const L = (CLS[u.cls].len[0] + (CLS[u.cls].len[1] - CLS[u.cls].len[0]) * u.s) * 1.15;
+  const L = Math.max(1.0, (CLS[u.cls].len[0] + (CLS[u.cls].len[1] - CLS[u.cls].len[0]) * u.s) * 1.15);   // small fish shown a little larger in the photo
   holder.userData.sc = L / M.len * (u.id === 'eel' ? 1.5 : 1); // the eel coils up while it struggles holder.scale.setScalar(0.01);
   play(M, 'Hurt', 1, 0, true); M.cur.timeScale = 0.8;
-  FS.rv = { u, M, holder, L, t: 0, from: new THREE.Vector3(fx, 0, fz), h: FS.camS, to: new THREE.Vector3(FS.ax + Math.sin(FS.camS) * 2.6 - Math.cos(FS.camS) * (1.1 + L * 0.2), 2.7 + L * 0.15, FS.az - Math.cos(FS.camS) * 2.6 - Math.sin(FS.camS) * (1.1 + L * 0.2)) };
+  // held up beside the angler, who turns to face the camera out on the water
+  const hh = H.th, ox = Math.sin(hh), oz = -Math.cos(hh), rx = Math.cos(hh), rz = Math.sin(hh), side = 0.75 + L * 0.42;
+  FS.rv = { u, M, holder, L, t: 0, from: new THREE.Vector3(fx, 0, fz), h: hh,
+    to: new THREE.Vector3(FS.ax + ox * 0.9 + rx * side, DECK_Y + 1.25 + L * 0.1, FS.az + oz * 0.9 + rz * side),
+    mid: new THREE.Vector3(FS.ax + ox * 0.7 + rx * side * 0.68, DECK_Y + 1.2, FS.az + oz * 0.7 + rz * side * 0.68) };
   splash(fx, fz, 22, 3.4); waterRing(fx, fz, 2); FS.phase = 'reveal'; AU.se('splash');
 }
 function stepReveal() {
@@ -2340,7 +2383,7 @@ function stepReveal() {
   if (t < 0.7) {
     const u = t / 0.7, e = 1 - (1 - u) * (1 - u);
     h.position.lerpVectors(R.from, R.to, e); h.position.y = R.from.y + (R.to.y - R.from.y) * e + Math.sin(u * Math.PI) * 1.2;
-    h.scale.setScalar(sc * Math.min(1, 0.4 + u)); h.rotation.set(0, Math.PI / 2, Math.sin(u * 6) * 0.3);
+    h.scale.setScalar(sc * Math.min(1, 0.4 + u)); h.rotation.set(0, Math.PI / 2 - R.h, Math.sin(u * 6) * 0.3);
   } else if (t < 2.3) {
     if (!R.shown) {
       R.shown = true; screenFlash(0.35); AU.se('catch');
@@ -2348,13 +2391,13 @@ function stepReveal() {
       const u = R.u; $('rvTag').textContent = CLS[u.cls].tag; $('rvName').textContent = CHARS[u.id].name; $('rvKg').textContent = u.kg + ' kg';
       $('rvTag').style.color = CHARS[u.id].color; $('reveal').classList.add('show');
     }
-    h.position.copy(R.to); h.position.y += Math.sin((t - 0.7) * 3) * 0.06; h.scale.setScalar(sc); h.rotation.set(0, Math.PI / 2 + Math.sin((t - 0.7) * 1.6) * 0.35, 0);
+    h.position.copy(R.to); h.position.y += Math.sin((t - 0.7) * 3) * 0.06; h.scale.setScalar(sc); h.rotation.set(0, Math.PI / 2 - R.h + Math.sin((t - 0.7) * 1.6) * 0.3, 0);
   } else if (t < 2.7) {
     if (R.shown) { R.shown = false; $('reveal').classList.remove('show'); }
     const u = (t - 2.3) / 0.4; h.scale.setScalar(sc * (1 - u)); h.position.lerpVectors(R.to, new THREE.Vector3(BOATD.BOX.x + boat.position.x, DECK_Y + 0.6, BOATD.BOX.z), u);
   } else {
     seaG.remove(h); FS.rv = null;
-    FS.haul.push(R.u); updateBucket();
+    FS.haul.push(R.u); updateBucket(); const bk = $('bucket'); bk.classList.remove('add'); void bk.offsetWidth; bk.classList.add('add');
     FS.phase = 'play';
     if (FS.haul.length >= FS.bucketMax) endFishing('いけすがいっぱい');
   }
@@ -2393,16 +2436,13 @@ function fishTick() {
     case 'idle':
       walkDeck(I);
       FS.aim = damp(FS.aim, 0, 3, DT);
-      if (jDown) { FS.mode = 'charge'; FS.powT = 0; FS.pow = 0; }
-      break;
-    case 'charge':
-      FS.powT += DT; FS.pow = 1 - Math.abs(1 - (FS.powT / 0.8) % 2);
-      FS.aim = clamp(FS.aim + I.h * 1.3 * DT, -0.75, 0.75);
-      if (I.pressed.K) { FS.mode = 'idle'; FS.pow = 0; break; }
-      if (!J) castLure();
+      FS.skipT = Math.max(0, FS.skipT - DT);
+      if (I.pressed.K && FS.target) { FS.skip = FS.target; FS.skipT = 1.2; FS.target = null; AU.se('move'); }
+      FS.target = pickTarget();
+      if (jDown) castLure();
       break;
     case 'cast': {
-      if (jDown || I.pressed.K) { reelIn(); break; }
+      if (I.pressed.K) { reelIn(); break; }
       FS.castT += DT; L.t = Math.min(1, FS.castT / L.T);
       L.x = lerp(L.sx, L.tx, L.t); L.z = lerp(L.sz, L.tz, L.t); L.y = lerp(2.6, 0, L.t) + Math.sin(L.t * Math.PI) * (1.2 + 1.5 * FS.pow);
       if (L.t >= 1) landLure();
@@ -2410,17 +2450,13 @@ function fishTick() {
     }
     case 'wait': {
       const E = FS.engaged;
+      FS.earlyT = Math.max(0, FS.earlyT - DT);
       if (jDown) {
         if (E && E.state === 'bite') { hookFish(E); break; }
-        if (E && E.state === 'nibble') fishMsg('はやすぎた…', 60);
-        reelIn(); break;
+        if (E) { FS.earlyT = 0.8; break; }   // too early: nothing lost, just wait for the bobber to go under
+        reelIn(); break;   // nothing coming: J takes the line back
       }
-      if (I.h || I.v) { reelIn(); walkDeck(I); break; }
-      if (I.pressed.K) {   // twitch: draws fish from further away, but scares a big one that is close
-        { const dx = FS.ax - L.x, dz = FS.az - L.z, dd = Math.hypot(dx, dz) || 1; if (!inHull(L.x + dx / dd * 0.25, L.z + dz / dd * 0.25, 0.9)) { L.x += dx / dd * 0.25; L.z += dz / dd * 0.25; } } FS.twitchT = 1; AU.se('twitch'); waterRing(L.x, L.z, 0.8, 0.5);
-        for (const f of FS.fish) if (f.cls === 2 && f.state === 'wander' && Math.hypot(f.x - L.x, f.z - L.z) < 2) fleeFish(f);
-        if (E && E.state === 'nibble') { fleeFish(E); fishMsg('にげた…', 50); }
-      }
+      if (I.pressed.K || I.h || I.v) { reelIn(); if (I.h || I.v) walkDeck(I); break; }
       break;
     }
     case 'fight': fightStep(I, J); break;
@@ -2464,13 +2500,16 @@ function stepShadows() {
         if (f.state === 'approach') {
           spd = f.spd * 2.1;
           if ((f.at += DT) > 6) { f.state = 'wander'; f.cool = 2; FS.engaged = null; }   // never got there (hull in the way): let another fish try
-          else if (d < 0.3) { f.state = 'nibble'; f.nib = ri(...c.nib); f.nt = rr(0.35, 0.8); }
+          else if (d < 0.3) { f.state = 'nibble'; f.nib = ri(0, 1); f.nt = rr(0.35, 0.7); }
         } else {
           spd = 0; f.x = lerp(f.x, hx, 0.2); f.z = lerp(f.z, hz, 0.2);
           if (f.state === 'nibble' && (f.nt -= DT) <= 0) {
             if (f.nib > 0) { f.nib--; L.dip = 0.22; AU.se('nib'); waterRing(L.x, L.z, 0.5, 0.4, 0.5); f.nt = rr(0.45, 0.95); }
-            else { f.state = 'bite'; f.bt = c.win; L.dip = c.win; AU.se('bite'); splash(L.x, L.z, 6, 1.4); waterRing(L.x, L.z, 1, 0.5); }
-          } else if (f.state === 'bite' && (f.bt -= DT) <= 0) { fleeFish(f); fishMsg('エサだけ とられた', 60); AU.se('miss'); }
+            else { f.state = 'bite'; f.bt = c.win + 0.45; L.dip = c.win + 0.45; AU.se('bite'); splash(L.x, L.z, 6, 1.4); waterRing(L.x, L.z, 1, 0.5); }
+          } else if (f.state === 'bite' && (f.bt -= DT) <= 0) {
+            if (!f.again) { f.again = true; f.state = 'nibble'; f.nib = 0; f.nt = rr(0.5, 0.8); }   // one more go
+            else { fleeFish(f); fishMsg('エサだけ とられた', 60); AU.se('miss'); }
+          }
         }
       }
     } else if (f.state === 'flee') {
@@ -2492,26 +2531,30 @@ function fightStep(I, J) {
   const H = FS.hook, f = H.f, c = CLS[f.cls];
   FS.hookT += DT;
   if (J) AU.se('reel', H.tired ? 0.06 : 0.09);
+  // calm → warning (the "!" shows) → thrash → calm …; a tired fish only comes in
   if (!H.tired && (H.rt -= DT) <= 0) {
-    H.rush = !H.rush; H.rt = H.rush ? rr(...c.rush) : rr(...c.rest);
-    if (H.rush) { const rel = wrapA(H.th - H.h0); H.runDir = rel > 0.7 ? -1 : rel < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s); H.T += f.cls * 3; }
+    if (H.ph === 'calm') { H.ph = 'warn'; H.rt = 0.5; AU.se('nib'); }
+    else if (H.ph === 'warn') {
+      H.ph = 'rush'; H.rt = rr(...c.rush) + 0.2;
+      const rel = wrapA(H.th - H.h0); H.runDir = rel > 0.7 ? -1 : rel < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s);
+      AU.se('bite'); shakeCam(0.04 + f.cls * 0.02);
+    } else { H.ph = 'calm'; H.rt = rr(...c.rest) + 0.3; }
   }
+  H.rush = H.ph === 'rush';
   const P = H.tired ? 0.08 : H.rush ? H.Pr : 0.15;
-  const counter = H.rush && I.h === -H.runDir, withRun = H.rush && I.h === H.runDir;
-  const dirF = counter ? 0.4 : withRun ? 1.35 : 1;
-  if (J) { H.T += (12 + 100 * P * dirF) * c.tg * DT; H.d -= c.reel * Math.max(0.25, 1 - 0.75 * P * dirF) * DT; }
-  else { H.T += (-42 + 60 * P * dirF) * DT; H.d += 2.2 * P * dirF * DT; }
-  if (H.d > 18) { H.d = 18; H.T += 60 * DT; }
-  H.T = clamp(H.T, 0, 100);
+  if (H.rush) {
+    if (J) { H.T += (46 + 14 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
+    else { H.T = damp(H.T, 22, 3, DT); H.d += (0.9 + 0.6 * f.cls) * DT; }   // let it run a little: safe
+  } else if (J) { H.T = damp(H.T, 26 + 12 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; }
+  else H.T = damp(H.T, 10, 3, DT);
+  H.d = Math.min(H.d, 18); H.T = clamp(H.T, 0, 100);
   if (H.rush) H.th = clamp(H.th + H.runDir * (0.6 + 1.6 * P) / Math.max(2, H.d) * DT, H.h0 - 1.15, H.h0 + 1.15);
   if (!H.tired) {
-    H.stam -= DT * (H.rush ? (counter ? 2.4 : 1) : 0.4) * (J ? 1.25 : 1);
-    if (H.stam <= 0) { H.tired = true; H.rush = false; fishMsg('よわってきた', 60); }
+    H.stam -= DT * (H.rush ? 1 : 0.5) * (J ? 1.2 : 1);
+    if (H.stam <= 0) { H.tired = true; H.rush = false; H.ph = 'calm'; fishMsg('よわってきた', 60); }
   }
-  if (H.T < 6) H.slackT += DT; else H.slackT = Math.max(0, H.slackT - 2 * DT);
   if (H.rush && (H.splT -= DT) <= 0) { H.splT = 0.28; const p = fightFishPos(); splash(p.x, p.z, 3 + f.cls * 2, 1.2 + P * 2); }
   if (H.T >= 100) { loseFish('糸が切れた'); shakeCam(0.1); return; }
-  if (H.slackT > c.slack * (H.tired ? 1.6 : 1)) { loseFish('にげられた'); return; }
   if (H.d <= landDist()) landFish();   // landed once it reaches the hull
 }
 function landDist() {   // how far out along the line the hull ends (the fish is landed there)
@@ -2540,7 +2583,12 @@ function boatBattleRender(dt) {
   // walks along the back rail so they stay at the left of the view
   const U = boat.userData, xMin = U.BOX.x + BATTLE_AT.x + 1.0, xMax = U.x1 * 0.66 + BATTLE_AT.x;   // before the bow narrows
   const hw = (camera.position.z + 1.5) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;   // half the view's width at the back rail
-  const want = clamp(camera.position.x - hw * 0.7, xMin, xMax), gap = want - C.x;
+  let want = clamp(camera.position.x - hw * 0.7, xMin, xMax);
+  if (F1 && F2) {
+    const lo = Math.min(F1.x, F2.x) - 1.7, hi = Math.max(F1.x, F2.x) + 1.7;
+    if (want > lo && want < hi) want = lo >= xMin ? lo : Math.min(hi, xMax);
+  }
+  const gap = want - C.x;
   const walking = Math.abs(gap) > 0.12 && C.y <= 0;
   if (walking) C.x += Math.sign(gap) * Math.min(Math.abs(gap), 3.2 * dt);
   A.g.position.set(C.x - BATTLE_AT.x, DECK_Y + C.y, -1.5 - BATTLE_AT.z);
@@ -2571,8 +2619,10 @@ function fishRender(dt) {
   const walking = FS.mode === 'idle' && FS.walking && game.mode === 'fish';
   let yaw = -(FS.camS + FS.aim);
   if (fighting) yaw = -(H.h0 + wrapA(H.th - H.h0) * 0.6);
+  else if (FS.rv) yaw = -FS.rv.h;   // faces the camera for the catch photo
   else if (FS.lure && FS.lure.wet) yaw = -Math.atan2(FS.lure.x - FS.ax, -(FS.lure.z - FS.az));
   else if (walking) yaw = -FS.walkHd;
+  else if (FS.target && FS.mode === 'idle') yaw = -Math.atan2(FS.target.x - FS.ax, -(FS.target.z - FS.az));
   A.body.rotation.y = dampA(A.body.rotation.y, yaw, 8, dt);
   const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
   A.legL.rotation.x = damp(A.legL.rotation.x, sw, 14, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 14, dt);
@@ -2582,6 +2632,7 @@ function fishRender(dt) {
   else if (FS.mode === 'cast') pitch = lerp(0.55, -1.3, Math.min(1, FS.castT / 0.15));
   else if (fighting) { pitch = -0.35; bend = 0.06 + H.T / 100 * 0.24; lean = 0.12 + H.T / 100 * 0.12; }
   else if (FS.lure && FS.lure.wet) pitch = -1.0;
+  else if (FS.rv) pitch = 1.05;   // rod back over the shoulder, clear of the face
   A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, FS.mode === 'cast' ? 30 : 10, dt);
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
@@ -2606,9 +2657,13 @@ function fishRender(dt) {
       pa.setXYZ(i, lerp(tipW.x, end.x, u), lerp(tipW.y, end.y, u) - Math.sin(u * Math.PI) * sag * Math.min(1, tipW.distanceTo(end) / 6), lerp(tipW.z, end.z, u)); }
     fishLine.visible = true; pa.needsUpdate = true;
   } else fishLine.visible = false;
-  // aim marker while charging
-  aimRing.visible = FS.mode === 'charge';
-  if (aimRing.visible) { const [x, z] = landPoint(FS.camS + FS.aim, FS.pow); aimRing.position.set(x, 0.22, z); }
+  // ring round the fish the cast will go to
+  const TG = FS.target;
+  aimRing.visible = !!TG && FS.mode === 'idle' && FS.phase === 'play' && game.mode === 'fish';
+  if (aimRing.visible) {
+    const r = 0.9 + TG.len * 0.75, pu = 1 + Math.sin(perfT * 4) * 0.04;
+    aimRing.position.set(TG.x, 0.22, TG.z); aimRing.scale.set(r * pu, 1, r * pu); aimRing.material.opacity = 0.7;
+  }
   // shadows
   for (const f of FS.fish) {
     let x = f.x, z = f.z, hd = f.hd;
@@ -2620,24 +2675,41 @@ function fishRender(dt) {
   // html markers over the 3D scene
   const show = (el, on, p) => { el.classList.toggle('hidden', !on); if (on) { V.copy(p).project(camera); el.style.left = (V.x + 1) / 2 * innerWidth + 'px'; el.style.top = (1 - V.y) / 2 * innerHeight + 'px'; } };
   const biting = L && FS.engaged && FS.engaged.state === 'bite' && FS.mode === 'wait';
-  show($('mark'), biting && game.mode === 'fish', V.set(L ? L.x : 0, 0.75, L ? L.z : 0).clone());
-  show($('gauge'), FS.mode === 'charge' && game.mode === 'fish', V.set(FS.ax, DECK_Y + 2.3, FS.az).clone());
-  if (FS.mode === 'charge') $('gauge').firstChild.style.transform = 'scaleX(' + FS.pow.toFixed(3) + ')';
+  const warnF = fighting && (H.ph === 'warn' || H.rush) && !H.tired;
+  const mk = $('mark'), mOn = (biting || warnF) && game.mode === 'fish';
+  if (mOn && mk.classList.contains('hidden')) { mk.style.animation = 'none'; void mk.offsetWidth; mk.style.animation = ''; }
+  if (warnF) { const p = fightFishPos(); show(mk, mOn, V.set(p.x, 0.6, p.z).clone()); }
+  else show(mk, mOn, V.set(L ? L.x : 0, 0.6, L ? L.z : 0).clone());
+
   // reveal camera / timer / tension / help
   if (game.mode === 'fish') {
     const left = Math.ceil(FS.left); $('fTimer').lastChild.textContent = left; $('fTimer').classList.toggle('low', left <= 10 && FS.phase === 'play');
     if (fighting) {
-      $('fDist').firstChild.textContent = Math.max(0, H.d - landDist()).toFixed(1);
+      $('fDist').textContent = Math.max(0, H.d - landDist()).toFixed(1);
       const tb = $('tBar'); tb.lastChild.style.transform = 'scaleX(' + (H.T / 100).toFixed(3) + ')';
-      tb.classList.toggle('hot', H.T > 78); tb.classList.toggle('slack', H.T < 10);
-      const hint = H.tired ? 'よわってきた　<kbd>J</kbd>で巻きあげる' : H.rush ? '<kbd>' + (H.runDir > 0 ? 'A' : 'D') + '</kbd>で反対に引く' : H.T < 10 ? 'ゆるんでいる　<kbd>J</kbd>で巻く' : '';
-      if ($('tHintF').dataset.h !== hint) { $('tHintF').dataset.h = hint; $('tHintF').innerHTML = hint; }
+      tb.classList.toggle('hot', H.T > 70);
     }
-    const help = FS.phase !== 'play' ? '' : FS.mode === 'idle' ? '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>いどう</span><span><kbd>Q</kbd><kbd>E</kbd>視点</span><span><kbd>J</kbd>ながおしで投げる</span>'
-      : FS.mode === 'charge' ? '<span><kbd>A</kbd><kbd>D</kbd>ねらう</span><span><kbd>J</kbd>はなして投げる</span><span><kbd>K</kbd>やめる</span>'
-      : FS.mode === 'fight' ? '<span><kbd>J</kbd>ながおしで巻く</span><span>魚と反対に<kbd>A</kbd><kbd>D</kbd></span>'
-      : '<span>ウキがしずんだら<kbd>J</kbd></span><span><kbd>K</kbd>さそう</span><span><kbd>J</kbd>もどす</span>';
-    const fh = $('fHelp'); if (fh.dataset.h !== help) { fh.dataset.h = help; fh.innerHTML = help; fh.classList.toggle('hidden', !help); }
+    // the action card: what to press now, big; everything else small
+    const K = k => '<kbd>' + k + '</kbd>';
+    let main = '', sub = '', now = false;
+    if (FS.phase === 'play') {
+      if (FS.mode === 'idle') {
+        main = FS.target ? K('J') + '投げる' : '魚影のほうを向こう';
+        sub = '<span>' + K('W') + K('A') + K('S') + K('D') + 'いどう</span><span>' + K('Q') + K('E') + '視点</span>' + (FS.target ? '<span>' + K('K') + 'ほかの魚</span>' : '');
+      } else if (FS.mode === 'cast' || FS.mode === 'wait') {
+        if (biting) { main = K('J') + 'いま！'; now = true; }
+        else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキがしずんだら' + K('J');
+        sub = '<span>' + K('K') + 'もどす</span>';
+      } else if (fighting) {
+        if (H.ph === 'warn' || H.rush) { main = 'あばれてる　はなす！'; now = true; }
+        else if (H.tired) main = K('J') + 'おしたまま　巻きあげる';
+        else main = K('J') + 'おしたまま巻く';
+        sub = '';
+      }
+    }
+    const hk = main + '|' + sub + now, fa = $('fAct');
+    if (fa.dataset.h !== hk) { fa.dataset.h = hk; $('faMain').innerHTML = main; $('faSub').innerHTML = sub; $('faMain').classList.toggle('now', now); }
+    fa.classList.toggle('hidden', !main);
   }
 }
 
@@ -2659,7 +2731,9 @@ function showHaul() {
   TEAM.best = TEAM.me.reduce((a, u) => (!a || u.kg > a.kg ? u : a), null);
   $('hBig').textContent = big;
   $('hMine').innerHTML = TEAM.me.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + CHARS[u.id].name + '<span>' + u.kg + ' kg</span></div>').join('');
-  $('hFoeT').textContent = 'あいて　' + TEAM.cpu.length + 'ひき';
+  $('hFoeT').innerHTML = 'あいて<span>' + TEAM.cpu.length + 'ひき　大きさだけ わかる</span>';
+  const cols = n => Math.ceil(n / Math.ceil(n / 5));   // the same count in every row
+  $('hMine').style.setProperty('--cols', cols(TEAM.me.length)); $('hFoe').style.setProperty('--cols', cols(TEAM.cpu.length));
   $('hFoe').innerHTML = TEAM.cpu.map(u => '<div><div class="q">？</div><span>' + CLS[u.cls].tag + '</span></div>').join('');
   $('haul').classList.add('show');
 }
@@ -2706,7 +2780,7 @@ function showTeamResult(w) {
     '<span>いちばん大きい魚</span><span>' + CHARS[b.id].name + '　' + b.kg + ' kg</span>' +
     '<span>たおした数</span><span>' + TEAM.kos + ' / ' + TEAM.cpu.length + '</span>';
   $('bAgain').innerHTML = '<kbd>Enter</kbd>もう一度釣る'; $('bSel').innerHTML = '<kbd>Esc</kbd>タイトル';
-  $('result').classList.add('show');
+  $('hud').classList.add('hidden'); $('result').classList.add('show');
 }
 
 // ---------------------------------------------------------------- title + shared screen helpers
@@ -2769,10 +2843,11 @@ function camTarget() {
   if (seaG.visible && WORLD === 'sea') {
     if (game.mode === 'title' || (game.mode === 'loading' && !TEAM.on)) { const a = 0.5 + Math.sin(perfT * 0.06) * 0.5; return { x: Math.sin(a) * 23 - 6, y: 8, z: Math.cos(a) * 23 + 1, look: 1.2, lz: -1, lx: -8 }; }
     if (FS.rv && FS.rv.t < 2.3) {
-      const p = FS.rv.to, h = FS.rv.h, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h), dist = 5.8 + FS.rv.L * 1.6, ox = 0.3 + FS.rv.L * 0.3;
-      return { x: p.x + rx * ox - fx * dist, y: p.y + dist * 0.3, z: p.z + rz * ox - fz * dist, look: p.y - 0.1, lx: p.x + rx * ox, lz: p.z + rz * ox };
+      // a catch photo: from over the water, the fish in front, the angler behind it
+      const p = FS.rv.mid, h = FS.rv.h, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h), dist = 4.6 + FS.rv.L * 2.0, ox = 0.25 + FS.rv.L * 0.2;
+      return { x: p.x + rx * ox + fx * dist, y: p.y + 1.1 + dist * 0.2, z: p.z + rz * ox + fz * dist, look: p.y + 0.15, lx: p.x + rx * ox, lz: p.z + rz * ox };
     }
-    const fx = Math.sin(FS.camS), fz = -Math.cos(FS.camS); return { x: FS.ax - fx * 8.6, y: 7.4, z: FS.az - fz * 8.6, look: 0.4, lx: FS.ax + fx * 6, lz: FS.az + fz * 6 };
+    const fx = Math.sin(FS.camS), fz = -Math.cos(FS.camS); return { x: FS.ax - fx * 9.4, y: 9.2, z: FS.az - fz * 9.4, look: 0, lx: FS.ax + fx * 4.2, lz: FS.az + fz * 4.2 };
   }
   if (!F1 || game.mode === 'select' || game.mode === 'loading' && !F1) return { x: 0.2, y: 1.75, z: 6.6, look: 1.2 };
   const mid = (F1.x + F2.x) / 2, sep = Math.abs(F1.x - F2.x);
@@ -2807,7 +2882,8 @@ function render(dt) {
   camShake = Math.max(0, camShake - dt * 0.9);
   const sx = camShake > 0 ? (Math.random() - 0.5) * camShake : 0, sy = camShake > 0 ? (Math.random() - 0.5) * camShake : 0;
   camera.position.set(cam.x + sx, cam.y + sy, cam.z); camera.lookAt(cam.lx + sx * 0.5, cam.ly + sy * 0.5, cam.lz || 0);
-  flashA = Math.max(0, flashA - dt * 2.2); $('flashW').style.opacity = flashA;
+  flashA = clamp(flashA - dt * 2.2, 0, 1); $('flashW').style.opacity = flashA;
+  skyDome.position.copy(camera.position);
   renderer.render(scene, camera);
   if (F1 && !$('hud').classList.contains('hidden')) updateHud(dt);
   if (DEBUG && dbg.boxes && F1) drawBoxes();
@@ -2827,7 +2903,7 @@ function updateMusic() {
 function frame(now) {
   requestAnimationFrame(frame);
   updateMusic();
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = clamp((now - last) / 1000, 0, 0.1); last = now;   // the first frame's stamp can be earlier than the load time
   const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1;
   acc += dt * n0;
   let n = 0;
