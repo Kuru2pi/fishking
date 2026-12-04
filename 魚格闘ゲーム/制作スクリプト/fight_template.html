@@ -483,7 +483,7 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '5.1';
+const VERSION = '5.2';
 const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0, sv: 2 };
 try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
@@ -2783,6 +2783,12 @@ function toWater(x, z, m, h) {
   return [x, z];
 }
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const ease = t => t * t * (3 - 2 * t);
+function castCurve(t) {
+  if (t < 0.17) { const u = ease(t / 0.17); return { p: lerp(-0.95, 0.8, u), bend: 0, lean: -0.1 * u }; }
+  if (t < 0.32) { const u = (t - 0.17) / 0.15; return { p: lerp(0.8, -1.3, ease(u)), bend: -0.32 * Math.sin(Math.PI * u), lean: lerp(-0.1, 0.14, ease(u)) }; }
+  const u = Math.min(1, (t - 0.32) / 0.45); return { p: lerp(-1.3, -1.0, ease(u)), bend: 0.08 * Math.sin(Math.PI * u * 2) * (1 - u), lean: lerp(0.14, 0, ease(u)) };
+}
 const dampA = (a, b, k, dt) => a + wrapA(b - a) * (1 - Math.exp(-k * dt));
 
 // the anglers are the Meshy model (3D素材/釣り人): a skinned body driven by the same pivots the old blocky one had.
@@ -2793,17 +2799,25 @@ function makeAngler(col = {}) {
   const piv = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); return p; };
   const legL = piv(0.1, 0.8), legR = piv(-0.1, 0.8), armL = piv(0.21, 1.27), armR = piv(-0.21, 1.27);   // moved onto the joints once the model is in
   // rod: yaw → pitch → six segments that bend
-  const rodP = new THREE.Group(); rodP.position.set(0, 0.86, -0.36); body.add(rodP);
+  const rodB = new THREE.Group(); rodB.position.set(0.05, 1.02, -0.18); body.add(rodB);   // placed by the rig every frame
+  const rodP = new THREE.Group(); rodB.add(rodP);
   const segs = []; let parent = rodP;
   for (let i = 0; i < 6; i++) {
     const s = new THREE.Group(); s.position.y = i ? 0.42 : 0; parent.add(s);
-    const r0 = 0.028 - i * 0.0035, r1 = r0 - 0.0035;
-    s.add(solid(new THREE.CylinderGeometry(r1, r0, 0.42, 5).translate(0, 0.21, 0), i ? '#2c3238' : '#8d6238'));
+    const r0 = 0.024 - i * 0.003, r1 = r0 - 0.003;
+    s.add(solid(new THREE.CylinderGeometry(r1, r0, 0.42, 6).translate(0, 0.21, 0), i ? '#2c3238' : '#6b4a2b'));
     segs.push(s); parent = s;
   }
-  const reel = solid(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8).rotateZ(Math.PI / 2), '#d9dde2'); reel.position.set(0.06, 0.2, 0.03); segs[0].add(reel);
+  // spinning reel under the rod, its handle on the off-hand side
+  const reel = new THREE.Group(); reel.position.set(0, 0.15, 0.05); segs[0].add(reel);
+  reel.add(solid(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 5).translate(0, 0, 0).rotateX(Math.PI / 2).translate(0, 0, -0.025), '#3a3f45'));
+  const spool = solid(new THREE.CylinderGeometry(0.035, 0.04, 0.05, 10), '#cfd4da'); spool.position.set(0, 0.02, 0.055); reel.add(spool);
+  const crank = new THREE.Group(); crank.position.set(-0.03, 0, 0.055); reel.add(crank);
+  const arm = solid(new THREE.BoxGeometry(0.012, 0.012, 0.06).translate(0, 0, 0.03).rotateZ(0), '#3a3f45'); crank.add(arm);
+  const knob = solid(new THREE.CylinderGeometry(0.01, 0.01, 0.025, 5).rotateZ(Math.PI / 2).translate(-0.012, 0, 0.06), '#1f2328'); crank.add(knob);
+  const crankP = new THREE.Object3D(); crankP.position.set(-0.02, 0, 0.06); crank.add(crankP);
   const tip = new THREE.Object3D(); tip.position.y = 0.42; segs[5].add(tip);
-  const A = { g, body, legL, legR, armL, armR, rodP, segs, tip, reel, npc: !!col.coat, drive: [] };
+  const A = { g, body, legL, legR, armL, armR, rodB, rodP, segs, tip, reel: crank, crankP, npc: !!col.coat, drive: [], two: true, ikW: 1, hold: 1, crankOn: false };
   ANGLERS.push(A); return A;
 }
 const FISHER_H = 1.74;   // standing height, hat included
@@ -2851,14 +2865,151 @@ async function loadFisher() {
       const r0 = up === 'Arm' ? new THREE.Quaternion().setFromUnitVectors(dir, new THREE.Vector3(side * 0.16, -1, 0.05).normalize()) : new THREE.Quaternion();
       A.drive.push({ pv, b, pre: wq(b.parent).invert(), post: r0.multiply(wq(b)) });
     }
-    // the rod sits in the hands when the arms reach forward (old pose: arms at ~1.1 rad)
-    const sh = A.armL.position, reach = wp(A.hand).distanceTo(sh);
-    A.rodP.position.set(0, sh.y - Math.cos(1.1) * reach * 0.9, -Math.sin(1.1) * reach * 0.9);
+    rigSetup(A, bones, wp, wq);
   }
 }
-const _q = new THREE.Quaternion();
-function syncAngler(A) {   // pivot turn (in body space) → bone turn (in its parent's space)
+// ---------------------------------------------------------------- angler rig
+// Scene code sets plain targets (arm / leg pivots, rod angle, A.two = both hands on the rod).
+// Here: both hands reach the handle by IK and the rod's butt moves with its angle so it never goes
+// through the body; with one hand free the rod rides in the other hand. Knees bend with the stride.
+// Every switch is blended, so nothing snaps.
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
+const _v = [0, 0, 0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+const _mA = new THREE.Matrix4(), _mB = new THREE.Matrix4();
+const smooth01 = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function rigSetup(A, bones, wp, wq) {
+  const side = n => Math.sign(wp(bones[n + 'Arm']).x) > 0 ? 1 : -1;
+  const R = { arm: {}, leg: {}, spine: [bones.Spine01, bones.Spine].map(b => ({ b, r: b.quaternion.clone() })), neck: { b: bones.Head, r: bones.Head.quaternion.clone() } };
+  for (const n of ['Left', 'Right']) {
+    const sd = side(n), up = bones[n + 'Arm'], lo = bones[n + 'ForeArm'], hd = bones[n + 'Hand'];
+    const S = wp(up), E = wp(lo), H = wp(hd), x0 = E.clone().sub(S).normalize();
+    const n0 = new THREE.Vector3(0, 0, -1).sub(x0.clone().multiplyScalar(-x0.z)).normalize(), z0 = x0.clone().cross(n0);
+    R.arm[sd] = { up, lo, hd, S, a: S.distanceTo(E), b: E.distanceTo(H), Wu: wq(up), Wl: wq(lo), Pinv: wq(up.parent).invert(), lr: lo.quaternion.clone(), hr: hd.quaternion.clone(),
+      B0inv: new THREE.Matrix4().makeBasis(x0, n0, z0).invert(),
+      L0inv: (() => { const xl = H.clone().sub(E).normalize(), zl = z0.clone().addScaledVector(xl, -z0.dot(xl)).normalize(); return new THREE.Matrix4().makeBasis(xl, zl.clone().cross(xl), zl).invert(); })(), pv: sd > 0 ? A.armL : A.armR, fk: new THREE.Quaternion(), fkl: new THREE.Quaternion(),
+      al: z0.clone().applyQuaternion(wq(lo).invert()).normalize(), Wh: wq(hd), H0inv: (() => { const h0 = x0.clone(), p0 = new THREE.Vector3(0, -1, 0).addScaledVector(h0, h0.y).normalize(); return new THREE.Matrix4().makeBasis(h0, p0, h0.clone().cross(p0)).invert(); })() };
+    const th = bones[n + 'UpLeg'], sh = bones[n + 'Leg'], ft = bones[n + 'Foot'];
+    R.leg[sd] = { th, sh, ft, Wt: wq(th), Ws: wq(sh), Wf: wq(ft), pv: sd > 0 ? A.legL : A.legR, prev: 0, knee: 0 };
+  }
+  A.rig = R;
+}
+// one step every STRIDE metres; turning on the spot shuffles at a walking beat
+function stride(A, dist, dt, turning) { A.wph = (A.wph || 0) + dist * Math.PI / STRIDE + (turning ? dt * 7 : 0); return A.wph; }
+function rodRootTwo(p, out) {   // where the butt sits for a rod angle p (− forward, + back over the shoulder)
+  const k = smooth01(-0.35, 0.55, p);
+  return out.set(lerp(0.05, 0.09, k), lerp(1.02, 1.2, k), lerp(-0.18, -0.27, k));
+}
+function solveArm(L, T, pole, w) {   // two-bone IK in body space: wrist to T, elbow toward pole; blended with FK by w
+  const S = L.S, d0 = _v[0].copy(T).sub(S), d = clamp(d0.length(), 0.05, L.a + L.b - 0.002); d0.normalize();
+  const ca = clamp((L.a * L.a + d * d - L.b * L.b) / (2 * L.a * d), -1, 1), sa = Math.sqrt(1 - ca * ca);
+  const pp = _v[1].copy(pole).addScaledVector(d0, -pole.dot(d0)).normalize();
+  const E = _v[2].copy(S).addScaledVector(d0, L.a * ca).addScaledVector(pp, L.a * sa);
+  const W = _v[3].copy(S).addScaledVector(d0, d);
+  const x1 = _v[4].copy(E).sub(S).normalize(), xf = _v[5].copy(W).sub(E).normalize();
+  let n1 = _v[6].copy(xf).addScaledVector(x1, -xf.dot(x1)); if (n1.lengthSq() < 1e-6) n1.copy(pp).addScaledVector(x1, -pp.dot(x1)); n1.normalize();
+  const z1 = _v[7].copy(x1).cross(n1);
+  _mA.makeBasis(x1, n1, z1).multiply(L.B0inv); const Qu = _q2.setFromRotationMatrix(_mA).multiply(L.Wu);
+  const nf = n1.copy(z1).cross(xf);
+  _mA.makeBasis(xf, nf, z1).multiply(L.L0inv); const Ql = _q3.setFromRotationMatrix(_mA).multiply(L.Wl);
+  const lu = _q.copy(L.Pinv).multiply(Qu);
+  L.up.quaternion.copy(L.fk).slerp(lu, w);
+  const ll = Qu.clone().invert().multiply(Ql);
+  L.lo.quaternion.copy(L.fkl).slerp(ll, w);
+  if (L.grip) {   // the hand: palm toward the rod, fingers wrapped across it
+    const { n, f } = L.grip, pn = _v[6].copy(f).cross(n);
+    _mA.makeBasis(f, n, pn).multiply(L.H0inv); const Qh = _q.setFromRotationMatrix(_mA).multiply(L.Wh);
+    const lh = Ql.invert().multiply(Qh);
+    L.hd.quaternion.slerp(lh, w);
+  }
+}
+const _rx = new THREE.Quaternion(), _X = new THREE.Vector3(1, 0, 0), _Z = new THREE.Vector3(0, 0, 1);
+function syncAngler(A, dt = 1 / 60) {
+  if (!A.rig || A._t === perfT) return; A._t = perfT;
+  syncCore(A, dt);
+  if (A.reach && A.reach.w > 0.01) {   // a free hand reaching for something (a slice, the mouth)
+    const L = A.rig.arm[A.reach.s]; A.g.updateMatrixWorld(true);
+    const t = A.reach.space === 'world' ? A.body.worldToLocal(_v[0].copy(A.reach.p)).clone() : A.reach.p.clone();
+    L.fk.copy(L.up.quaternion); L.fkl.copy(L.lo.quaternion);
+    // palm down to pick a slice off the plate, palm to the mouth when it gets there; fingers lead toward the target
+    const up = smooth01(1.1, 1.35, t.y), n = new THREE.Vector3(0, -1, 0).lerp(new THREE.Vector3(-A.reach.s * 0.3, 0, 1), up).normalize();
+    const f = t.clone().sub(L.S); f.addScaledVector(n, -f.dot(n)).normalize();
+    L.grip = { n, f };
+    solveArm(L, t, _v[1].set(A.reach.s * 0.7, -1, 0.4).clone(), A.reach.w);
+    L.grip = null;
+  }
+  if (A.item) {   // held in the fingers
+    const L = A.rig.arm[A.item.s]; A.g.updateMatrixWorld(true);
+    const p = L.hd.localToWorld(_v[0].set(0, 0.07, 0)); A.item.o.position.copy(A.g.worldToLocal(p));
+  }
+}
+function syncCore(A, dt) {
+  const R = A.rig;
+  // 1) FK from the pivots (arms, legs as the scene code posed them)
   for (const d of A.drive) d.b.quaternion.copy(d.pre).multiply(_q.copy(d.pv.quaternion)).multiply(d.post);
+  for (const s of [1, -1]) {
+    const L = R.arm[s], fx = 0.22 + 0.4 * smooth01(1.2, 2.6, L.pv.rotation.x) + (A.flex ? A.flex[s] || 0 : 0);
+    L.flexV = damp(L.flexV ?? fx, fx, 12, dt);
+    L.fk.copy(L.up.quaternion); L.fkl.copy(L.lr).multiply(_q.setFromAxisAngle(L.al, L.flexV)); L.lo.quaternion.copy(L.fkl);
+  }
+  // knees: bend while the leg swings forward, a touch when it trails
+  for (const s of [1, -1]) {
+    const G = R.leg[s], th = G.pv.rotation.x, v = (th - G.prev) / Math.max(dt, 1e-3); G.prev = th;
+    G.knee = damp(G.knee, clamp(v * 0.11, 0, 0.85) + Math.max(0, -th) * 0.35, 16, dt);
+    _rx.setFromAxisAngle(_X, -G.knee);
+    G.sh.quaternion.copy(G.Wt).invert().multiply(_rx).multiply(G.Ws);
+    // foot stays level with the ground
+    _q.copy(G.pv.quaternion).multiply(_rx).multiply(G.Ws).invert().multiply(G.Wf); G.ft.quaternion.copy(_q);
+  }
+  // breathing, and the chest follows the arms a little
+  const br = Math.sin(perfT * 1.7 + (A.npc ? 1.3 : 0)) * 0.012;
+  for (const sp of R.spine) sp.b.quaternion.copy(sp.r).multiply(_rx.setFromAxisAngle(_X, br));
+  // 2) which hands hold the rod
+  A.ikW = damp(A.ikW, A.two ? 1 : 0, 9, dt);
+  if (A.holdFix) A.hold = A.holdFix;
+  else if (!A.two && A.ikW > 0.97) A.hold = A.armL.rotation.x <= A.armR.rotation.x ? 1 : -1;   // latch the lower arm as the rod hand
+  else if (!A.two && Math.abs(A.armL.rotation.x - A.armR.rotation.x) > 1.4) A.hold = A.armL.rotation.x < A.armR.rotation.x ? 1 : -1;
+  A.g.updateMatrixWorld(true);
+  const H = R.arm[A.hold].hd, hp = A.body.worldToLocal(H.getWorldPosition(_v[0])).clone();
+  // rod base: in both hands it follows the rod angle; in one hand it rides in the fist, leaning out from the body
+  const p = A.rodP.rotation.x, k = smooth01(-0.35, 0.55, p);
+  const two = rodRootTwo(p, _v[1]).clone();
+  const dir = _v[2].set(0, 1, 0).applyQuaternion(A.rodP.quaternion).applyAxisAngle(_Z, -A.hold * 0.25);
+  // one hand: the same handshake grip, the handle through the palm, the fist a fifth of a metre up the rod
+  const n1 = dir.clone().cross(_v[3].set(0, 1, 0.35).normalize()).normalize().multiplyScalar(-A.hold);
+  const f1 = dir.clone().cross(n1); if (f1.y > 0) f1.negate();
+  const one = hp.addScaledVector(n1, 0.014).addScaledVector(f1, 0.05).addScaledVector(dir, -0.2);
+  A.rodB.position.copy(one).lerp(two, A.ikW);
+  A.rodB.rotation.set(0, 0, lerp(-A.hold * 0.25, -0.5 * k, A.ikW));
+  for (const s of [1, -1]) {   // fists: the rod hand always, the free hand only while it holds too
+    const L = R.arm[s], f = s === A.hold ? 1 : A.ikW;
+    L.hd.scale.set(1, 1 - 0.2 * f, 1 + 0.08 * f);
+    L.hd.quaternion.copy(L.hr).multiply(_rx.setFromAxisAngle(_X, 0.35 * f));
+  }
+  if (A.ikW < 0.99) {   // the rod hand turns round the handle
+    const L = R.arm[A.hold], bq = A.body.getWorldQuaternion(_q3).invert();
+    const Ql = bq.multiply(L.lo.getWorldQuaternion(_q2));
+    _mA.makeBasis(f1, n1, f1.clone().cross(n1)).multiply(L.H0inv);
+    const Qh = _q.setFromRotationMatrix(_mA).multiply(L.Wh);
+    L.hd.quaternion.slerp(Ql.invert().multiply(Qh), 1 - A.ikW);
+  }
+  if (A.ikW < 0.01) return;
+  // 3) both hands on the handle: the rod hand above the reel, the other at the butt or on the crank
+  A.rodB.updateMatrixWorld(true);
+  const toBody = v => A.body.worldToLocal(v);
+  const g1 = toBody(A.segs[0].localToWorld(_v[3].set(0.0, 0.22, 0.0))).clone();
+  const g2 = A.crankOn ? toBody(A.crankP.getWorldPosition(_v[3])).clone() : toBody(A.segs[0].localToWorld(_v[3].set(0, 0.03, 0))).clone();
+  const pole = s => _v[4].set(s * 0.6, -1, 0.35);
+  const rd = _v[6].set(0, 1, 0).applyQuaternion(A.rodB.quaternion.clone().multiply(A.rodP.quaternion)).clone();
+  for (const s of [1, -1]) {
+    const L = R.arm[s], gp = s > 0 ? g1 : g2;
+    // palm side: from the shoulder toward the rod, square to it; fingers run across the rod, on with the forearm
+    const n = rd.clone().cross(_v[7].set(0, 1, 0.35).normalize()).normalize().multiplyScalar(-s);   // a handshake grip: each palm against its side of the handle
+    const f = rd.clone().cross(n); if (f.y > 0) f.negate();   // fingers wrap under the handle
+    L.grip = { n, f };
+    const tgt = gp.clone().addScaledVector(n, -0.014).addScaledVector(f, -0.05);   // the handle runs through the middle of the palm
+    solveArm(L, tgt, pole(s).clone(), A.ikW);
+    L.grip = null;
+  }
 }
 const ANG = makeAngler(); seaG.add(ANG.g);
 
@@ -3161,11 +3312,12 @@ function fishTick() {
     case 'fight': fightStep(I, J); break;
   }
 }
+const WALK_V = 2.3, STRIDE = 0.78;   // m/s, and metres per step: the legs follow the ground, no sliding
 function walkTo() {   // a click on the deck: walk there (round the cabin and the other angler)
   const W = FS.walkTo; if (!W) return;
   const dx = W.x - FS.ax, dz = W.z - FS.az, d = Math.hypot(dx, dz);
   if (d < 0.08) { FS.walkTo = null; return; }
-  const st = Math.min(d, 3.4 * DT), [x, z] = deckClamp(FS.ax + dx / d * st, FS.az + dz / d * st), m = Math.hypot(x - FS.ax, z - FS.az);
+  const st = Math.min(d, WALK_V * DT), [x, z] = deckClamp(FS.ax + dx / d * st, FS.az + dz / d * st), m = Math.hypot(x - FS.ax, z - FS.az);
   if (m < st * 0.2) { FS.walkTo = null; return; }   // blocked
   FS.walkHd = Math.atan2(dx, -dz); FS.walking = true; FS.walkBack = false; FS.walkT += m; FS.ax = x; FS.az = z;
 }
@@ -3187,7 +3339,7 @@ function bonkHit() {
 $('bonk').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.button === 0) bonk(); });
 function walkDeck(fwd) {   // W / S: forward and back the way you face (A / D turn you, and the view turns with you)
   if (!fwd) return;
-  const h = FS.camS, sp = fwd > 0 ? 3.4 : 2.2;
+  const h = FS.camS, sp = fwd > 0 ? WALK_V : WALK_V * 0.6;
   FS.walkHd = h; FS.walking = true; FS.walkBack = fwd < 0;
   const [x, z] = deckClamp(FS.ax + Math.sin(h) * fwd * sp * DT, FS.az - Math.cos(h) * fwd * sp * DT);
   FS.walkT += Math.hypot(x - FS.ax, z - FS.az); FS.ax = x; FS.az = z;
@@ -3367,12 +3519,13 @@ function npcRender(dt, by) {
   const hit = N.hitT > 0 && game.mode === 'fish';
   A.body.rotation.y = dampA(A.body.rotation.y, hit ? -Math.atan2(FS.ax - N.x, -(FS.az - N.z)) : -(st === 'fight' ? N.h + (N.fh - N.h) * 0.6 : N.h), hit ? 14 : 6, dt);
   let pitch = -0.95, bend = 0, lean = 0, aL = 1.15, aR = 1.05, zL = 0, zR = 0;
-  if (st === 'cast') pitch = lerp(0.55, -1.3, Math.min(1, N.t / 0.15));
+  let castP = null;
+  if (st === 'cast') { const c = castCurve(N.t); castP = c.p; bend = c.bend; lean = c.lean; }
   else if (st === 'wait' || st === 'bite' || st === 'reel') pitch = -1.0;
   else if (st === 'fight') { pitch = -0.35; bend = 0.2 + Math.sin(perfT * 7) * 0.05; lean = 0.18; }
   else if (st === 'land') { pitch = 1.05; aL = aR = 2.8; zL = 0.3; zR = -0.3; }
-  if (hit) { lean = -0.3; aL = 2.6; zL = -0.5; pitch = 1.0; bend = 0; }   // whacked: leans back, a hand to the head
-  A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, st === 'cast' ? 30 : 10, dt); A.rodP.rotation.z = 0;
+  if (hit) { lean = -0.16; aL = 2.4; aR = 0.45; pitch = -0.5; bend = 0; }   // whacked: rocks back, a hand to the head
+  A.rodP.rotation.x = castP !== null ? castP : damp(A.rodP.rotation.x, pitch, 7, dt); A.rodP.rotation.z = 0;
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
   A.armL.rotation.x = damp(A.armL.rotation.x, aL, 12, dt); A.armR.rotation.x = damp(A.armR.rotation.x, aR, 12, dt);
@@ -3380,6 +3533,10 @@ function npcRender(dt, by) {
   A.legL.rotation.x = damp(A.legL.rotation.x, 0, 10, dt); A.legR.rotation.x = damp(A.legR.rotation.x, 0, 10, dt);
   A.body.position.y = hit ? Math.max(0, Math.sin((0.7 - N.hitT) / 0.7 * Math.PI)) * 0.14 : st === 'land' ? Math.abs(Math.sin(perfT * 9)) * 0.06 : Math.sin(perfT * 2 + 1) * 0.01;
   if (st === 'fight') A.reel.rotation.x += dt * 14;
+  N.A.two = !(st === 'land' || hit); N.A.crankOn = st === 'fight' || st === 'reel'; A.holdFix = hit ? -1 : 0; A.flex = null;
+  if (!A.reach) A.reach = { s: 1, w: 0, p: new THREE.Vector3(0.1, 1.72, -0.04), space: 'body' };
+  A.reach.w = damp(A.reach.w, hit ? 1 : 0, 14, dt);
+  syncAngler(A, dt);
   A.g.updateMatrixWorld(true); A.tip.getWorldPosition(tip2);
   let end = null, sag = 0.35;
   if (st === 'fight') { const q = npcFishPos(); end = end2.set(q.x, -0.1, q.z); sag = 0.1; bobber2.visible = false; }
@@ -3409,6 +3566,7 @@ function cheer(s, amt = 0.08) {   // s: +1 your fish scored, -1 the CPU's; each 
 }
 function placeFan(A, x, y, z) { const P = A.g.parent.position; A.g.position.set(x - P.x, y - P.y, z - P.z); }
 function fanPose(A, mood, t, dt, walking, air) {
+  A.two = false; A.crankOn = false; A.reach = null; A.flex = null; A.holdFix = 0;
   const h = HYPE.v, sp = 5 + 4 * h, up = 1.8 + 0.8 * h;
   let aL = 0.15, aR = 0.15, zL = 0, zR = 0, lean = 0, bob = Math.sin(t * 2) * 0.01, rodZ = 0, rodX = -1.3;
   if (mood === 'cheer') { aL = up + Math.sin(t * sp) * 0.35; aR = up + Math.sin(t * sp + Math.PI) * 0.35; zL = 0.25; zR = -0.25; bob = Math.abs(Math.sin(t * sp)) * 0.05; rodZ = Math.sin(t * sp) * 0.35; }
@@ -3419,8 +3577,9 @@ function fanPose(A, mood, t, dt, walking, air) {
   A.armL.rotation.x = damp(A.armL.rotation.x, aL, 14, dt); A.armR.rotation.x = damp(A.armR.rotation.x, aR, 14, dt);
   A.armL.rotation.z = damp(A.armL.rotation.z, zL, 14, dt); A.armR.rotation.z = damp(A.armR.rotation.z, zR, 14, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 8, dt); A.body.position.y = bob;
-  const sw = walking ? Math.sin(t * 11) * 0.5 : 0;
-  A.legL.rotation.x = damp(A.legL.rotation.x, air ? 0.4 : sw, 12, dt); A.legR.rotation.x = damp(A.legR.rotation.x, air ? -0.2 : -sw, 12, dt);
+  A.walkW = damp(A.walkW || 0, walking ? 1 : 0, 10, dt);
+  const sw = Math.sin(stride(A, A.mv || 0, dt)) * 0.5 * A.walkW;
+  A.legL.rotation.x = damp(A.legL.rotation.x, air ? 0.4 : sw, 30, dt); A.legR.rotation.x = damp(A.legR.rotation.x, air ? -0.2 : -sw, 30, dt);
   A.rodP.rotation.x = damp(A.rodP.rotation.x, rodX, 10, dt); A.rodP.rotation.z = damp(A.rodP.rotation.z, rodZ, 10, dt);
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, 0, 10, dt);
 }
@@ -3446,7 +3605,7 @@ function fansRender(dt) {
       if (want > lo && want < hi) want = f.s > 0 ? (lo >= xMin ? lo : Math.min(hi, xMax)) : (hi <= xMax ? hi : Math.max(lo, xMin));
     }
     const gap = want - C.x, walking = Math.abs(gap) > 0.12 && C.y <= 0;
-    if (walking) C.x += Math.sign(gap) * Math.min(Math.abs(gap), 3.2 * dt);
+    const mv = walking ? Math.min(Math.abs(gap), 3.2 * dt) : 0; if (walking) C.x += Math.sign(gap) * mv; A.mv = mv;
     placeFan(A, C.x, (boatW ? GROUND_Y : sandH(C.x, zW)) + C.y, zW);
     const mid = F1 && F2 ? (F1.x + F2.x) / 2 : 0;
     A.body.rotation.y = dampA(A.body.rotation.y, Math.PI + clamp((mid - C.x) * 0.06, -0.6, 0.6), 5, dt);   // faces the camera, follows the fight a little
@@ -3489,7 +3648,7 @@ function startFeast(L, side) {
   const f = FANS[WORLD === 'boat' ? 'boat' : 'beach'].find(q => q.s === side), S = makeSashimi(L.id), x = clamp(L.x, -WALL + 2.2, WALL - 2.2);
   Object.assign(FEAST, { on: true, g: S.g, slices: S.slices, A: f.A, C: f.C, t: 0, x, z: 1.9, ph: 'walk', i: 0, bt: 0, took: false, px: f.C.x, pz: WORLD === 'boat' ? -1.5 : -2.7 });
   S.g.position.set(x, GROUND_Y, FEAST.z); S.g.scale.setScalar(0.01); scene.add(S.g);
-  const hs = S.slices[0].clone(); hs.visible = false; hs.position.set(0, -0.52, -0.05); hs.rotation.set(0.3, 0, 0); f.A.armR.add(hs); FEAST.hand = hs;   // a slice on its way to the mouth
+  const hs = S.slices[0].clone(); hs.visible = false; hs.rotation.set(0.3, 0, 0); f.A.g.add(hs); f.A.item = { o: hs, s: -1 }; FEAST.hand = hs;   // a slice on its way to the mouth
   const c = L.root.position; burst(c.x, c.y + 0.3, 26, 3, '#ffffff', 0, [0.05, 0.1], [0.3, 0.6]); ring(c.x, c.y + 0.3, '#ffffff', 1.6, 0.3);   // the loser goes in a puff
   L.root.visible = false;
 }
@@ -3497,40 +3656,49 @@ function endFeast() {
   if (!FEAST.on) return;
   scene.remove(FEAST.g); FEAST.g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   if (FEAST.hand && FEAST.hand.parent) FEAST.hand.parent.remove(FEAST.hand);
+  if (FEAST.A) { FEAST.A.item = null; FEAST.A.reach = null; FEAST.A.flex = null; FEAST.A.holdFix = 0; }
   Object.assign(FEAST, { on: false, g: null, hand: null, A: null, C: null, slices: [] });
   $('result').classList.remove('side');
 }
 function feastStep(dt) {
   if (!FEAST.on) return;
   const E = FEAST, A = E.A, t = (E.t += dt), u = Math.min(1, t / 0.35);
+  A.two = false; A.crankOn = false; A.holdFix = 1; A.flex = { 1: 1.75 };   // rod hand up by the shoulder, the rod resting on it
+  if (!A.reach) A.reach = { s: -1, w: 0, p: new THREE.Vector3(), space: 'world' };
   E.g.scale.setScalar(Math.max(0.01, 1 - (1 - u) ** 3));
   const tx = E.x, tz = E.z - 0.62, boatW = WORLD === 'boat';
-  let aL = 0.3, aR = 0.3, zR = 0, lean = 0, bob = 0, yaw = Math.PI, walking = false;
+  let aL = 0.08, aR = 0.08, zR = 0, lean = 0, bob = 0, yaw = Math.PI, walking = false;
   if (E.ph === 'walk') {   // round to the back of the crate: along the rail first, then forward
     const dx = tx - E.px, dz = tz - E.pz, step = 3 * dt;
-    if (Math.abs(dx) > 0.05) { E.px += Math.sign(dx) * Math.min(Math.abs(dx), step); yaw = -Math.atan2(Math.sign(dx), 0); }
-    else if (Math.abs(dz) > 0.05) { E.pz += Math.sign(dz) * Math.min(Math.abs(dz), step); yaw = -Math.atan2(0, -Math.sign(dz)); }
+    if (Math.abs(dx) > 0.05) { const m = Math.min(Math.abs(dx), step); E.px += Math.sign(dx) * m; A.mv = m; yaw = -Math.atan2(Math.sign(dx), 0); }
+    else if (Math.abs(dz) > 0.05) { const m = Math.min(Math.abs(dz), step); E.pz += Math.sign(dz) * m; A.mv = m; yaw = -Math.atan2(0, -Math.sign(dz)); }
     else E.ph = 'eat';
     walking = E.ph === 'walk';
   } else if (E.ph === 'eat') {
     const b = (E.bt += dt);
-    if (b < 0.32) { aR = 0.95; lean = -0.3; }                 // reach for a slice
-    else if (b < 0.62) { aR = 2.5; zR = 0.5; lean = 0.05; }    // up to the mouth
-    else { aR = 0.4; bob = Math.abs(Math.sin((b - 0.62) * 22)) * 0.03; }   // chew
+    let rw = 0;
+    if (b < 0.32) { aR = 0.6; lean = 0.22; rw = 1; E.slices[E.i].getWorldPosition(A.reach.p); A.reach.p.y += 0.05; A.reach.space = 'world'; }   // lean in, reach for a slice
+    else if (b < 0.62) { aR = 1.2; lean = 0.02; rw = 1; A.reach.p.set(-0.02, 1.4, -0.24); A.reach.space = 'body'; }   // up to the mouth
+    else { aR = 0.06; bob = Math.abs(Math.sin((b - 0.62) * 22)) * 0.03; }   // chew
+    A.reach.w = damp(A.reach.w, rw, 11, dt);
     if (b >= 0.32 && !E.took) { E.took = true; E.slices[E.i].visible = false; E.hand.visible = true; }
     if (b >= 0.62 && E.hand.visible) { E.hand.visible = false; AU.se('nib'); }
     if (b >= 1.0) { E.bt = 0; E.took = false; if (++E.i >= E.slices.length) { E.ph = 'done'; E.bt = 0; } }
   } else {   // all gone: arms up, a happy bounce
-    aL = aR = 2.9 + Math.sin(perfT * 10) * 0.12; bob = Math.abs(Math.sin(perfT * 6)) * 0.05;
+    aL = aR = 2.9 + Math.sin(perfT * 10) * 0.12; bob = Math.abs(Math.sin(perfT * 6)) * 0.05; A.flex = null;
   }
+  if (E.ph !== 'eat') A.reach.w = damp(A.reach.w, 0, 11, dt);
   placeFan(A, E.px, boatW ? GROUND_Y : sandH(E.px, E.pz), E.pz);
   A.body.rotation.y = dampA(A.body.rotation.y, yaw, 10, dt);
+  if (E.ph !== 'done') aL = 0.42;
+  if (walking) aR = -Math.sin(A.wph || 0) * 0.35;
   A.armL.rotation.x = damp(A.armL.rotation.x, aL, 12, dt); A.armR.rotation.x = damp(A.armR.rotation.x, aR, 12, dt);
-  A.armL.rotation.z = damp(A.armL.rotation.z, E.ph === 'done' ? 0.35 : 0, 12, dt); A.armR.rotation.z = damp(A.armR.rotation.z, E.ph === 'done' ? -0.35 : zR, 12, dt);
+  A.armL.rotation.z = damp(A.armL.rotation.z, E.ph === 'done' ? 0.35 : 0.12, 12, dt); A.armR.rotation.z = damp(A.armR.rotation.z, E.ph === 'done' ? -0.35 : zR, 12, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 9, dt); A.body.position.y = bob;
-  const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
-  A.legL.rotation.x = damp(A.legL.rotation.x, sw, 12, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 12, dt);
-  A.rodP.rotation.x = damp(A.rodP.rotation.x, 1.05, 10, dt); A.rodP.rotation.z = damp(A.rodP.rotation.z, 0, 10, dt);   // rod back over the shoulder
+  A.walkW = damp(A.walkW || 0, walking ? 1 : 0, 10, dt);
+  const sw = Math.sin(stride(A, walking ? A.mv || 0 : 0, dt)) * 0.48 * A.walkW;
+  A.legL.rotation.x = sw; A.legR.rotation.x = -sw;
+  A.rodP.rotation.x = damp(A.rodP.rotation.x, E.ph === 'done' ? -0.9 : 0.55, 8, dt); A.rodP.rotation.z = damp(A.rodP.rotation.z, 0, 10, dt);   // rod back over the shoulder
 }
 function fishRender(dt) {
   if (WORLD === 'boat') { boatBattleRender(dt); return; }
@@ -3549,23 +3717,28 @@ function fishRender(dt) {
   else if (walking) yaw = -(FS.walking ? FS.walkHd : FS.camS);
   else if (FS.mode === 'idle' && game.mode === 'fish' && FS.phase === 'play') yaw = -Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));   // faces the cursor
   A.body.rotation.y = dampA(A.body.rotation.y, yaw, FS.bonkT > 0 ? 22 : 8, dt);
-  const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
-  A.legL.rotation.x = damp(A.legL.rotation.x, sw, 14, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 14, dt);
-  A.body.position.y = walking ? Math.abs(Math.sin(perfT * 11)) * 0.04 : Math.sin(perfT * 2) * 0.01;
+  const moved = Math.hypot(FS.ax - (A.px ?? FS.ax), FS.az - (A.pz ?? FS.az)); A.px = FS.ax; A.pz = FS.az;
+  const ph = stride(A, walking ? moved * (FS.walkBack ? -1 : 1) : 0, dt, walking && FS.turning && moved < 1e-4);
+  A.walkW = damp(A.walkW || 0, walking ? 1 : 0, 10, dt);
+  const sw = Math.sin(ph) * 0.48 * A.walkW;
+  A.legL.rotation.x = sw; A.legR.rotation.x = -sw;
+  A.body.position.y = -Math.abs(Math.cos(ph)) * 0.035 * A.walkW + 0.02 * A.walkW + Math.sin(perfT * 1.7) * 0.004;
   let pitch = -0.95, bend = 0, lean = 0;
-  if (FS.mode === 'charge') pitch = 0.55 + Math.sin(perfT * 20) * 0.02;
-  else if (FS.mode === 'cast') pitch = lerp(0.55, -1.3, Math.min(1, FS.castT / 0.15));
+  lean = 0.07 * A.walkW;   // a walker leans into the stride
+  let castP = null;
+  if (FS.mode === 'cast') { const c = castCurve(FS.castT); castP = c.p; bend = c.bend; lean = c.lean; }
   else if (fighting) { const pk = clamp(FS.pullV / 1.1, 0, 1); pitch = -0.35 + pk * 0.75; bend = 0.06 + H.T / 100 * 0.24; lean = 0.12 + H.T / 100 * 0.12 - pk * 0.2; }
   else if (FS.bonkT > 0) pitch = FS.bonkT > 0.33 ? 0.7 : -1.45;   // up over the head, then down on it
   else if (FS.lure && FS.lure.wet) pitch = -1.0;
-  else if (FS.rv) pitch = 1.05;   // rod back over the shoulder, clear of the face
-  A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, FS.mode === 'cast' || FS.bonkT > 0 ? 30 : 10, dt);
-  for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
+  else if (FS.rv) pitch = 0.55;   // rod back over the shoulder, clear of the face
+  A.rodP.rotation.x = castP !== null ? castP : damp(A.rodP.rotation.x, pitch, FS.bonkT > 0 ? 22 : 7, dt);
+  for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), castP !== null ? 40 : 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
   const reeling = (keys.has('J') || FS.mouseJ) && fighting;
   A.reel.rotation.x += reeling ? dt * 18 : 0;
-  A.armL.rotation.x = damp(A.armL.rotation.x, 1.15 + (reeling ? Math.sin(perfT * 18) * 0.15 : 0) + (FS.mode === 'charge' ? 1.1 : 0), 12, dt);
-  A.armR.rotation.x = damp(A.armR.rotation.x, 1.05 + (FS.mode === 'charge' ? 1.1 : 0), 12, dt);
+  // carried in one hand while walking: the free arm swings against the legs
+  A.armL.rotation.x = damp(A.armL.rotation.x, FS.rv ? 0.42 : walking ? 0.55 : 1.1, 10, dt); A.armR.rotation.x = damp(A.armR.rotation.x, FS.rv ? 0.08 : walking ? -sw * 0.7 : 1.0, 10, dt);
+  A.two = !FS.rv && !walking; A.crankOn = reeling; A.holdFix = FS.rv ? 1 : 0; A.flex = FS.rv ? { 1: 1.75 } : null; A.reach = null; syncAngler(A, dt);
   A.g.updateMatrixWorld(true); A.tip.getWorldPosition(tipW);
   // lure / bobber and the line
   const L = FS.lure;
@@ -3901,7 +4074,7 @@ function render(dt) {
   camera.position.set(cam.x + sx, cam.y + sy, cam.z); camera.lookAt(cam.lx + sx * 0.5, cam.ly + sy * 0.5, cam.lz || 0);
   flashA = clamp(flashA - dt * 2.2, 0, 1); $('flashW').style.opacity = flashA;
   skyDome.position.copy(camera.position);
-  for (const A of ANGLERS) syncAngler(A);
+  for (const A of ANGLERS) syncAngler(A, dt);
   renderer.render(scene, camera);
   if (F1 && !$('hud').classList.contains('hidden')) updateHud(dt);
   if (DEBUG && dbg.boxes && F1) drawBoxes();
