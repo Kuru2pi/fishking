@@ -225,6 +225,9 @@
   @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   #fMsg { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); padding: 10px 36px 11px; font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: .05em; white-space: nowrap; opacity: 0; transition: opacity .2s; clip-path: var(--para); }
   #fMsg.show { opacity: 1; }
+  #bonk { position: fixed; transform: translate(-50%, -100%); margin-top: -14px; padding: 7px 18px 8px; border: 0; background: var(--panel); color: #fff; clip-path: var(--para);
+          font: 900 italic 16px/1 "ZKG", sans-serif; letter-spacing: .05em; cursor: pointer; }
+  #bonk:hover { background: #2b3445; }
   #reveal { position: fixed; left: 50%; bottom: var(--gap); min-width: 300px; box-sizing: border-box; transform: translate(-50%, 8px); padding: 14px 44px 15px; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .2s, transform .25s; pointer-events: none; clip-path: var(--para); }
   #reveal.show { opacity: 1; transform: translate(-50%, 0); }
   #rvTag { font-size: 12px; font-weight: 900; font-style: italic; letter-spacing: .08em; color: var(--sp); }
@@ -382,6 +385,7 @@
   </div>
   <div id="gauge" class="card hidden"><div></div></div>
   <div id="mark" class="hidden">！</div>
+  <button id="bonk" class="hidden" type="button">なぐる</button>
   <div id="fMsg" class="card"></div>
   <div id="reveal" class="card"><div id="rvTag"></div><div id="rvName"></div><div id="rvKg"></div></div>
 </div>
@@ -442,7 +446,7 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '4.7';
+const VERSION = '4.8';
 const SET = { music: 7, se: 8, voice: 2, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0 };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('fk_settings') || '{}')); } catch (e) { /* storage may be off */ }
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
@@ -2117,16 +2121,31 @@ addEventListener('pointerdown', e => {
   pDown = { moved: 0 };
   if (game.mode === 'fish' && FS.mode === 'fight' && e.target.tagName === 'CANVAS') FS.mouseJ = true;
 });
+const deckPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function mouseAim(e) {   // over the deck: a walk marker; over the water: the casting cursor
+  const v = { x: e.clientX / innerWidth * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 };
+  deckPlane.constant = -DECK_Y; aimRay.setFromCamera(v, camera); FS.mx = e.clientX / innerWidth; FS.mIn = true;
+  FS.hoverDeck = null;
+  if (aimRay.ray.intersectPlane(deckPlane, aimHit)) {
+    const x = aimHit.x - seaG.position.x, z = aimHit.z - seaG.position.z;
+    if (inHull(x, z, -0.15)) { FS.hoverDeck = { x, z }; return; }
+  }
+  if (aimRay.ray.intersectPlane(aimPlane, aimHit)) aimAt(aimHit.x - seaG.position.x, aimHit.z - seaG.position.z);
+}
 addEventListener('pointermove', e => {
   if (pDown && (e.buttons & 1)) pDown.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
   if (game.mode !== 'fish') return;
-  if (e.buttons & 1) { if (FS.mode !== 'fight') FS.dragDX += e.movementX; return; }
-  aimRay.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
-  if (aimRay.ray.intersectPlane(aimPlane, aimHit)) aimAt(aimHit.x - seaG.position.x, aimHit.z - seaG.position.z);
+  if (FS.mode === 'fight') { FS.pullAcc += Math.max(0, e.movementY); return; }   // the mouse drawn toward you = the rod pulled back
+  if (e.buttons & 1) { FS.dragDX += e.movementX; return; }
+  mouseAim(e);
 });
+document.addEventListener('mouseleave', () => { FS.mIn = false; });
 addEventListener('pointerup', e => {
   const q = pDown; pDown = null; FS.mouseJ = false;
-  if (q && q.moved < 8 && e.button === 0 && e.target.tagName === 'CANVAS' && game.mode === 'fish' && FS.phase === 'play' && FS.mode !== 'fight') pressQ.push('J');
+  if (!(q && q.moved < 8 && e.button === 0 && e.target.tagName === 'CANVAS' && game.mode === 'fish' && FS.phase === 'play' && FS.mode !== 'fight')) return;
+  mouseAim(e);
+  if (FS.hoverDeck) { FS.walkTo = { x: FS.hoverDeck.x, z: FS.hoverDeck.z }; if (FS.mode === 'wait' || FS.mode === 'cast') reelIn(); }
+  else pressQ.push('J');
 });
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
@@ -2559,10 +2578,12 @@ const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 24).rotateX(-M
 aimRing.visible = false; seaG.add(aimRing);
 const aimDot = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.38, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false }));
 aimDot.visible = false; seaG.add(aimDot);
+const walkDot = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.24, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false }));
+walkDot.visible = false; seaG.add(walkDot);
 
 // the other angler fishes off the far rail; what it lands is your opponent's team
 const NPC_COL = { coat: '#e2574c', belt: '#f4f2ec', hat: '#22324a', pants: '#3d4656' };
-const NPC = { A: makeAngler(NPC_COL), x: -4.0, z: 0, h: Math.PI, st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], d: 0, d0: 0, fh: Math.PI, splT: 0 };
+const NPC = { A: makeAngler(NPC_COL), x: -4.0, z: 0, h: Math.PI, st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], d: 0, d0: 0, fh: Math.PI, splT: 0, hitT: 0 };
 NPC.z = BOATD.wAt(NPC.x) * 0.96 - 0.55; seaG.add(NPC.A.g);
 BOATD.blocks.push({ x0: NPC.x - 0.3, x1: NPC.x + 0.3, z0: NPC.z - 0.3, z1: NPC.z + 0.3 });   // you walk round it
 // よわい / ふつう / つよい: how long a bite takes, how often it lands, which way a second roll pulls the species, how big
@@ -2592,7 +2613,7 @@ function splash(x, z, n, power) {
 // ---------------------------------------------------------------- fishing state
 const FS = { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, powT: 0, lure: null, fish: [], hook: null, haul: [],
   rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: START.z, cam: 0, camS: 0, dragDX: 0, walkHd: 0, walking: false,
-  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss', lastAX: null, lastAZ: null, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false, walkBack: false, turning: false };
+  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss', lastAX: null, lastAZ: null, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false, walkBack: false, turning: false, mx: 0.5, mIn: false, hoverDeck: null, walkTo: null, pullAcc: 0, pullV: 0, bonkT: 0 };
 const FISH_N = 22;
 function spawnFish(first) {
   const id = rollSpecies(), c = CLS[SPECIES[id].cls], s = rnd() ** 1.5;
@@ -2617,6 +2638,7 @@ function startFishing() {
     hideAllScreens(); setWorld('sea'); detachPreview();
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
     TEAM.on = true; TEAM.me = []; TEAM.cpu = []; TEAM.kos = 0;
+    Object.assign(FS, { walkTo: null, hoverDeck: null, pullAcc: 0, pullV: 0, bonkT: 0 });
     Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: START.x, az: START.z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0, target: null, skip: null, skipT: 0, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false });
     clearFish(); for (let i = 0; i < FISH_N; i++) spawnFish(true);
     npcReset();
@@ -2778,8 +2800,12 @@ function fishTick() {
   FS.walking = false;
   // the view turns with Q / E or by dragging; while a fish is on, it faces the fight
   const turn = (raw.has('KeyD') || raw.has('KeyE') ? 1 : 0) - (raw.has('KeyA') || raw.has('KeyQ') ? 1 : 0), fwd = (raw.has('KeyW') ? 1 : 0) - (raw.has('KeyS') ? 1 : 0);
-  if (FS.mode !== 'fight' && FS.phase !== 'reveal') FS.cam += turn * 1.9 * DT + FS.dragDX * 0.006;
-  FS.turning = !!turn && FS.mode !== 'fight';
+  // the mouse near the left / right edge turns you round (and the view with you)
+  const ez = 0.07, edge = FS.mIn && FS.phase === 'play' ? (FS.mx < ez ? -(ez - FS.mx) / ez : FS.mx > 1 - ez ? (FS.mx - 1 + ez) / ez : 0) : 0;
+  const tr = clamp(turn + edge * 0.9, -1, 1);
+  if (FS.mode !== 'fight' && FS.phase !== 'reveal') FS.cam += tr * 1.9 * DT + FS.dragDX * 0.006;
+  FS.turning = !!tr && FS.mode !== 'fight';
+  const bk0 = FS.bonkT; FS.bonkT = Math.max(0, FS.bonkT - DT); if (bk0 > 0.3 && FS.bonkT <= 0.3) bonkHit(); NPC.hitT = Math.max(0, NPC.hitT - DT);
   FS.dragDX = 0;
   FS.camS = dampA(FS.camS, FS.cam, 7, DT);
   stepShadows();
@@ -2800,7 +2826,8 @@ function fishTick() {
   const L = FS.lure;
   switch (FS.mode) {
     case 'idle':
-      walkDeck(fwd);
+      if (fwd || FS.bonkT > 0) FS.walkTo = null;
+      walkDeck(fwd); walkTo();
       FS.aim = damp(FS.aim, 0, 3, DT);
       FS.skipT = Math.max(0, FS.skipT - DT);
       FS.target = null;
@@ -2828,6 +2855,30 @@ function fishTick() {
     case 'fight': fightStep(I, J); break;
   }
 }
+function walkTo() {   // a click on the deck: walk there (round the cabin and the other angler)
+  const W = FS.walkTo; if (!W) return;
+  const dx = W.x - FS.ax, dz = W.z - FS.az, d = Math.hypot(dx, dz);
+  if (d < 0.08) { FS.walkTo = null; return; }
+  const st = Math.min(d, 3.4 * DT), [x, z] = deckClamp(FS.ax + dx / d * st, FS.az + dz / d * st), m = Math.hypot(x - FS.ax, z - FS.az);
+  if (m < st * 0.2) { FS.walkTo = null; return; }   // blocked
+  FS.walkHd = Math.atan2(dx, -dz); FS.walking = true; FS.walkBack = false; FS.walkT += m; FS.ax = x; FS.az = z;
+}
+// close to the other angler: a button shows, and you can give it a whack with the rod (it changes nothing)
+function nearNpc() { return FS.bonkT <= 0 && NPC.hitT <= 0 && game.mode === 'fish' && FS.phase === 'play' && (FS.mode === 'idle' || FS.mode === 'wait') && !FS.rv && Math.hypot(NPC.x - FS.ax, NPC.z - FS.az) < 1.8; }
+function bonk() {
+  if (!nearNpc()) return;
+  if (FS.mode === 'wait') reelIn();
+  FS.walkTo = null; FS.bonkT = 0.5; FS.bonkHd = Math.atan2(NPC.x - FS.ax, -(NPC.z - FS.az));
+}
+function bonkHit() {
+  {
+    NPC.hitT = 0.7; AU.se('hitL'); shakeCam(0.05);
+    const x = NPC.x, z = NPC.z;
+    for (let i = 0; i < 8; i++) { const a = rr(0, 6.28), v = rr(1, 2.2); spawnP(x, DECK_Y + 1.9, z, Math.cos(a) * v, rr(1, 2.4), rr(0.03, 0.05), rr(0.25, 0.4), i % 2 ? '#ffffff' : '#ffd23f', -6, 2.5); }
+    fishMsg('いてっ', 40);
+  }
+}
+$('bonk').addEventListener('pointerdown', e => { e.stopPropagation(); if (e.button === 0) bonk(); });
 function walkDeck(fwd) {   // W / S: forward and back the way you face (A / D turn you, and the view turns with you)
   if (!fwd) return;
   const h = FS.camS, sp = fwd > 0 ? 3.4 : 2.2;
@@ -2907,12 +2958,18 @@ function fightStep(I, J) {
   }
   H.rush = H.ph === 'rush';
   const P = H.tired ? 0.08 : H.rush ? H.Pr : 0.15;
+  FS.pullV = lerp(FS.pullV, FS.pullAcc / Math.max(1, innerHeight) / DT, 0.25); FS.pullAcc = 0;
+  const pk = clamp(FS.pullV / 1.1, 0, 1.4);   // ~1 = drawing the mouse a screen-height a second
+  if (pk > 0.05) {
+    if (H.rush) H.T += (90 + 30 * f.cls) * pk * DT;   // pulling while it runs: the line snaps quickly
+    else { H.d -= c.reel * 1.5 * pk * DT; H.T = damp(H.T, 46 + 16 * f.cls + 14 * pk, 3, DT); H.slackT = 0; if (!H.tired) H.stam -= DT * 0.7 * pk; }
+  }
   if (H.rush) {
     if (J) { H.T += (100 + 25 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
     else { H.T = damp(H.T, 22, 3, DT); H.d += (1.3 + 0.9 * f.cls) * DT; }   // let it run: safe, but it takes line
     H.slackT = 0;
   } else if (J) { H.T = damp(H.T, 32 + 16 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; H.slackT = 0; }
-  else { H.T = damp(H.T, 10, 3, DT); if (H.ph === 'calm') H.slackT += DT; }
+  else if (pk <= 0.05) { H.T = damp(H.T, 10, 3, DT); if (H.ph === 'calm') H.slackT += DT; }
   H.T = clamp(H.T, 0, 100);
   if (H.d >= 18) { loseFish('糸を出しきった'); return; }
   if (H.slackT > 1.6) { loseFish('糸がゆるんで 外れた'); return; }
@@ -2998,19 +3055,21 @@ const tip2 = new THREE.Vector3(), end2 = new THREE.Vector3();
 function npcRender(dt, by) {
   const N = NPC, A = N.A, st = game.mode === 'fish' && FS.phase !== 'ready' ? N.st : 'idle', Lr = st === 'idle' ? null : N.lure;
   A.g.visible = true; A.g.position.set(N.x, DECK_Y + by, N.z);
-  A.body.rotation.y = dampA(A.body.rotation.y, -(st === 'fight' ? N.h + (N.fh - N.h) * 0.6 : N.h), 6, dt);
+  const hit = N.hitT > 0 && game.mode === 'fish';
+  A.body.rotation.y = dampA(A.body.rotation.y, hit ? -Math.atan2(FS.ax - N.x, -(FS.az - N.z)) : -(st === 'fight' ? N.h + (N.fh - N.h) * 0.6 : N.h), hit ? 14 : 6, dt);
   let pitch = -0.95, bend = 0, lean = 0, aL = 1.15, aR = 1.05, zL = 0, zR = 0;
   if (st === 'cast') pitch = lerp(0.55, -1.3, Math.min(1, N.t / 0.15));
   else if (st === 'wait' || st === 'bite' || st === 'reel') pitch = -1.0;
   else if (st === 'fight') { pitch = -0.35; bend = 0.2 + Math.sin(perfT * 7) * 0.05; lean = 0.18; }
   else if (st === 'land') { pitch = 1.05; aL = aR = 2.8; zL = 0.3; zR = -0.3; }
+  if (hit) { lean = -0.3; aL = 2.6; zL = -0.5; pitch = 1.0; bend = 0; }   // whacked: leans back, a hand to the head
   A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, st === 'cast' ? 30 : 10, dt); A.rodP.rotation.z = 0;
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
   A.armL.rotation.x = damp(A.armL.rotation.x, aL, 12, dt); A.armR.rotation.x = damp(A.armR.rotation.x, aR, 12, dt);
   A.armL.rotation.z = damp(A.armL.rotation.z, zL, 12, dt); A.armR.rotation.z = damp(A.armR.rotation.z, zR, 12, dt);
   A.legL.rotation.x = damp(A.legL.rotation.x, 0, 10, dt); A.legR.rotation.x = damp(A.legR.rotation.x, 0, 10, dt);
-  A.body.position.y = st === 'land' ? Math.abs(Math.sin(perfT * 9)) * 0.06 : Math.sin(perfT * 2 + 1) * 0.01;
+  A.body.position.y = hit ? Math.max(0, Math.sin((0.7 - N.hitT) / 0.7 * Math.PI)) * 0.14 : st === 'land' ? Math.abs(Math.sin(perfT * 9)) * 0.06 : Math.sin(perfT * 2 + 1) * 0.01;
   if (st === 'fight') A.reel.rotation.x += dt * 14;
   A.g.updateMatrixWorld(true); A.tip.getWorldPosition(tip2);
   let end = null, sag = 0.35;
@@ -3169,24 +3228,26 @@ function fishRender(dt) {
   // angler pose
   const A = ANG, fighting = FS.mode === 'fight' && FS.hook, H = FS.hook;
   A.g.position.set(FS.ax, DECK_Y + by, FS.az); A.rodP.rotation.z = 0; A.armL.rotation.z = A.armR.rotation.z = 0;
-  const walking = FS.mode === 'idle' && (FS.walking || FS.turning) && game.mode === 'fish';
+  const walking = FS.mode === 'idle' && (FS.walking || FS.turning) && game.mode === 'fish' && FS.bonkT <= 0;
   let yaw = -(FS.camS + FS.aim);
   if (fighting) yaw = -(H.h0 + wrapA(H.th - H.h0) * 0.6);
   else if (FS.rv) yaw = -FS.rv.h;   // faces the camera for the catch photo
   else if (FS.lure && FS.lure.wet) yaw = -Math.atan2(FS.lure.x - FS.ax, -(FS.lure.z - FS.az));
-  else if (walking) yaw = -FS.camS;
+  else if (FS.bonkT > 0) yaw = -FS.bonkHd;
+  else if (walking) yaw = -(FS.walking ? FS.walkHd : FS.camS);
   else if (FS.mode === 'idle' && game.mode === 'fish' && FS.phase === 'play') yaw = -Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));   // faces the cursor
-  A.body.rotation.y = dampA(A.body.rotation.y, yaw, 8, dt);
+  A.body.rotation.y = dampA(A.body.rotation.y, yaw, FS.bonkT > 0 ? 22 : 8, dt);
   const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
   A.legL.rotation.x = damp(A.legL.rotation.x, sw, 14, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 14, dt);
   A.body.position.y = walking ? Math.abs(Math.sin(perfT * 11)) * 0.04 : Math.sin(perfT * 2) * 0.01;
   let pitch = -0.95, bend = 0, lean = 0;
   if (FS.mode === 'charge') pitch = 0.55 + Math.sin(perfT * 20) * 0.02;
   else if (FS.mode === 'cast') pitch = lerp(0.55, -1.3, Math.min(1, FS.castT / 0.15));
-  else if (fighting) { pitch = -0.35; bend = 0.06 + H.T / 100 * 0.24; lean = 0.12 + H.T / 100 * 0.12; }
+  else if (fighting) { const pk = clamp(FS.pullV / 1.1, 0, 1); pitch = -0.35 + pk * 0.75; bend = 0.06 + H.T / 100 * 0.24; lean = 0.12 + H.T / 100 * 0.12 - pk * 0.2; }
+  else if (FS.bonkT > 0) pitch = FS.bonkT > 0.33 ? 0.7 : -1.45;   // up over the head, then down on it
   else if (FS.lure && FS.lure.wet) pitch = -1.0;
   else if (FS.rv) pitch = 1.05;   // rod back over the shoulder, clear of the face
-  A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, FS.mode === 'cast' ? 30 : 10, dt);
+  A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, FS.mode === 'cast' || FS.bonkT > 0 ? 30 : 10, dt);
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
   const reeling = (keys.has('J') || FS.mouseJ) && fighting;
@@ -3217,7 +3278,10 @@ function fishRender(dt) {
     const r = 0.9 + TG.len * 0.75, pu = 1 + Math.sin(perfT * 4) * 0.04;
     aimRing.position.set(TG.x, 0.22, TG.z); aimRing.scale.set(r * pu, 1, r * pu); aimRing.material.opacity = 0.45;
   }
-  aimDot.visible = (FS.mode === 'idle' || ((FS.mode === 'wait' || FS.mode === 'cast') && FS.aimMoved)) && FS.phase === 'play' && game.mode === 'fish';
+  const playing = FS.phase === 'play' && game.mode === 'fish' && FS.mode !== 'fight';
+  walkDot.visible = playing && !!(FS.walkTo || FS.hoverDeck);
+  if (walkDot.visible) { const W = FS.walkTo || FS.hoverDeck; walkDot.position.set(W.x, DECK_Y + by + 0.04, W.z); walkDot.material.opacity = FS.walkTo ? 0.9 : 0.6; }
+  aimDot.visible = !FS.hoverDeck && (FS.mode === 'idle' || ((FS.mode === 'wait' || FS.mode === 'cast') && FS.aimMoved)) && FS.phase === 'play' && game.mode === 'fish';
   if (aimDot.visible) {
     const on = FS.mode === 'idle'; aimDot.position.set(FS.aimX, 0.23, FS.aimZ); aimDot.material.color.set('#ffd23f');
     aimDot.material.opacity = on ? 0.95 : 0.5; aimDot.scale.setScalar(1 + (on ? Math.sin(perfT * 6) * 0.06 : 0));
@@ -3237,6 +3301,7 @@ function fishRender(dt) {
   const warnF = fighting && (H.ph === 'warn' || H.rush) && !H.tired;
   const mk = $('mark'), mOn = (biting || warnF) && game.mode === 'fish';
   if (mOn && mk.classList.contains('hidden')) { mk.style.animation = 'none'; void mk.offsetWidth; mk.style.animation = ''; }
+  show($('bonk'), nearNpc(), V.set(NPC.x, DECK_Y + 2.3, NPC.z).clone());
   if (warnF) { const p = fightFishPos(); show(mk, mOn, V.set(p.x, 0.6, p.z).clone()); }
   else show(mk, mOn, V.set(L ? L.x : 0, 0.6, L ? L.z : 0).clone());
 
@@ -3253,17 +3318,17 @@ function fishRender(dt) {
     let main = '', sub = '', now = false;
     if (FS.phase === 'play') {
       if (FS.mode === 'idle') {
-        main = K('J') + '投げる';
-        sub = '<span>' + K('W') + K('S') + '前後</span><span>' + K('A') + K('D') + '向き</span><span>' + K('↑') + K('↓') + K('←') + K('→') + 'マウス　ねらう</span>';
+        main = K('クリック') + '投げる';
+        sub = '<span>船の上をクリック　歩く</span><span>画面のはし　向きを変える</span>';
       } else if (FS.mode === 'cast' || FS.mode === 'wait') {
-        if (biting) { main = K('J') + 'いま！'; now = true; }
-        else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('J');
-        sub = '<span>' + K('K') + 'もどす</span>' + (FS.engaged ? '' : '<span>' + K('J') + '投げなおす</span>');
+        if (biting) { main = K('クリック') + 'いま！'; now = true; }
+        else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('クリック');
+        sub = FS.engaged ? '' : '<span>水面をクリック　投げなおす</span>';
       } else if (fighting) {
         if (H.ph === 'warn' || H.rush) { main = 'あばれてる　はなす！'; now = true; }
-        else if (H.tired) main = K('J') + 'おしたまま　巻きあげる';
-        else main = K('J') + 'おしたまま巻く';
-        sub = '';
+        else if (H.tired) main = K('クリック') + 'おしたまま　巻きあげる';
+        else main = K('クリック') + 'おしたまま巻く';
+        sub = H.rush || H.ph === 'warn' ? '<span>マウスも止める</span>' : '<span>マウスを手前に引く　引きよせる</span>';
       }
     }
     const hk = main + '|' + sub + now, fa = $('fAct');
@@ -3554,7 +3619,7 @@ const dbg = DEBUG ? (window.__dbg = {
   sel: i => setSel(i), CHARS, MODELS,
   AU, get FS() { return FS; }, camera, ANG, THREE, get TEAM() { return TEAM; }, CLS, SPECIES, makeUnit, startFishing, showHaul, haulGo, enterTitle, titleGo, uiKey,
   render: () => render(DT),
-  aimStep, baitSpot, aimAt, FEAST, HYPE, startFeast, confetti, unlocked, get NPC() { return NPC; }, SET, REC, openSettings, openRecords, npcTick,
+  aimStep, baitSpot, aimAt, bonk, nearNpc, get ANG() { return ANG; }, FEAST, HYPE, startFeast, confetti, unlocked, get NPC() { return NPC; }, SET, REC, openSettings, openRecords, npcTick,
   hookTest(id, s, d) { FS.phase = 'play'; FS.left = 60; const f = spawnFish(true); f.id = id; f.unit = makeUnit(id, s); f.cls = SPECIES[id].cls;
     FS.lure = { x: FS.ax, z: FS.az - d, y: 0, wet: true, dip: 0 }; FS.mode = 'wait'; hookFish(f); },
 }) : null;
