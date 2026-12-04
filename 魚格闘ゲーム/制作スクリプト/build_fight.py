@@ -61,6 +61,8 @@ assert "three/addons/utils/BufferGeometryUtils.js" in gltf
 
 subs = [("__THREE__", data_url(three)), ("__BGU__", data_url(bgu)), ("__GLTF__", data_url(gltf)),
         ("__FONT_M__", subset_font(font_m, chars)), ("__FONT_B__", subset_font(font_b, chars))]
+if "__FONT_K__" in html:   # the heavy weight for headings, numbers and names: it sits next to the bold file
+    subs.append(("__FONT_K__", subset_font(os.path.join(os.path.dirname(font_b), "ZenKakuGothicNew-Black.woff2"), chars)))
 for f in FISH:
     g = b64file(os.path.join(glb_dir, f + ".glb"))
     subs.append(("__GLB_%s__" % f.upper(), "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))

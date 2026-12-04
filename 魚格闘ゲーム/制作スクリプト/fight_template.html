@@ -7,185 +7,245 @@
 <style>
   @font-face { font-family: "ZKG"; font-weight: 500; src: url(__FONT_M__) format("woff2"); }
   @font-face { font-family: "ZKG"; font-weight: 700; src: url(__FONT_B__) format("woff2"); }
-  :root { --ink: #1f2328; --sub: #6b7178; --track: #e7e8eb; --hp: #ff5b4f; --trail: #ffc9c4; --sp: #3a8dff; --poison: #8a4dff;
-          --gap: 24px; --acc: #8a4dff; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #dff3fc; }
+  @font-face { font-family: "ZKG"; font-weight: 900; src: url(__FONT_K__) format("woff2"); }
+  /* fighting-game look: dark angular panels, white type, one accent (yellow), red for danger, blue for the super meter */
+  :root { --ink: #ffffff; --sub: rgba(255, 255, 255, .62); --panel: rgba(10, 18, 33, .9); --panel-hi: rgba(10, 18, 33, .96);
+          --line: rgba(255, 255, 255, .14); --track: rgba(255, 255, 255, .13);
+          --y: #ffd23f; --r: #ff4f4f; --hp: #ffd23f; --trail: #ff5b4f; --sp: #36a3ff; --poison: #a76bff;
+          --gap: 24px; --cut: 14px; --acc: #ffd23f;
+          --para: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+          --cham: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1221; }
   body { font-family: "ZKG", sans-serif; font-weight: 500; color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
   canvas { display: block; }
-  .card { background: rgba(255, 255, 255, .94); border-radius: 14px; box-shadow: 0 4px 18px rgba(20, 50, 70, .10); }
+  .card { background: var(--panel); clip-path: var(--cham); }
   .lbl { font-size: 12px; color: var(--sub); }
   .hidden { display: none !important; }
-  kbd { display: inline-block; min-width: 1.5em; padding: 0 6px; margin-right: 4px; border-radius: 5px; border: 1px solid #d6d8dc;
-        background: #f6f7f8; font: 700 11px/1.7 "ZKG", sans-serif; text-align: center; color: var(--ink); box-sizing: border-box; }
+  .disp { font-weight: 900; font-style: italic; letter-spacing: .03em; }
+  kbd { display: inline-block; min-width: 1.5em; padding: 0 6px; margin-right: 4px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .3);
+        background: rgba(255, 255, 255, .1); font: 700 11px/1.7 "ZKG", sans-serif; text-align: center; color: #fff; box-sizing: border-box; font-style: normal; }
 
-  /* ---------- fight HUD ---------- */
+  /* ---------- fight HUD: bars from the screen edge to the timer ---------- */
   #hud { position: fixed; inset: 0; pointer-events: none; }
-  .side { position: fixed; top: var(--gap); width: min(34vw, 420px); padding: 12px 16px 14px; display: grid; gap: 9px; box-sizing: border-box; }
+  .side { position: fixed; top: var(--gap); width: calc(50% - var(--gap) - 64px); display: grid; gap: 7px; }
   #p1 { left: var(--gap); } #p2 { right: var(--gap); }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  #p2 .row { flex-direction: row-reverse; }
-  .who { display: flex; align-items: baseline; gap: 8px; }
-  #p2 .who { flex-direction: row-reverse; }
-  .name { font-weight: 700; font-size: 15px; }
-  .pips { display: flex; gap: 6px; }
-  .pips i { width: 10px; height: 10px; border-radius: 50%; background: var(--track); }
-  .pips i.on { background: var(--ink); }
-  .hp { position: relative; height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
-  .hp div { position: absolute; inset: 0; border-radius: inherit; transform-origin: left center; }
+  .hpf { height: 28px; padding: 3px; box-sizing: border-box; background: rgba(255, 255, 255, .92); clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+  #p2 .hpf { clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%); }
+  .hp { position: relative; height: 100%; background: #16203a; overflow: hidden; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+  #p2 .hp { clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%); }
+  .hp div { position: absolute; inset: 0; transform-origin: left center; }
   #p2 .hp div { transform-origin: right center; }
   .hp .trail { background: var(--trail); }
-  .hp .fill { background: var(--hp); transition: background-color .2s; }
-  .hp.poison .fill { background: var(--poison); }
-  #timer { position: fixed; top: var(--gap); left: 50%; transform: translateX(-50%); width: 76px; padding: 11px 0 12px; text-align: center;
-           font-weight: 700; font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .meter { position: fixed; bottom: var(--gap); width: min(18vw, 236px); padding: 11px 14px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; }
+  .hp .fill { background: linear-gradient(#ffe68a, #ffc81f 55%, #f2a900); transition: filter .2s; }
+  .hp.low .fill { background: linear-gradient(#ffc56e, #ff9a1f 55%, #ec7a00); }
+  .hp.poison .fill { background: linear-gradient(#d2b3ff, #a06bff 55%, #7d45e6); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #p2 .row { flex-direction: row-reverse; }
+  .who { display: flex; align-items: baseline; gap: 10px; padding: 5px 22px 6px 16px; background: var(--panel); clip-path: var(--para); }
+  #p2 .who { flex-direction: row-reverse; padding: 5px 16px 6px 22px; }
+  .name { font-weight: 900; font-style: italic; font-size: 19px; letter-spacing: .04em; }
+  .tag { font-weight: 900; font-style: italic; font-size: 12px; letter-spacing: .06em; }
+  #p1 .tag { color: var(--y); } #p2 .tag { color: var(--r); }
+  .pips { display: flex; gap: 5px; padding: 0 6px; }
+  .pips i { width: 9px; height: 14px; transform: skewX(-16deg); background: rgba(10, 18, 33, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+  .pips i.on { background: var(--y); box-shadow: none; }
+  #timer { position: fixed; top: calc(var(--gap) - 8px); left: 50%; transform: translateX(-50%); width: 100px; height: 74px; display: grid; place-items: center;
+           background: var(--panel-hi); clip-path: polygon(14% 0, 86% 0, 100% 34%, 82% 100%, 18% 100%, 0 34%);
+           font-weight: 900; font-style: italic; font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums; padding-bottom: 4px; box-sizing: border-box; }
+  #timer.low { color: var(--r); }
+  .meter { position: fixed; bottom: var(--gap); width: min(18vw, 260px); padding: 11px 26px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; background: var(--panel); clip-path: var(--para); }
   #m1 { left: var(--gap); } #m2 { right: var(--gap); flex-direction: row-reverse; }
-  .mbar { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
-  .mbar div { height: 100%; background: var(--sp); transform-origin: left center; border-radius: inherit; }
-  #m2 .mbar div { transform-origin: right center; }
+  .meter .lbl { font-weight: 900; font-style: italic; color: #fff; white-space: nowrap; }
+  .mbar { flex: 1; height: 10px; background: var(--track); overflow: hidden; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+  .mbar div { height: 100%; background: linear-gradient(90deg, #2b8fff, #6cc4ff); transform-origin: left center; }
+  #m2 .mbar div { transform-origin: right center; background: linear-gradient(270deg, #2b8fff, #6cc4ff); }
+  .meter.full .lbl { color: var(--y); }
+  .meter.full .mbar div { background: var(--y); animation: ready 1s ease-in-out infinite; }
+  @keyframes ready { 50% { filter: brightness(1.25); } }
   .meter kbd { margin: 0; visibility: hidden; }
-  .meter.full kbd { visibility: visible; }
-  .combo { position: fixed; top: calc(var(--gap) + 84px); padding: 8px 14px; font-weight: 700; font-size: 15px; opacity: 0; transition: opacity .25s; }
+  .meter.full kbd { visibility: visible; border-color: var(--y); color: var(--y); }
+  #m2 kbd { visibility: hidden !important; }
+  .combo { position: fixed; top: calc(var(--gap) + 76px); padding: 4px 24px 6px 18px; display: flex; align-items: baseline; gap: 6px; background: var(--panel); clip-path: var(--para);
+           font-weight: 900; font-style: italic; font-size: 15px; opacity: 0; transition: opacity .25s; }
+  .combo b { font-size: 34px; line-height: 1.1; color: var(--y); }
   .combo.show { opacity: 1; transition: none; }
   #c1 { left: var(--gap); } #c2 { right: var(--gap); }
-  #help { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); padding: 10px 18px; display: flex; gap: 14px;
-          font-size: 12px; white-space: nowrap; align-items: center; }
+  #help { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); padding: 10px 30px; display: flex; gap: 14px;
+          font-size: 12px; white-space: nowrap; align-items: center; clip-path: var(--para); }
   #help kbd { margin-right: 3px; }
-  @media (max-width: 1180px) { #help { bottom: calc(var(--gap) + 58px); } }
-  #announce { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.97); padding: 16px 40px; font-weight: 700;
-              font-size: 40px; letter-spacing: .04em; white-space: nowrap; opacity: 0; transition: opacity .18s, transform .18s; pointer-events: none; }
-  #announce.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  #announce.ko { color: var(--hp); }
-  #superName { position: fixed; top: 30%; padding: 12px 22px; font-weight: 700; font-size: 22px; opacity: 0; transition: opacity .15s; pointer-events: none; white-space: nowrap; }
+  @media (max-width: 1240px) { #help { bottom: calc(var(--gap) + 58px); } }
+
+  /* announcements: a band across the screen, the words slide in */
+  #announce { position: fixed; left: 0; right: 0; top: 40%; height: 124px; margin-top: -62px; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  #announce .band { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 18, 33, 0), rgba(10, 18, 33, .92) 16%, rgba(10, 18, 33, .92) 84%, rgba(10, 18, 33, 0));
+                    border-top: 2px solid rgba(255, 210, 63, .85); border-bottom: 2px solid rgba(255, 210, 63, .85); transform: scaleX(0); }
+  #announce b { position: relative; font-weight: 900; font-style: italic; font-size: 64px; letter-spacing: .08em; white-space: nowrap; }
+  #announce.show { opacity: 1; transition: none; }
+  #announce.show .band { animation: band .26s ease-out forwards; }
+  #announce.show b { animation: slam .34s cubic-bezier(.2, .9, .3, 1.15) both; }
+  #announce.ko b { color: var(--r); font-size: 92px; }
+  #announce.go b { color: var(--y); font-size: 84px; }
+  @keyframes band { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes slam { from { transform: translateX(-70px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #superName { position: fixed; top: 30%; padding: 10px 34px 12px 26px; display: grid; gap: 2px; background: var(--panel-hi); clip-path: var(--para);
+               font-weight: 900; font-style: italic; font-size: 30px; letter-spacing: .04em; opacity: 0; transition: opacity .15s; pointer-events: none; white-space: nowrap; }
+  #superName .lbl { font-size: 12px; color: var(--y); letter-spacing: .08em; }
   #superName.show { opacity: 1; }
   body.paused #announce, body.paused #superName { visibility: hidden; }
-  #dim { position: fixed; inset: 0; background: rgba(16, 40, 60, .26); opacity: 0; transition: opacity .15s; pointer-events: none; }
+  #dim { position: fixed; inset: 0; background: rgba(5, 10, 22, .46); opacity: 0; transition: opacity .15s; pointer-events: none; }
   #dim.on { opacity: 1; }
   #flashW { position: fixed; inset: 0; background: #fffbe6; opacity: 0; pointer-events: none; }
-  #fade { position: fixed; inset: 0; background: #eef8fd; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #fade { position: fixed; inset: 0; background: #0a1221; opacity: 0; pointer-events: none; transition: opacity .25s; }
   #fade.on { opacity: 1; }
   #dbgc { position: fixed; inset: 0; pointer-events: none; }
 
+  /* VS screen before each bout */
+  #vs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .vsP { position: absolute; top: 0; bottom: 0; width: 57%; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #0c1628; box-sizing: border-box; }
+  .vsP.r { background: #180f1f; }
+  .vsP.l { left: 0; padding-left: 8vw; align-items: flex-start; clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%); animation: vsL .34s cubic-bezier(.2, .8, .3, 1) both; }
+  .vsP.r { right: 0; padding-right: 8vw; align-items: flex-end; clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%); animation: vsR .34s cubic-bezier(.2, .8, .3, 1) both; }
+  .vsP img { width: min(30vw, 400px); height: auto; margin-bottom: 4px; }
+  .vsP.r img { transform: scaleX(-1); }
+  .vsP b { font-weight: 900; font-style: italic; font-size: 54px; letter-spacing: .05em; line-height: 1.1; white-space: nowrap; }
+  .vsP .tag { font-size: 15px; }
+  .vsP.l .tag { color: var(--y); } .vsP.r .tag { color: var(--r); }
+  .vsP .lbl { font-size: 14px; }
+  .vsX { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-weight: 900; font-style: italic; font-size: 128px; color: var(--y); letter-spacing: .02em; animation: vsX .3s .18s cubic-bezier(.2, .9, .3, 1.2) both; }
+  #vs.out .vsP.l { animation: vsLo .28s ease-in forwards; } #vs.out .vsP.r { animation: vsRo .28s ease-in forwards; } #vs.out .vsX { animation: fadeO .2s forwards; }
+  @keyframes vsL { from { transform: translateX(-100%); } } @keyframes vsR { from { transform: translateX(100%); } }
+  @keyframes vsLo { to { transform: translateX(-100%); } } @keyframes vsRo { to { transform: translateX(100%); } }
+  @keyframes vsX { from { transform: translate(-50%, -50%) scale(1.7); opacity: 0; } }
+  @keyframes fadeO { to { opacity: 0; } }
+
   /* ---------- select ---------- */
-  #lcol { position: fixed; top: var(--gap); left: var(--gap); width: 250px; display: grid; gap: 10px; }
-  #brand { padding: 14px 20px 15px; }
-  #brand .t { font-weight: 700; font-size: 22px; letter-spacing: .02em; }
+  #lcol { position: fixed; top: var(--gap); left: var(--gap); width: 264px; display: grid; gap: 10px; }
+  #brand { padding: 14px 22px 15px; }
+  #brand .t { font-weight: 900; font-style: italic; font-size: 24px; letter-spacing: .04em; }
   #brand .lbl { margin-top: 2px; }
-  #info { position: fixed; right: var(--gap); top: min(46%, calc(100% - 384px)); transform: translateY(-50%); width: 320px; padding: 24px 24px 22px; display: grid; gap: 18px; box-sizing: border-box; }
-  #iName { font-size: 26px; font-weight: 700; line-height: 1.25; }
-  #iType { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--acc); }
-  #iDesc { font-size: 13px; line-height: 1.7; color: var(--ink); white-space: pre-line; min-height: 3.4em; }
+  #info { position: fixed; right: var(--gap); top: min(46%, calc(100% - 384px)); transform: translateY(-50%); width: 340px; padding: 26px 28px 24px; display: grid; gap: 18px; box-sizing: border-box; }
+  #foe:not(.hidden) + #info { top: calc(var(--gap) + 100px); transform: none; }   /* team pick: the info card sits under the opponent card */
+  #iName { font-size: 32px; font-weight: 900; font-style: italic; letter-spacing: .04em; line-height: 1.2; }
+  #iType { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--y); }
+  #iDesc { font-size: 13px; line-height: 1.7; white-space: pre-line; min-height: 3.4em; }
   .stats { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 12px; color: var(--sub); }
   .seg { display: flex; gap: 4px; }
-  .seg i { flex: 1; height: 6px; border-radius: 3px; background: var(--track); }
-  .seg i.on { background: var(--acc); }
-  .moves { display: grid; grid-template-columns: 64px 1fr; gap: 9px 10px; align-items: center; font-size: 14px; border-top: 1px solid #eceef0; padding-top: 16px; }
-  .moves .k { white-space: nowrap; }
-  #roster { display: grid; grid-template-columns: repeat(2, 120px); gap: 10px; }
+  .seg i { flex: 1; height: 7px; background: var(--track); transform: skewX(-20deg); }
+  .seg i.on { background: var(--y); }
+  .moves { display: grid; grid-template-columns: 64px 1fr; gap: 9px 10px; align-items: center; font-size: 14px; font-weight: 700; border-top: 1px solid var(--line); padding-top: 16px; }
+  .moves .k { white-space: nowrap; font-weight: 500; }
+  #roster { display: grid; grid-template-columns: repeat(2, 127px); gap: 10px; }
   @media (max-height: 700px) { .pick img { height: 46px; } }
-  .pick { width: 120px; padding: 6px 6px 8px; display: grid; justify-items: center; gap: 1px; cursor: pointer; border: 2px solid transparent; box-sizing: border-box; }
+  .pick { width: 127px; padding: 7px 6px 9px; display: grid; justify-items: center; gap: 1px; cursor: pointer; box-sizing: border-box; }
   .pick img { width: 96px; height: 60px; object-fit: contain; pointer-events: none; }
   .pick span { font-size: 12px; font-weight: 700; white-space: nowrap; }
-  .pick.on { border-color: var(--acc); }
-  #selHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 18px; color: var(--ink); }
+  .pick.on { background: linear-gradient(rgba(255, 210, 63, .2), rgba(255, 210, 63, .06)), var(--panel-hi); box-shadow: inset 0 0 0 2px var(--y); }
+  .pick.on span:nth-of-type(1) { color: var(--y); }
+  #selHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 30px; color: #fff; clip-path: var(--para); }
   #selHint span + span { margin-left: 16px; }
 
   /* ---------- overlays ---------- */
-  .overlay { position: fixed; inset: 0; display: none; place-items: center; background: rgba(255, 255, 255, .22); }
+  .overlay { position: fixed; inset: 0; display: none; place-items: center; background: rgba(5, 10, 22, .42); }
   .overlay.show { display: grid; }
-  .box { padding: 30px 48px 26px; display: grid; justify-items: center; gap: 12px; min-width: 300px; box-sizing: border-box; }
-  .big { font-size: 40px; font-weight: 700; line-height: 1.2; }
+  .box { padding: 32px 52px 28px; display: grid; justify-items: center; gap: 12px; min-width: 320px; box-sizing: border-box; }
+  .big { font-size: 52px; font-weight: 900; font-style: italic; letter-spacing: .05em; line-height: 1.2; }
+  .big.win { color: var(--y); } .big.lose { color: var(--r); }
   .acts { display: flex; gap: 24px; margin-top: 10px; }
-  .acts button { border: 0; background: none; padding: 4px 0; font: 500 13px "ZKG", sans-serif; color: var(--ink); cursor: pointer; }
+  .acts button { border: 0; background: none; padding: 4px 0; font: 700 13px "ZKG", sans-serif; color: #fff; cursor: pointer; }
   .acts button.hidden { display: none; }
-  #resStats { display: grid; grid-template-columns: auto auto; gap: 6px 22px; font-size: 13px; margin-top: 4px; }
+  #resStats { display: grid; grid-template-columns: auto auto; gap: 7px 26px; font-size: 13px; margin-top: 4px; }
   #resStats span:nth-child(odd) { color: var(--sub); }
+  #resStats span:nth-child(even) { font-weight: 700; }
   #resStats:empty { display: none; }
 
   /* ---------- title ---------- */
   #title { position: fixed; inset: 0; pointer-events: none; }
-  #tCard { position: fixed; left: max(var(--gap), 7vw); top: 50%; transform: translateY(-50%); width: 360px; padding: 34px 32px 26px; box-sizing: border-box; pointer-events: auto; }
-  #tCard .logo { font-weight: 700; font-size: 36px; letter-spacing: .02em; line-height: 1.15; white-space: nowrap; }
-  #tCard .tsub { margin-top: 8px; font-size: 13px; }
-  #tMenu { display: grid; gap: 8px; margin-top: 28px; }
-  #tMenu .opt { display: grid; gap: 2px; padding: 12px 16px; border-radius: 10px; border: 2px solid #eceef0; font-weight: 700; font-size: 17px; cursor: pointer; }
-  #tMenu .opt .lbl { font-weight: 500; }
-  #tMenu .opt.on { border-color: var(--sp); }
-  #tHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 18px; color: var(--ink); }
+  #tCard { position: fixed; left: max(var(--gap), 7vw); top: 50%; transform: translateY(-50%); width: 424px; padding: 38px 36px 30px; box-sizing: border-box; pointer-events: auto; }
+  #tCard .logo { font-weight: 900; font-style: italic; font-size: 46px; letter-spacing: .05em; line-height: 1.15; white-space: nowrap; }
+  #tCard .logo::after { content: ""; display: block; width: 64px; height: 6px; margin-top: 12px; background: var(--y); transform: skewX(-24deg); }
+  #tCard .tsub { margin-top: 12px; font-size: 13px; }
+  #tMenu { display: grid; gap: 8px; margin-top: 30px; }
+  #tMenu .opt { display: grid; gap: 3px; padding: 12px 26px 13px; background: rgba(255, 255, 255, .07); clip-path: var(--para); font-weight: 900; font-style: italic; font-size: 19px; letter-spacing: .04em; cursor: pointer; }
+  #tMenu .opt .lbl { font-weight: 500; font-style: normal; letter-spacing: 0; }
+  #tMenu .opt.on { background: var(--y); color: #10182a; }
+  #tMenu .opt.on .lbl { color: rgba(16, 24, 42, .7); }
+  #tHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 30px; color: #fff; clip-path: var(--para); }
   #tHint span + span { margin-left: 16px; }
 
   /* ---------- fishing ---------- */
   #fhud { position: fixed; inset: 0; pointer-events: none; }
-  #fTimer { position: fixed; top: var(--gap); left: 50%; transform: translateX(-50%); width: 96px; padding: 8px 0 10px; display: grid; justify-items: center; }
-  #fTimer b { font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  #fTimer.low b { color: var(--hp); }
-  #bucket { position: fixed; top: var(--gap); left: var(--gap); padding: 12px 16px 14px; display: grid; gap: 8px; min-width: 150px; box-sizing: border-box; }
+  #fTimer { position: fixed; top: calc(var(--gap) - 8px); left: 50%; transform: translateX(-50%); width: 100px; height: 74px; display: grid; place-content: center; justify-items: center;
+            background: var(--panel-hi); clip-path: polygon(14% 0, 86% 0, 100% 34%, 82% 100%, 18% 100%, 0 34%); }
+  #fTimer .lbl { font-size: 11px; margin-top: 2px; }
+  #fTimer b { font-size: 34px; font-weight: 900; font-style: italic; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  #fTimer.low b { color: var(--r); }
+  #bucket { position: fixed; top: var(--gap); left: var(--gap); padding: 12px 20px 14px; display: grid; gap: 8px; min-width: 170px; box-sizing: border-box; }
   #bucket .row { justify-content: space-between; }
-  #bucket b { font-size: 15px; font-variant-numeric: tabular-nums; }
-  #bucket b small { font-size: 12px; font-weight: 500; color: var(--sub); }
+  #bucket b { font-size: 20px; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; }
+  #bucket b small { font-size: 12px; font-weight: 500; font-style: normal; color: var(--sub); }
   #bucket.add { animation: bump .35s ease-out; }
   @keyframes bump { 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
   #bList { display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; }
   #bList:empty { display: none; }
   #bList div { width: 52px; display: grid; justify-items: center; font-size: 10px; color: var(--sub); font-variant-numeric: tabular-nums; }
   #bList img { width: 52px; height: 32px; object-fit: contain; }
-  /* one card at the bottom says what to do now: the main action big, the rest small */
-  #fAct { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); width: 400px; padding: 14px 20px 13px; box-sizing: border-box; display: grid; gap: 9px; }
+  #fAct { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); width: 420px; padding: 14px 34px 13px; box-sizing: border-box; display: grid; gap: 9px; clip-path: var(--para); }
   #fAct.hidden { display: none; }
-  .fa-main { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700; white-space: nowrap; line-height: 1.3; }
+  .fa-main { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; font-weight: 900; font-style: italic; letter-spacing: .04em; white-space: nowrap; line-height: 1.3; }
   .fa-main kbd { font-size: 13px; line-height: 1.75; min-width: 1.9em; margin: 0; }
-  .fa-main.now { color: var(--hp); }
+  .fa-main.now { color: var(--y); }
   .fa-sub { display: flex; justify-content: center; gap: 18px; font-size: 12px; color: var(--sub); white-space: nowrap; }
   .fa-sub kbd { margin-right: 3px; }
   .fa-sub:empty { display: none; }
-  #tension { display: grid; gap: 8px; }
+  #tension { display: grid; gap: 7px; }
   #tension.hidden { display: none !important; }
   #tension .row { font-size: 12px; color: var(--sub); }
-  #tension .row b { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .tbar { position: relative; height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
-  .tbar .tf { position: absolute; inset: 0; border-radius: inherit; background: var(--sp); transform-origin: left center; }
-  .tbar.hot .tf { background: var(--hp); }
-  .tbar .tz { position: absolute; top: 0; bottom: 0; left: 78%; right: 0; background: rgba(255, 91, 79, .2); }
+  #tension .row b { font-size: 15px; color: #fff; font-style: italic; font-variant-numeric: tabular-nums; }
+  .tbar { position: relative; height: 12px; background: var(--track); overflow: hidden; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+  .tbar .tf { position: absolute; inset: 0; background: linear-gradient(90deg, #2b8fff, #6cc4ff); transform-origin: left center; }
+  .tbar.hot .tf { background: var(--r); }
+  .tbar .tz { position: absolute; top: 0; bottom: 0; left: 70%; right: 0; background: rgba(255, 79, 79, .28); }
   #gauge { display: none; }
-  #mark { position: fixed; width: 46px; height: 46px; margin: -58px 0 0 -23px; display: grid; place-items: center; font-weight: 700; font-size: 28px; color: #fff;
-          background: var(--hp); border-radius: 50%; box-shadow: 0 4px 14px rgba(255, 91, 79, .35); animation: pop .22s ease-out; }
+  #mark { position: fixed; width: 46px; height: 46px; margin: -58px 0 0 -23px; display: grid; place-items: center; font-weight: 900; font-size: 28px; color: #fff;
+          background: var(--r); border-radius: 50%; clip-path: none; box-shadow: 0 4px 14px rgba(255, 79, 79, .35); animation: pop .22s ease-out; }
   @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  #fMsg { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); padding: 10px 24px; font-weight: 700; font-size: 20px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  #fMsg { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); padding: 10px 36px 11px; font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: .05em; white-space: nowrap; opacity: 0; transition: opacity .2s; clip-path: var(--para); }
   #fMsg.show { opacity: 1; }
-  #reveal { position: fixed; left: 50%; bottom: var(--gap); min-width: 260px; box-sizing: border-box; transform: translate(-50%, 8px); padding: 14px 32px 15px; display: grid; justify-items: center; gap: 3px; opacity: 0; transition: opacity .2s, transform .25s; pointer-events: none; }
+  #reveal { position: fixed; left: 50%; bottom: var(--gap); min-width: 300px; box-sizing: border-box; transform: translate(-50%, 8px); padding: 14px 44px 15px; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .2s, transform .25s; pointer-events: none; clip-path: var(--para); }
   #reveal.show { opacity: 1; transform: translate(-50%, 0); }
-  #rvTag { font-size: 12px; font-weight: 700; color: var(--sp); }
-  #rvName { font-size: 30px; font-weight: 700; line-height: 1.2; }
+  #rvTag { font-size: 12px; font-weight: 900; font-style: italic; letter-spacing: .08em; color: var(--sp); }
+  #rvName { font-size: 34px; font-weight: 900; font-style: italic; letter-spacing: .05em; line-height: 1.2; }
   #rvKg { font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; }
 
   /* ---------- haul ---------- */
-  #haul .box { min-width: 420px; max-width: min(92vw, 640px); max-height: calc(100vh - 2 * var(--gap)); box-sizing: border-box; gap: 14px; }
+  #haul .box { min-width: 440px; max-width: min(92vw, 640px); max-height: calc(100vh - 2 * var(--gap)); box-sizing: border-box; gap: 14px; }
   .hgrid { display: grid; grid-template-columns: repeat(var(--cols, 5), 100px); justify-content: center; gap: 10px 10px; }
   .hgrid div { width: 100px; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .hgrid div span { font-size: 11px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
   .hgrid img { width: 76px; height: 42px; object-fit: contain; }
-  .hgrid .q { width: 76px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #eef1f4; color: var(--sub); font-size: 20px; }
+  .hgrid .q { width: 76px; height: 36px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--sub); font-size: 20px; font-weight: 900; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
   .hsec { display: grid; gap: 10px; justify-items: center; width: 100%; }
-  .hsec + .hsec { border-top: 1px solid #eceef0; padding-top: 18px; }
-  .hhead { font-size: 15px; font-weight: 700; }
-  .hhead span { font-size: 12px; font-weight: 500; color: var(--sub); margin-left: 6px; }
+  .hsec + .hsec { border-top: 1px solid var(--line); padding-top: 18px; }
+  .hhead { font-size: 16px; font-weight: 900; font-style: italic; letter-spacing: .04em; }
+  .hhead span { font-size: 12px; font-weight: 500; font-style: normal; color: var(--sub); margin-left: 8px; letter-spacing: 0; }
 
   /* ---------- team pick ---------- */
   .pick .kg { font-size: 10px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
-  .pick .php { width: 90px; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; margin-top: 3px; }
+  .pick .php { width: 90px; height: 4px; background: var(--track); overflow: hidden; margin-top: 3px; }
   .pick .php i { display: block; height: 100%; background: var(--hp); transform-origin: left center; }
   .pick.out { opacity: .38; }
   .pick .pmt { height: 3px; margin-top: 2px; } .pick .pmt i { background: var(--sp); }
   #roster.many .pick { padding: 4px 6px 6px; }
   #roster.many .pick img { width: 80px; height: 38px; }
-  #foe { position: fixed; right: var(--gap); top: var(--gap); width: 320px; padding: 14px 20px 15px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; }
-  #foe img { width: 80px; height: 50px; object-fit: contain; }
-  #foe .t { font-weight: 700; font-size: 16px; }
+  #foe { position: fixed; right: var(--gap); top: var(--gap); width: 340px; padding: 14px 24px 15px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; }
+  #foe img { width: 80px; height: 50px; object-fit: contain; transform: scaleX(-1); }
+  #foe .lbl:first-child { color: var(--r); font-weight: 900; font-style: italic; letter-spacing: .06em; }
+  #foe .t { font-weight: 900; font-style: italic; font-size: 19px; letter-spacing: .04em; }
   #iHp { display: grid; gap: 6px; font-size: 12px; color: var(--sub); }
-  #iHp .hpb { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  #iHp .hpb { height: 8px; background: var(--track); overflow: hidden; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
   #iHp .hpb i { display: block; height: 100%; background: var(--hp); transform-origin: left center; }
-  #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--sub); }
-  #error { position: fixed; left: var(--gap); right: var(--gap); bottom: 90px; color: #c0392b; font-size: 13px; white-space: pre-wrap; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--sub); background: #0a1221; }
+  #error { position: fixed; left: var(--gap); right: var(--gap); bottom: 90px; color: #ff8a80; font-size: 13px; white-space: pre-wrap; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -197,19 +257,19 @@
 </head>
 <body>
 <div id="hud" class="hidden">
-  <div id="p1" class="side card">
-    <div class="row"><div class="who"><span class="name" id="n1"></span><span class="lbl">あなた</span></div><span class="pips" id="r1"><i></i><i></i></span></div>
-    <div class="hp" id="h1"><div class="trail"></div><div class="fill"></div></div>
+  <div id="p1" class="side">
+    <div class="hpf"><div class="hp" id="h1"><div class="trail"></div><div class="fill"></div></div></div>
+    <div class="row"><div class="who"><span class="name" id="n1"></span><span class="tag">あなた</span></div><span class="pips" id="r1"><i></i><i></i></span></div>
   </div>
-  <div id="timer" class="card">60</div>
-  <div id="p2" class="side card">
-    <div class="row"><div class="who"><span class="name" id="n2"></span><span class="lbl">CPU</span></div><span class="pips" id="r2"><i></i><i></i></span></div>
-    <div class="hp" id="h2"><div class="trail"></div><div class="fill"></div></div>
+  <div id="timer">60</div>
+  <div id="p2" class="side">
+    <div class="hpf"><div class="hp" id="h2"><div class="trail"></div><div class="fill"></div></div></div>
+    <div class="row"><div class="who"><span class="name" id="n2"></span><span class="tag">CPU</span></div><span class="pips" id="r2"><i></i><i></i></span></div>
   </div>
-  <div id="c1" class="combo card"></div>
-  <div id="c2" class="combo card"></div>
-  <div id="m1" class="meter card"><span class="lbl">超必殺</span><div class="mbar"><div></div></div><kbd>I</kbd></div>
-  <div id="m2" class="meter card"><span class="lbl">超必殺</span><div class="mbar"><div></div></div></div>
+  <div id="c1" class="combo"></div>
+  <div id="c2" class="combo"></div>
+  <div id="m1" class="meter"><span class="lbl">超必殺</span><div class="mbar"><div></div></div><kbd>I</kbd></div>
+  <div id="m2" class="meter"><span class="lbl">超必殺</span><div class="mbar"><div></div></div><kbd>I</kbd></div>
   <div id="help" class="card">
     <span><kbd>A</kbd><kbd>D</kbd>移動</span>
     <span><kbd>W</kbd>ジャンプ</span>
@@ -224,8 +284,9 @@
 </div>
 <div id="dim"></div>
 <div id="flashW"></div>
-<div id="announce" class="card"></div>
-<div id="superName" class="card"></div>
+<div id="announce"><div class="band"></div><b id="annT"></b></div>
+<div id="superName"></div>
+<div id="vs" class="hidden"></div>
 
 <div id="select" class="hidden">
   <div id="lcol">
@@ -256,7 +317,7 @@
 </div>
 
 <div id="fhud" class="hidden">
-  <div id="fTimer" class="card"><span class="lbl">のこり</span><b>60</b></div>
+  <div id="fTimer"><span class="lbl">のこり</span><b>60</b></div>
   <div id="bucket" class="card"><div class="row"><span class="lbl">いけす</span><b id="bCount">0 ひき</b></div><div id="bList"></div></div>
   <div id="fAct" class="card">
     <div class="fa-main" id="faMain"></div>
@@ -267,7 +328,7 @@
     <div class="fa-sub" id="faSub"></div>
   </div>
   <div id="gauge" class="card hidden"><div></div></div>
-  <div id="mark" class="card hidden">！</div>
+  <div id="mark" class="hidden">！</div>
   <div id="fMsg" class="card"></div>
   <div id="reveal" class="card"><div id="rvTag"></div><div id="rvName"></div><div id="rvKg"></div></div>
 </div>
@@ -1584,7 +1645,7 @@ function clearProjs() { for (const P of projs) { scene.remove(P.mesh); if (P.hal
 function superFlash(F, m) {
   stop = Math.max(stop, 34); superT = 34; superBy = F; AU.se('super');
   $('dim').classList.add('on');
-  const el = $('superName'); el.textContent = m.name;
+  const el = $('superName'); el.innerHTML = '<span class="lbl">超必殺</span>' + m.name;
   el.style.left = F.side ? 'auto' : 'var(--gap)'; el.style.right = F.side ? 'var(--gap)' : 'auto';
   el.classList.add('show');
   const c = F.root.position; glow(c.x, c.y, F.def.color, 1.6, 0.45, 0.45); ring(c.x, c.y, '#ffffff', 2.0, 0.4);
@@ -1887,7 +1948,8 @@ let annT = 0, superNameT = 0;
 const ANN_SE = { 'ファイト': 'go', 'スタート': 'go', 'K.O.': 'ko', 'よーい': 'ready', 'そこまで': 'whistle', 'いけすがいっぱい': 'whistle', 'タイムアップ': 'whistle', '引き分け': 'whistle' };
 function announce(text, cls, frames) {
   AU.se(ANN_SE[text] || (/^第|ラウンド/.test(text) ? 'ready' : 'move'));
-  const el = $('announce'); el.textContent = text; el.className = 'card show' + (cls ? ' ' + cls : ''); annT = frames;
+  const el = $('announce'); $('annT').textContent = text; el.className = '';
+  void el.offsetWidth; el.className = 'show ' + (cls || (text === 'ファイト' || text === 'スタート' ? 'go' : '')); annT = frames;
 }
 function tick() {
   if (game.mode === 'loading' || game.mode === 'pause') return;
@@ -1912,6 +1974,8 @@ function tick() {
 function roundLogic() {
   game.t++;
   if (game.mode === 'intro') {
+    if (game.t === -22) $('vs').classList.add('out');
+    if (game.t === 0 && game.annNext) { $('vs').classList.add('hidden'); announce(game.annNext, '', 66); game.annNext = null; }
     if (game.t === 72) { announce('ファイト', '', 40); game.mode = 'fight'; }
   } else if (game.mode === 'fight') {
     if (++game.timerF >= 60) { game.timerF = 0; game.timer--; if (game.timer <= 0) timeUp(); }
@@ -1942,13 +2006,23 @@ function startRound() {
   hud.c.forEach(c => c.classList.remove('show')); hud.cT[0] = hud.cT[1] = 0;
   game.mode = 'intro'; game.t = 0; game.timer = ROUND_TIME; game.timerF = 0; game.winner = null;
   const final = !TEAM.on && F1.rounds === WIN_ROUNDS - 1 && F2.rounds === WIN_ROUNDS - 1;
-  announce(TEAM.on ? '第' + game.round + '戦' : final ? 'ファイナルラウンド' : 'ラウンド ' + game.round, '', 66);
+  const call = TEAM.on ? '第' + game.round + '戦' : final ? 'ファイナルラウンド' : 'ラウンド ' + game.round;
+  if (game.vsNext) { game.vsNext = false; showVs(); game.t = -100; game.annNext = call; }
+  else announce(call, '', 66);
   snapCam();
+}
+function showVs() {
+  const side = (F, l) => {
+    const u = F.unit, sub = u ? '<span class="lbl">' + u.kg + ' kg・' + CLS[u.cls].tag + '</span>' : '';
+    return '<div class="vsP ' + (l ? 'l' : 'r') + '"><img alt="" src="' + THUMBS[F.id] + '"><span class="tag">' + (l ? 'あなた' : 'CPU') + '</span><b>' + F.def.name + '</b>' + sub + '</div>';
+  };
+  const el = $('vs'); el.innerHTML = side(F1, 1) + side(F2, 0) + '<div class="vsX">VS</div>';
+  el.className = ''; AU.se('super');
 }
 function showResult() {
   game.mode = 'result';
   const w = F1.rounds > F2.rounds ? 1 : F2.rounds > F1.rounds ? 2 : 0;
-  $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け';
+  $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け'; $('resBig').className = 'big' + (w === 1 ? ' win' : w === 2 ? ' lose' : '');
   $('resSub').textContent = F1.def.name + '　' + F1.rounds + ' - ' + F2.rounds + '　' + F2.def.name;
   $('resStats').innerHTML = ''; $('bAgain').innerHTML = '<kbd>Enter</kbd>もう一度'; $('bSel').innerHTML = '<kbd>Esc</kbd>キャラ選択';
   $('hud').classList.add('hidden'); $('result').classList.add('show');
@@ -1967,14 +2041,14 @@ function startMatch(p, c, instant) {
     $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name;
     TEAM.on = false; $('r1').innerHTML = $('r2').innerHTML = '<i></i><i></i>';
     hudTrail[0] = hudTrail[1] = 1;
-    game.round = 1; startRound();
+    game.round = 1; game.vsNext = true; startRound();
   }, instant);
 }
 function rematch() { startMatch(F1.id, F2.id); }
 function toSelect() {
   fadeThen(() => {
     $('result').classList.remove('show'); $('pause').classList.remove('show'); $('hud').classList.add('hidden'); document.body.classList.remove('paused');
-    $('announce').classList.remove('show'); $('dim').classList.remove('on'); $('superName').classList.remove('show');
+    $('announce').classList.remove('show'); $('dim').classList.remove('on'); $('superName').classList.remove('show'); $('vs').classList.add('hidden');
     clearProjs(); showBeam(false); fieldMesh.visible = false;
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null;
     enterSelect();
@@ -2753,7 +2827,7 @@ function startBout() {
     $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name;
     setPips();
     hudTrail[0] = F1.hp / F1.def.hp; hudTrail[1] = F2.hp / F2.def.hp;
-    startRound();
+    game.vsNext = true; startRound();
   });
 }
 function setPips() {
@@ -2773,7 +2847,7 @@ function teamAfterBout() {
 }
 function showTeamResult(w) {
   game.mode = 'result';
-  $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け';
+  $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け'; $('resBig').className = 'big' + (w === 1 ? ' win' : w === 2 ? ' lose' : '');
   $('resSub').textContent = '勝ちぬき戦';
   const b = TEAM.best;
   $('resStats').innerHTML = '<span>釣った魚</span><span>' + TEAM.me.length + 'ひき</span>' +
@@ -2796,7 +2870,7 @@ function setWorld(w) {
   if (preview.shadow) preview.shadow.visible = false;
 }
 function hideAllScreens() {
-  for (const id of ['title', 'select', 'hud', 'fhud']) $(id).classList.add('hidden');
+  for (const id of ['title', 'select', 'hud', 'fhud', 'vs']) $(id).classList.add('hidden');
   for (const id of ['result', 'pause', 'haul']) $(id).classList.remove('show');
   $('reveal').classList.remove('show'); $('fMsg').classList.remove('show');
   $('announce').classList.remove('show'); $('dim').classList.remove('on'); $('superName').classList.remove('show');
@@ -2828,15 +2902,15 @@ function updateHud(dt) {
     if (!['hit', 'air', 'held', 'thrown'].includes(F.state)) hudTrail[i] = Math.max(r, hudTrail[i] - 0.7 * dt);
     hudTrail[i] = Math.max(hudTrail[i], r);
     el.children[0].style.transform = 'scaleX(' + hudTrail[i] + ')';
-    el.classList.toggle('poison', F.poison > 0 && F.hp > 0);
+    el.classList.toggle('poison', F.poison > 0 && F.hp > 0); el.classList.toggle('low', r < 0.3);
     hud.m[i].children[1].children[0].style.transform = 'scaleX(' + F.meter / 100 + ')';
     hud.m[i].classList.toggle('full', F.meter >= 100);
     if (!TEAM.on) [...hud.r[i].children].forEach((p, k) => p.classList.toggle('on', k < F.rounds));
     const D = i ? F1 : F2, c = hud.c[i];
-    if (D.combo >= 2) { c.textContent = D.combo + ' ヒット'; c.classList.add('show'); hud.cT[i] = 0.6; }
+    if (D.combo >= 2) { c.innerHTML = '<b>' + D.combo + '</b>ヒット'; c.classList.add('show'); hud.cT[i] = 0.6; }
     else if ((hud.cT[i] -= dt) <= 0) c.classList.remove('show');
   });
-  $('timer').textContent = Math.max(0, game.timer);
+  $('timer').textContent = Math.max(0, game.timer); $('timer').classList.toggle('low', game.timer <= 10 && game.mode === 'fight');
 }
 function snapCam() { const t = camTarget(); cam.x = t.x; cam.y = t.y; cam.z = t.z; cam.lx = t.lx ?? t.x; cam.ly = t.look; cam.lz = t.lz || 0; }
 function camTarget() {
