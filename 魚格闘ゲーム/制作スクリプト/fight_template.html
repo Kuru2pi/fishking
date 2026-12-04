@@ -482,7 +482,7 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '4.9';
+const VERSION = '5.0';
 const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0, sv: 2 };
 try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
@@ -993,6 +993,42 @@ function loadProps() {
   const starGeo = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
   for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(starGeo, star); m.rotation.x = -Math.PI / 2; m.rotation.z = rr(0, 6.28); m.position.set(rr(-30, 30), GROUND_Y + 0.02, rr(1.2, 3.4)); beach.add(m); }
   seed = saved;
+}
+// ---------------------------------------------------------------- riverside stage: after river fishing the bouts are fought on the bank
+// the fighting ground follows sandH so the cheering anglers and every prop stand on it as on the beach
+const riverStage = new THREE.Group(); riverStage.visible = false; beach.add(riverStage);
+{
+  const farE = x => -19 + 3 * Math.sin(x * 0.07 + 0.5) + 1.5 * Math.sin(x * 0.19);   // the far bank winds a little
+  const strip = (rows, ptOf, colOf) => {
+    const NX = 160, pos = [], idx = [], R = rows.length;
+    for (let i = 0; i <= NX; i++) { const x = -80 + 160 * i / NX; for (const r of rows) pos.push(...ptOf(x, r)); }
+    for (let i = 0; i < NX; i++) for (let j = 0; j < R - 1; j++) { const a = i * R + j, b = a + R; idx.push(a, b, a + 1, b, b + 1, a + 1); }   // rows run toward the back, so this winding faces up
+    let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    g = g.toNonIndexed(); g.computeVertexNormals(); return new THREE.Mesh(paint(g, colOf, 0.04), vcMat);
+  };
+  // near ground: grass, a sandy path where the fish fight, a stone embankment down to the water
+  const NZ = [12, 8, 5, 3.2, 2.2, 1, 0, -1, -2.2, -3.2, -4.6, -5.6, -6.2, -6.25, -6.9, -8];
+  riverStage.add(strip(NZ, (x, z) => [x, z >= -6.2 ? sandH(x, z) : GROUND_Y - 0.95, z],
+    (x, y, z) => (z < -6.1 ? '#8f9384' : Math.abs(z) < 2.3 ? '#cdb98e' : z > 0 ? '#79a95a' : '#6fa152')));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 60), new THREE.MeshStandardMaterial({ color: '#3d8f84', roughness: 0.35, flatShading: true }));
+  water.rotation.x = -Math.PI / 2; water.position.set(0, GROUND_Y - 0.75, -34); riverStage.add(water);
+  // far bank with woods and hills behind
+  const FD = [-1, 0, 0.6, 2, 5, 10, 18, 30];
+  riverStage.add(strip(FD, (x, d) => [x, d <= 0 ? GROUND_Y - 1.1 : GROUND_Y - 0.75 + Math.min(1, d / 6) * 1.6 + Math.sin(x * 0.2 + d) * 0.2 * Math.min(1, d / 5), farE(x) - d],
+    (x, y, z) => (z > farE(x) - 0.6 ? '#9a9784' : '#6fa152')));
+  const R = (() => { let q = 11; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();
+  for (let x = -60; x < 60; x += 2.2 + R() * 2.6) {
+    const d = 1.5 + R() * 12, h = 2.6 + R() * 2.8, g = new THREE.Group();
+    const t = solid(new THREE.CylinderGeometry(0.12, 0.16, h * 0.4, 5), '#6b4a2b'); t.position.y = h * 0.2; g.add(t);
+    if (R() < 0.5) for (let k = 0; k < 3; k++) { const c = solid(new THREE.ConeGeometry(h * (0.3 - k * 0.07), h * 0.42, 6), k % 2 ? '#3f7a45' : '#356c3c'); c.position.y = h * (0.42 + k * 0.2); g.add(c); }
+    else { const c = new THREE.Mesh(paint(jitterGeo(new THREE.IcosahedronGeometry(h * 0.32, 1), h * 0.05), (x, y) => (y > 0 ? '#5f9e4a' : '#4f8a3e'), 0.05), vcMat); c.position.y = h * 0.62; g.add(c); }
+    g.position.set(x, GROUND_Y - 0.75 + Math.min(1, d / 6) * 1.6 - 0.1, farE(x) - d); riverStage.add(g);
+  }
+  for (let i = 0; i < 6; i++) {
+    const hill = new THREE.Mesh(paint(jitterGeo(new THREE.IcosahedronGeometry(1, 1), 0.12), (x, y) => (y > 0.45 ? '#6f9a63' : '#5e8a55'), 0.04), vcMat);
+    hill.scale.set(24 + R() * 14, 10 + R() * 8, 14); hill.position.set(-75 + i * 30 + R() * 10, -2, -60 - R() * 8); riverStage.add(hill);
+  }
+  for (let i = 0; i < 14; i++) { const r = makeRock(0.3 + R() * 0.35); r.position.set(-30 + R() * 60, GROUND_Y - 0.8, -6.5 - R() * 0.5); riverStage.add(r); }
 }
 const clouds = [];
 {
@@ -2237,7 +2273,7 @@ function mouseAim(e) {   // over the deck: a walk marker; over the water: the ca
   FS.hoverDeck = null;
   if (aimRay.ray.intersectPlane(deckPlane, aimHit)) {
     const x = aimHit.x - seaG.position.x, z = aimHit.z - seaG.position.z;
-    if (inHull(x, z, -0.15)) { FS.hoverDeck = { x, z }; return; }
+    if (walkable(x, z)) { FS.hoverDeck = { x, z }; return; }
   }
   if (aimRay.ray.intersectPlane(aimPlane, aimHit)) aimAt(aimHit.x - seaG.position.x, aimHit.z - seaG.position.z);
 }
@@ -2559,7 +2595,7 @@ function rollSpecies() {
 function makeUnit(id, s) {
   const sp = SPECIES[id], c = CLS[sp.cls], kg = sp.kg[0] + (sp.kg[1] - sp.kg[0]) * s;
   const hpMax = Math.round(CHARS[id].hp * c.hp * (0.88 + 0.24 * s));
-  return { id, s, cls: sp.cls, kg: kg < 10 ? Math.round(kg * 10) / 10 : Math.round(kg), k: 0.9 + 0.2 * s, hpMax, atkMul: c.atk * (0.9 + 0.2 * s), hp: hpMax };
+  return { id, s, cls: sp.cls, kg: kg < 1 ? Math.round(kg * 100) / 100 : kg < 10 ? Math.round(kg * 10) / 10 : Math.round(kg), k: 0.9 + 0.2 * s, hpMax, atkMul: c.atk * (0.9 + 0.2 * s), hp: hpMax };   // under 1 kg keeps two decimals: small river fish
 }
 const unitPower = u => u.hpMax / 1000 * (CHARS[u.id].atk || 1) * u.atkMul;
 
@@ -2582,42 +2618,77 @@ const MAPS = {
   sea: { water: '#2a97d2', far: '#2b93cc', name: '海' },
   river: { water: '#3d8f84', far: '#3a887e', name: '川' },
 };
+// 川はくねって流れる。手前の岸（土手の上）を歩いて釣り、となりの釣り人も同じ岸にいる
+const RIV = { HW: 8, X: 18, D0: 0.7, D1: 4.0 };   // 水の半分の幅・歩ける x の範囲・岸から歩ける帯（水ぎわからの距離）
+const rivC = x => -6 + 5 * Math.sin(x * 0.09) + 2 * Math.sin(x * 0.21 + 1);   // 川の真ん中
+const rivN = x => rivC(x) + RIV.HW, rivF = x => rivC(x) - RIV.HW;              // 手前の岸・向こう岸の水ぎわ
 const riverG = new THREE.Group(); riverG.visible = false; seaG.add(riverG);
+const RIVD = { blocks: [] };
 {
-  const EDGE = 21;   // the fish swim inside |z| < 18
-  for (const s of [-1, 1]) {
-    const geo = new THREE.PlaneGeometry(200, 44, 100, 22); geo.rotateX(-Math.PI / 2);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), d = p.getZ(i) * s + 22;   // 0 at the water's edge, 44 far inland
-      const h = d < 1.2 ? -0.35 + d * 0.45 : 0.2 + Math.min(1, (d - 1.2) / 5) * 0.9 + Math.sin(x * 0.21) * 0.25 + Math.sin(x * 0.07 + d * 0.3) * 0.4;
-      p.setY(i, h);
+  // a bank: rows run along the river, each row a fixed distance d inland from the water's edge
+  const DS = [-1.6, -0.6, 0, 0.12, 0.6, 0.75, 1.6, 2.6, 3.6, 4.6, 5.6, 7, 9, 12, 16, 21, 27, 34, 42];
+  const bankY = (d, x, near) => d <= 0 ? -0.5 + d * 0.15 : d < 0.7 ? -0.15 + (d / 0.7) * (DECK_Y + 0.15)
+    : d <= 5.6 ? DECK_Y : DECK_Y + Math.min(1, (d - 5.6) / 8) * (near ? 1.6 : 2.4) + Math.sin(x * 0.17 + d * 0.4) * 0.35 * Math.min(1, (d - 5.6) / 4);
+  for (const near of [true, false]) {
+    const NX = 200, pos = [], col = [], idx = [], c = new THREE.Color();
+    for (let i = 0; i <= NX; i++) {
+      const x = -100 + 200 * i / NX, e = near ? rivN(x) : rivF(x);
+      DS.forEach(d => {
+        const y = bankY(d, x, near); pos.push(x, y, near ? e + d : e - d);
+      });
     }
-    geo.computeVertexNormals();
-    const bank = new THREE.Mesh(paint(geo, (x, y) => (y < 0.12 ? '#a39c86' : y < 0.5 ? '#79a95a' : '#6a9c4c'), 0.05), vcMat);
-    bank.position.z = s * (EDGE + 22); riverG.add(bank);
+    const R = DS.length;
+    for (let i = 0; i < NX; i++) for (let j = 0; j < R - 1; j++) {
+      const a = i * R + j, b = a + R;
+      if (near) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+    geo = geo.toNonIndexed(); geo.computeVertexNormals();
+    // stone on the embankment, a sandy path along the top of the near bank, grass beyond
+    const bank = new THREE.Mesh(paint(geo, (x, y, z) => {
+      const d = near ? z - rivN(x) : rivF(x) - z;
+      return d < 0.75 ? (y < 0 ? '#7f8a7c' : '#a7a08c') : near && d < 4.4 ? '#cdb98e' : y < DECK_Y + 0.6 ? '#79a95a' : '#6a9c4c';
+    }, 0.04), vcMat);
+    riverG.add(bank);
   }
-  // cedars and round trees on the banks, a few stones at the water's edge, hills far behind
   const cedar = (h) => { const g = new THREE.Group(); const t = solid(new THREE.CylinderGeometry(0.12, 0.16, h * 0.35, 5), '#6b4a2b'); t.position.y = h * 0.17; g.add(t);
     for (let k = 0; k < 3; k++) { const c = solid(new THREE.ConeGeometry(h * (0.3 - k * 0.07), h * 0.42, 6), k % 2 ? '#3f7a45' : '#356c3c'); c.position.y = h * (0.42 + k * 0.2); g.add(c); } return g; };
   const roundTree = (h) => { const g = new THREE.Group(); const t = solid(new THREE.CylinderGeometry(0.1, 0.14, h * 0.45, 5), '#7a5532'); t.position.y = h * 0.22; g.add(t);
     const c = new THREE.Mesh(paint(jitterGeo(new THREE.IcosahedronGeometry(h * 0.32, 1), h * 0.05), (x, y) => (y > 0 ? '#5f9e4a' : '#4f8a3e'), 0.05), vcMat); c.position.y = h * 0.62; g.add(c); return g; };
-  const R = (() => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();   // fixed layout every visit
-  for (const s of [-1, 1]) for (let x = -70; x < 70; x += 3.2 + R() * 3) {
-    const z = s * (EDGE + 5 + R() * 14), t = (R() < 0.55 ? cedar : roundTree)(2.6 + R() * 2.4);
-    t.position.set(x, 1.0, z); t.rotation.y = R() * 6; riverG.add(t);
+  const R = (() => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();   // the same layout every visit
+  const groundAt = (x, d, near) => bankY(d, x, near);
+  // the far bank is wooded; on the near bank trees stand only well back, behind the camera
+  for (let x = -70; x < 70; x += 2.6 + R() * 2.6) {
+    const d = 4 + R() * 18, t = (R() < 0.55 ? cedar : roundTree)(2.8 + R() * 2.6);
+    t.position.set(x, groundAt(x, d, false) - 0.1, rivF(x) - d); t.rotation.y = R() * 6; riverG.add(t);
   }
-  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, r = makeRock(0.35 + R() * 0.5); r.position.set(-60 + R() * 120, -0.05, s * (EDGE + 0.4 + R() * 0.8)); riverG.add(r); }
+  for (let x = -70; x < 70; x += 4 + R() * 4) {
+    const d = 15 + R() * 14, t = (R() < 0.5 ? cedar : roundTree)(2.6 + R() * 2);
+    t.position.set(x, groundAt(x, d, true) - 0.1, rivN(x) + d); t.rotation.y = R() * 6; riverG.add(t);
+  }
+  for (let i = 0; i < 40; i++) {   // stones at the water's edge
+    const near = i % 2 === 0, x = -60 + R() * 120, r = makeRock(0.3 + R() * 0.45);
+    r.position.set(x, -0.15, near ? rivN(x) - 0.3 - R() * 0.4 : rivF(x) + 0.3 + R() * 0.5); riverG.add(r);
+  }
   for (let i = 0; i < 7; i++) {
     const hill = new THREE.Mesh(paint(jitterGeo(new THREE.IcosahedronGeometry(1, 1), 0.12), (x, y) => (y > 0.45 ? '#6f9a63' : '#5e8a55'), 0.04), vcMat);
-    hill.scale.set(22 + R() * 14, 9 + R() * 8, 14); hill.position.set(-90 + i * 30 + R() * 10, -2, -78 - R() * 10); riverG.add(hill);
+    hill.scale.set(22 + R() * 14, 9 + R() * 8, 14); hill.position.set(-90 + i * 30 + R() * 10, -2, -62 - R() * 10); riverG.add(hill);
   }
+  // your cooler on the path (the catch flies into it)
+  const BX = -1.2, BZ = rivN(-1.2) + 3.3;
+  const box = solid(new THREE.BoxGeometry(0.9, 0.5, 0.7), '#3a8dff'); box.position.set(BX, DECK_Y + 0.25, BZ); riverG.add(box);
+  const lid = solid(new THREE.BoxGeometry(0.95, 0.07, 0.75), '#f4f2ec'); lid.position.set(BX, DECK_Y + 0.53, BZ); riverG.add(lid);
+  RIVD.BOX = { x: BX, z: BZ }; RIVD.blocks.push({ x0: BX - 0.45, x1: BX + 0.45, z0: BZ - 0.35, z1: BZ + 0.35 });
 }
 function applyMap(m) {
   MAP = m; const M = MAPS[m];
   WATER.mat.color.set(M.water); WATER.farMat.color.set(M.far);
-  riverG.visible = m === 'river'; boatSkin.sea.visible = m === 'sea'; boatSkin.river.visible = m === 'river';
+  riverG.visible = m === 'river'; boat.visible = m === 'sea';
+  placeNpc();
+  if (game.mode === 'title') { const p = startPos(); FS.ax = p.x; FS.az = p.z; }   // the title scene shows you where you'll stand
 }
+// where the fishing starts: on the boat at sea, on the path along the river
+const startPos = () => MAP === 'river' ? { x: 1.5, z: rivN(1.5) + 2.2 } : START;
 const waveH = (x, z, t) => MAP === 'river'
   ? Math.sin(x * 0.5 - t * 1.9) * 0.045 + Math.sin(z * 0.8 + x * 0.25 - t * 1.3) * 0.03 + Math.sin((x - z) * 1.1 - t * 2.4) * 0.015   // ripples running downstream
   : Math.sin(x * 0.35 + t * 1.1) * 0.08 + Math.sin(z * 0.5 - t * 0.8 + x * 0.12) * 0.06 + Math.sin((x + z) * 0.9 + t * 1.7) * 0.025;
@@ -2626,10 +2697,8 @@ function updateWater(t) {
   for (let i = 0; i < p.count; i++) a[i * 3 + 1] = waveH(b[i * 3], b[i * 3 + 2], t);
   p.needsUpdate = true;
 }
-// 海は白い釣り船、川は木の屋形船。形は同じなので、甲板の広さや歩ける所（BOATD）は共通
 const BOAT_STYLE = {
   sea: { keel: '#c8463a', band: '#2f6f9e', hull: '#f4f2ec', plank: ['#c99a62', '#b98a55'], rail: '#8d6238', cabin: '#f4f2ec', roof: '#2f6f9e', win: '#36556e', lamp: '#ffd36b' },
-  river: { keel: '#3b2a20', band: '#8a3a2a', hull: '#7a5436', plank: ['#b48a5c', '#a37c50'], rail: '#4a3222', cabin: '#efe6cf', roof: '#3d3f45', win: '#c9b48c', lamp: '#e2553a' },
 };
 function makeFishingBoat(st = BOAT_STYLE.sea) {
   const g = new THREE.Group();
@@ -2683,25 +2752,33 @@ function makeFishingBoat(st = BOAT_STYLE.sea) {
     blocks: [{ x0: CX - CW / 2 - 0.2, x1: CX + CW / 2, z0: -CD / 2, z1: CD / 2 }, { x0: BX - 0.45, x1: BX + 0.45, z0: BZ - 0.35, z1: BZ + 0.35 }] };
   return g;
 }
-const boat = new THREE.Group(), boatSkin = { sea: makeFishingBoat(), river: makeFishingBoat(BOAT_STYLE.river) };
-boat.add(boatSkin.sea, boatSkin.river); boatSkin.river.visible = false; seaG.add(boat);
-const BOATD = boat.userData = boatSkin.sea.userData;
+const boat = new THREE.Group(); boat.add(makeFishingBoat()); seaG.add(boat);
+const BOATD = boat.userData = boat.children[0].userData;
 // inside the hull outline (boat-local x/z), grown by m
-function inHull(x, z, m = 0) {
+function inHull(x, z, m = 0) {   // on the boat (sea) or on either bank (river), grown by m
+  if (MAP === 'river') return z > rivN(x) - m || z < rivF(x) + m;
   if (x < BOATD.x0 - m || x > BOATD.x1 + m) return false;
   return Math.abs(z) < BOATD.wAt(clamp(x, BOATD.x0, BOATD.x1)) + m;
 }
 // keep a point on the walkable deck: inside the rails, out of the cabin and the fish box
 function deckClamp(x, z) {
   const r = 0.35;
-  x = clamp(x, BOATD.x0 + 0.7, BOATD.x1 - 1.4);
-  const w = Math.max(0.2, BOATD.wAt(x) * 0.96 - r - 0.1); z = clamp(z, -w, w);
-  for (const R of BOATD.blocks) {
+  if (MAP === 'river') { x = clamp(x, -RIV.X, RIV.X); const e = rivN(x); z = clamp(z, e + RIV.D0, e + RIV.D1); }
+  else { x = clamp(x, BOATD.x0 + 0.7, BOATD.x1 - 1.4); const w = Math.max(0.2, BOATD.wAt(x) * 0.96 - r - 0.1); z = clamp(z, -w, w); }
+  for (const R of (MAP === 'river' ? RIVD.blocks : BOATD.blocks)) {
     if (x > R.x0 - r && x < R.x1 + r && z > R.z0 - r && z < R.z1 + r) {
       const pen = [x - (R.x0 - r), R.x1 + r - x, z - (R.z0 - r), R.z1 + r - z], m = pen.indexOf(Math.min(...pen));
       if (m === 0) x = R.x0 - r; else if (m === 1) x = R.x1 + r; else if (m === 2) z = R.z0 - r; else z = R.z1 + r;
     }
   }
+  return [x, z];
+}
+// can you walk to (x, z)?  the deck, or the path along the river
+const walkable = (x, z) => MAP === 'river' ? Math.abs(x) < RIV.X + 0.4 && z - rivN(x) > RIV.D0 - 0.3 && z - rivN(x) < RIV.D1 + 0.4 : inHull(x, z, -0.15);
+// a point out on the water: on the river straight across into the stream, at sea further out along heading h past the hull
+function toWater(x, z, m, h) {
+  if (MAP === 'river') return [x, clamp(z, rivF(x) + m, rivN(x) - m)];
+  for (let k = 0; k < 80 && inHull(x, z, m); k++) { x += Math.sin(h) * 0.3; z -= Math.cos(h) * 0.3; }
   return [x, z];
 }
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -2757,9 +2834,16 @@ walkDot.visible = false; seaG.add(walkDot);
 
 // the other angler fishes off the far rail; what it lands is your opponent's team
 const NPC_COL = { coat: '#e2574c', belt: '#f4f2ec', hat: '#22324a', pants: '#3d4656' };
-const NPC = { A: makeAngler(NPC_COL), x: -4.0, z: 0, h: Math.PI, st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], d: 0, d0: 0, fh: Math.PI, splT: 0, hitT: 0 };
-NPC.z = BOATD.wAt(NPC.x) * 0.96 - 0.55; seaG.add(NPC.A.g);
-BOATD.blocks.push({ x0: NPC.x - 0.3, x1: NPC.x + 0.3, z0: NPC.z - 0.3, z1: NPC.z + 0.3 });   // you walk round it
+const NPC = { A: makeAngler(NPC_COL), x: -4.0, z: 0, h: Math.PI, h0: Math.PI, st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], d: 0, d0: 0, fh: Math.PI, splT: 0, hitT: 0 };
+seaG.add(NPC.A.g);
+const NPC_BLOCK = { x0: 0, x1: 0, z0: 0, z1: 0 }; BOATD.blocks.push(NPC_BLOCK); RIVD.blocks.push(NPC_BLOCK);   // you walk round it
+function placeNpc() {
+  if (MAP === 'river') { NPC.x = -5; NPC.z = rivN(NPC.x) + 1.4; NPC.h0 = 0; }   // a little upstream, facing the water
+  else { NPC.x = -4.0; NPC.z = BOATD.wAt(NPC.x) * 0.96 - 0.55; NPC.h0 = Math.PI; }
+  Object.assign(NPC_BLOCK, { x0: NPC.x - 0.3, x1: NPC.x + 0.3, z0: NPC.z - 0.3, z1: NPC.z + 0.3 });
+  NPC.h = NPC.fh = NPC.h0;
+}
+placeNpc();
 // よわい / ふつう / つよい: how long a bite takes, how often it lands, which way a second roll pulls the species, how big
 const NPC_LV = [{ wait: [4, 9], p: 0.5, pick: -1, s: 2.2 }, { wait: [3, 6], p: 0.7, pick: 0, s: 1.5 }, { wait: [1.6, 3.4], p: 0.85, pick: 1, s: 0.8 }];
 const bobber2 = bobber.clone(); bobber2.visible = false; seaG.add(bobber2);
@@ -2795,7 +2879,8 @@ function spawnFish(first) {
   let x, z;
   for (let k = 0; k < 20; k++) {
     x = rr(SEA.x0, SEA.x1); z = rr(SEA.z0, SEA.z1);
-    if (inHull(x, z, c === CLS[2] ? 5 : 2.2)) continue;   // big fish keep to deeper water
+    if (MAP === 'river') { const m = c === CLS[2] ? 4.5 : 1.6; z = rivC(x) + rr(-RIV.HW + m, RIV.HW - m); }   // big fish keep to mid-stream
+    else if (inHull(x, z, c === CLS[2] ? 5 : 2.2)) continue;   // big fish keep to deeper water
     if (!FS.lure || Math.hypot(x - FS.lure.x, z - FS.lure.z) > 5) break;
   }
   const mesh = new THREE.Mesh(shadowFishGeo, new THREE.MeshBasicMaterial({ map: shadowFishTex, transparent: true, depthWrite: false, opacity: 0 }));
@@ -2813,7 +2898,7 @@ function startFishing() {
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
     TEAM.on = true; TEAM.me = []; TEAM.cpu = []; TEAM.kos = 0;
     Object.assign(FS, { walkTo: null, hoverDeck: null, pullAcc: 0, pullV: 0, bonkT: 0 });
-    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: START.x, az: START.z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0, target: null, skip: null, skipT: 0, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false });
+    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: startPos().x, az: startPos().z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0, target: null, skip: null, skipT: 0, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false });
     clearFish(); for (let i = 0; i < FISH_N; i++) spawnFish(true);
     npcReset();
     $('fhud').classList.remove('hidden'); $('tension').classList.add('hidden'); updateBucket(); updateRival();
@@ -2827,8 +2912,7 @@ function updateBucket() {
 // where a cast lands: straight ahead of the view (plus the aim), always out in the water past the hull
 function landPoint(h, pow) {
   const fx = Math.sin(h), fz = -Math.cos(h), d = 3.6 + 11 * pow;
-  let x = FS.ax + fx * d, z = FS.az + fz * d;
-  for (let k = 0; k < 80 && inHull(x, z, 0.9); k++) { x += fx * 0.3; z += fz * 0.3; }
+  let [x, z] = toWater(FS.ax + fx * d, FS.az + fz * d, 0.9, h);
   return [clamp(x, SEA.x0 - 1, SEA.x1 + 1), clamp(z, SEA.z0 - 1, SEA.z1 + 1)];
 }
 // the fish the cast will go to: the nearest shadow in front of the view (K skips to the next one)
@@ -2856,7 +2940,7 @@ function aimStep(f) {   // the marker circles the fish, in and out a little: big
   const c = CLS[f.cls], t = FS.aimT, g = mouthGap(f);
   const a = t * c.orbit, r = g + 1.15 + 0.55 * Math.sin(t * c.orbit * 1.37 + 1);
   let x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r;
-  if (inHull(x, z, 0.9)) { const h = Math.atan2(x - FS.ax, -(z - FS.az)); for (let k = 0; k < 60 && inHull(x, z, 0.9); k++) { x += Math.sin(h) * 0.3; z -= Math.cos(h) * 0.3; } }
+  if (inHull(x, z, 0.9)) [x, z] = toWater(x, z, 0.9, Math.atan2(x - FS.ax, -(z - FS.az)));
   FS.aimX = x; FS.aimZ = z; FS.aimQ = baitSpot(f, x, z);
 }
 const AIM_MIN = 3.4, AIM_MAX = 15;
@@ -2864,7 +2948,7 @@ function aimClamp() {   // keep the cursor on open water, within casting range
   let dx = FS.aimX - FS.ax, dz = FS.aimZ - FS.az, d = Math.hypot(dx, dz) || 1;
   const k = clamp(d, AIM_MIN, AIM_MAX) / d; FS.aimX = FS.ax + dx * k; FS.aimZ = FS.az + dz * k;
   const h = Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));
-  for (let i = 0; i < 60 && inHull(FS.aimX, FS.aimZ, 0.9); i++) { FS.aimX += Math.sin(h) * 0.3; FS.aimZ -= Math.cos(h) * 0.3; }
+  if (inHull(FS.aimX, FS.aimZ, 0.9)) [FS.aimX, FS.aimZ] = toWater(FS.aimX, FS.aimZ, 0.9, h);
 }
 const AIM_A = 1.1;   // how far off the heading the cursor can go
 // ←→ swing the cursor round, ↑↓ push it out / pull it in; it rides along as you walk and turn
@@ -2952,7 +3036,7 @@ function stepReveal() {
     h.position.copy(R.to); h.position.y += Math.sin((t - 0.7) * 3) * 0.06; h.scale.setScalar(sc); h.rotation.set(0, Math.PI / 2 - R.h + Math.sin((t - 0.7) * 1.6) * 0.3, 0);
   } else if (t < 2.7) {
     if (R.shown) { R.shown = false; $('reveal').classList.remove('show'); }
-    const u = (t - 2.3) / 0.4; h.scale.setScalar(sc * (1 - u)); h.position.lerpVectors(R.to, new THREE.Vector3(BOATD.BOX.x + boat.position.x, DECK_Y + 0.6, BOATD.BOX.z), u);
+    const u = (t - 2.3) / 0.4; h.scale.setScalar(sc * (1 - u)); const BX = MAP === 'river' ? RIVD.BOX : { x: BOATD.BOX.x + boat.position.x, z: BOATD.BOX.z }; h.position.lerpVectors(R.to, new THREE.Vector3(BX.x, DECK_Y + 0.6, BX.z), u);
   } else {
     seaG.remove(h); FS.rv = null;
     FS.haul.push(R.u); updateBucket(); const bk = $('bucket'); bk.classList.remove('add'); void bk.offsetWidth; bk.classList.add('add');
@@ -3106,7 +3190,10 @@ function stepShadows() {
     }
     if (f.state !== 'hooked' && spd) { f.x += Math.cos(f.hd) * spd * DT; f.z += Math.sin(f.hd) * spd * DT; }
     // keep away from the hull
-    if (inHull(f.x, f.z, 1.1)) {
+    if (MAP === 'river') {
+      const c = rivC(f.x), w = RIV.HW - 1.1;
+      if (Math.abs(f.z - c) > w) { const sd = Math.sign(f.z - c); f.z = c + sd * w; f.hd = -sd * Math.PI / 2 + rr(-0.7, 0.7); }   // turn back into the stream
+    } else if (inHull(f.x, f.z, 1.1)) {
       if (f.x > BOATD.x0 && f.x < BOATD.x1) { const sz = Math.sign(f.z) || 1; f.z = sz * (BOATD.wAt(f.x) + 1.1); f.hd = sz * Math.PI / 2 + rr(-0.6, 0.6); }
       else { const sx = f.x < 0 ? -1 : 1; f.x = sx > 0 ? BOATD.x1 + 1.1 : BOATD.x0 - 1.1; f.hd = sx > 0 ? 0 : Math.PI; }
     }
@@ -3164,7 +3251,7 @@ function landDist() {   // how far out along the line the hull ends (the fish is
 function fightFishPos() { const H = FS.hook; return { x: FS.ax + Math.sin(H.th) * H.d, z: FS.az - Math.cos(H.th) * H.d }; }
 
 // ---------------------------------------------------------------- the rival: cast, wait, a bite (or not), a short fight, landed
-function npcReset() { Object.assign(NPC, { st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], h: Math.PI, fh: Math.PI }); bobber2.visible = line2.visible = false; }
+function npcReset() { Object.assign(NPC, { st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], h: NPC.h0, fh: NPC.h0 }); bobber2.visible = line2.visible = false; }
 function npcTick() {
   const N = NPC, L = NPC_LV[SET.cpu] || NPC_LV[1], Lr = N.lure;
   if (N.haul.length >= FS.bucketMax && N.st === 'idle') return;
@@ -3172,7 +3259,7 @@ function npcTick() {
   switch (N.st) {
     case 'idle':
       if (N.t > N.T) {
-        const h = Math.PI + rr(-0.6, 0.6), d = rr(6, 11), sx = N.x + Math.sin(h) * 0.6, sz = N.z - Math.cos(h) * 0.6;
+        const h = NPC.h0 + rr(-0.6, 0.6), d = MAP === 'river' ? rr(5, 10) : rr(6, 11), sx = N.x + Math.sin(h) * 0.6, sz = N.z - Math.cos(h) * 0.6;
         N.h = N.fh = h; N.lure = { sx, sz, tx: N.x + Math.sin(h) * d, tz: N.z - Math.cos(h) * d, x: sx, z: sz, y: 2.6, wet: false, dip: 0 };
         N.st = 'cast'; N.t = 0; N.T = 0.55;
       }
@@ -3496,7 +3583,7 @@ function fishRender(dt) {
     if (FS.phase === 'play') {
       if (FS.mode === 'idle') {
         main = K('クリック') + '投げる';
-        sub = '<span>船の上をクリック　歩く</span><span>画面のはし　向きを変える</span>';
+        sub = '<span>' + (MAP === 'river' ? '岸の道' : '船の上') + 'をクリック　歩く</span><span>画面のはし　向きを変える</span>';
       } else if (FS.mode === 'cast' || FS.mode === 'wait') {
         if (biting) { main = K('クリック') + 'いま！'; now = true; }
         else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('クリック');
@@ -3533,7 +3620,8 @@ function showHaul() {
   $('hFoe').innerHTML = TEAM.cpu.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + CHARS[u.id].name + '<span>' + u.kg + ' kg</span></div>').join('');
   $('haul').classList.add('show');
 }
-function haulGo() { if (game.mode !== 'haul') return; $('haul').classList.remove('show'); game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('boat'); enterPick(); }); }
+function haulGo() { if (game.mode !== 'haul') return; $('haul').classList.remove('show'); game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld(teamWorld()); enterPick(); }); }
+const teamWorld = () => MAP === 'river' ? 'bank' : 'boat';   // bouts are fought where you fished
 function enterPick() {
   game.selMode = 'team';
   const i = TEAM.me.findIndex(u => u.hp > 0); game.pick = Math.max(0, i);
@@ -3545,7 +3633,7 @@ function startBout() {
   fadeThen(() => {
     detachPreview(); disposeFighter(F1); disposeFighter(F2);
     F1 = makeFighter(0, me.id, me); F2 = makeFighter(1, foe.id, foe); game.cpu = foe.id;
-    hideAllScreens(); $('hud').classList.remove('hidden'); setWorld(TEAM.on ? 'boat' : 'beach');
+    hideAllScreens(); $('hud').classList.remove('hidden'); setWorld(TEAM.on ? teamWorld() : 'beach');
     $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name;
     setPips();
     hudTrail[0] = F1.hp / F1.def.hp; hudTrail[1] = F2.hp / F2.def.hp;
@@ -3583,10 +3671,12 @@ function showTeamResult(w) {
 
 // ---------------------------------------------------------------- title + shared screen helpers
 const BATTLE_AT = { x: -2.0, z: 0.9 };   // boat offset in battle: cabin past the left wall, the near rail low enough to see the feet
-function setWorld(w) {
+function setWorld(w) {   // 'bank' is the beach stage dressed as a riverside
   endFeast(); fansReset();
+  const bank = w === 'bank'; if (bank) w = 'beach';
   WORLD = w; WALL = w === 'boat' ? 7 : 9;
-  beach.visible = w === 'beach'; seaG.visible = w === 'sea' || w === 'boat';
+  beach.visible = w === 'beach'; riverStage.visible = bank; for (const o of beach.children) if (o !== riverStage && !BFANS.some(A => A.g === o)) o.visible = !bank;   // palms, hut, sand: everything of the beach but the cheering anglers
+  seaG.visible = w === 'sea' || w === 'boat';
   if (w === 'boat') {
     seaG.position.set(BATTLE_AT.x, GROUND_Y - DECK_Y, BATTLE_AT.z);
     clearFish(); FS.lure = null; FS.hook = null; FS.rv = null; FS.mode = 'idle';
@@ -3604,7 +3694,7 @@ function hideAllScreens() {
 function enterTitle() {
   hideAllScreens(); setWorld('sea'); detachPreview();
   disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
-  clearFish(); FS.lure = null; FS.hook = null; FS.mode = 'idle'; FS.ax = START.x; FS.az = START.z; FS.cam = FS.camS = 0; FS.aim = 0; TEAM.on = false; npcReset();
+  clearFish(); FS.lure = null; FS.hook = null; FS.mode = 'idle'; FS.ax = startPos().x; FS.az = startPos().z; FS.cam = FS.camS = 0; FS.aim = 0; TEAM.on = false; npcReset();
   for (let i = 0; i < 5; i++) spawnFish(true);
   game.mode = 'title'; $('title').classList.remove('hidden'); setTitleOpt(game.tOpt || 0);
 }
@@ -3796,6 +3886,7 @@ function frame(now) {
 // ================================================================== debug
 const dbg = DEBUG ? (window.__dbg = {
   auto: false, boxes: false, fast: 1, freeze: false, errors: [],
+  ev(src) { return eval(src); },   // tests read any value in the game's own scope
   get F1() { return F1; }, get F2() { return F2; }, get game() { return game; }, get projs() { return projs; }, get stop() { return stop; },
   start(p, c) { startMatch(p, c, true); }, sim(n = 1) { for (let i = 0; i < n; i++) tick(); updateFx(DT * n); updateParticles(DT * n); }, step(n = 1) { for (let i = 0; i < n; i++) tick(); render(DT); }, tick(n = 1) { for (let i = 0; i < n; i++) tick(); },
   force(side, key) { const F = side ? F2 : F1, O = side ? F1 : F2; if (key === 'T') { if (throwOk(F, O)) startThrow(F, O); } else startMove(F, O, key); },
