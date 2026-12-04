@@ -19,6 +19,16 @@
   body { font-family: "ZKG", sans-serif; font-weight: 500; color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
   canvas { display: block; }
   .card { background: var(--panel); clip-path: var(--cham); }
+  /* controller in use: key labels become PS buttons (data-p, set by padLabel); a key with no button hides its hint */
+  body.pad kbd[data-p] { font-size: 0; }
+  body.pad kbd[data-p]::after { content: attr(data-p); font-size: 11px; }
+  body.pad span:has(> kbd[data-p="-"]) { display: none; }
+  body:not(.pad) .padonly { display: none; }
+  body.pad kbd[data-p="~"] { display: none; }
+  /* lyrics: one line above whatever key help sits at the bottom; sung part white, the rest faint */
+  #lyr { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); padding: 8px 28px; clip-path: var(--para); white-space: nowrap; pointer-events: none; z-index: 5;
+         font-size: 20px; font-weight: 700; letter-spacing: .08em; color: rgba(255, 255, 255, .4); transition: opacity .3s; }
+  #lyr b { font-weight: 700; color: #fff; }
   .lbl { font-size: 12px; color: var(--sub); }
   .hidden { display: none !important; }
   .disp { font-weight: 900; font-style: italic; letter-spacing: .03em; }
@@ -346,6 +356,7 @@
     <span><kbd>Esc</kbd>ポーズ</span>
   </div>
 </div>
+<div id="lyr" class="card hidden"></div>
 <div id="dim"></div>
 <div id="flashW"></div>
 <div id="announce"><div class="band"></div><b id="annT"></b></div>
@@ -398,7 +409,7 @@
   </div>
   <div id="gauge" class="card hidden"><div></div></div>
   <div id="mark" class="hidden">！</div>
-  <button id="bonk" class="hidden" type="button">なぐる</button>
+  <button id="bonk" class="hidden" type="button"><kbd data-p="△" class="padonly">△</kbd>なぐる</button>
   <div id="fMsg" class="card"></div>
   <div id="reveal" class="card"><div id="rvTag"></div><div id="rvName"></div><div id="rvKg"></div></div>
 </div>
@@ -483,8 +494,8 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '5.3';
-const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0, sv: 2 };
+const VERSION = '5.4';
+const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, lyr: 0, all: 0, sv: 2 };
 try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
 const SPEEDS = [1, 1.25, 1.5], battleSpeed = () => SPEEDS[SET.speed] || 1.25;
@@ -2124,6 +2135,10 @@ const AU = (() => {
   const pat = s => [...s.replace(/\s/g, '')].map(c => c !== '.');
   const CH = { maj: [0, 4, 7], min: [0, 3, 7] };
   const chord = s => { const m = /^([A-G][#b]?)(m?)$/.exec(s); return { root: midi(m[1] + '2'), q: m[2] ? CH.min : CH.maj }; };
+  // 歌詞：2 小節ごとのフレーズ（1 音 = 1 拍のかな）。sing.py もここを読んで声を作る
+  const LYRICS = {"title": [[0, "あおいうみに いとをなげて"], [2, "ゆれるうきに むねがなる"], [4, "つれたなかまと ちからをあわせ"], [6, "めざせ ふぃしゅきんぐ"]],
+    "sea": [[0, "つれつれ さかな きょうも おおもの"], [2, "しずんだら あわせろ"], [4, "まけるな いとを まきあげろ"], [6, "あとすこし つりあげろ"]],
+    "battle": [[0, "いけいけ さかな ひれを ふるわせ"], [2, "かみつけ ぶつかれ まけはしない"], [4, "うみの おうじゃは だれだ"], [6, "さかな さかな ふぃしゅきんぐ"]]};
   const TRACKS = {
     title: { bpm: 92, chords: 'F Am Bb C F Am Bb C', lead: 'triangle', leadVol: 0.16, leadLp: 2400,
       mel: ['A4 . . . C5 . . . F5 . . . E5 . C5 .', 'E5 . . . . . . . C5 . . . A4 . . .', 'D5 . . . F5 . D5 . Bb4 . . . . . . .', 'C5 . . . E5 . G5 . . . . . E5 . . .',
@@ -2156,6 +2171,25 @@ const AU = (() => {
     return out;
   };
   for (const k in TRACKS) { const T = TRACKS[k]; T.mel = parseMel(T.mel); T.ch = T.chords.split(' ').map(chord); T.steps = T.ch.length * 16; T.ly = parseLyr(T.lyr || {}, T.mel); }
+  const SMALL = 'ゃゅょぁぃぅぇぉャュョァィゥェォ';
+  for (const k in LYRICS) {
+    const T = TRACKS[k];
+    T.words = LYRICS[k].map(([bar, text]) => {
+      const syl = []; let gap = false;   // each syllable keeps the space before it, for the line as shown
+      for (const ch of text) { if (ch === ' ') { gap = true; continue; } if (SMALL.includes(ch) && syl.length) syl[syl.length - 1].t += ch; else { syl.push({ t: (gap ? ' ' : '') + ch }); gap = false; } }
+      const span = T.mel.filter(n => bar * 16 <= n.s && n.s < (bar + 2) * 16).map(n => ({ s: n.s, len: n.len }));
+      while (span.length < syl.length) { let i = 0; span.forEach((n, j) => { if (n.len > span[i].len) i = j; }); const n = span[i], a = Math.max(Math.floor(n.len / 2), 1); span.splice(i, 1, { s: n.s, len: a }, { s: n.s + a, len: n.len - a }); }
+      syl.forEach((y, i) => { y.s = span[i].s; });
+      return { s: bar * 16, syl };
+    });
+  }
+  // what is being sung now: the track and its step (fractional), or null
+  function lyricNow() {
+    if (!cur || !live() || !cur.T.words || cur.t0 === undefined) return null;
+    const d = 60 / cur.T.bpm / 4, now = ctx.currentTime;
+    const t0 = now >= cur.t0 ? cur.t0 : cur.t0p; if (t0 === undefined) return null;
+    return { T: cur.T, step: (now - t0) / d };
+  }
 
   let cur = null, curName = null, timer = 0;
   function playTrack(name) {
@@ -2175,6 +2209,7 @@ const AU = (() => {
       const s = cur.step % T.steps, st = s % 16, c = T.ch[Math.floor(s / 16)], t = cur.t, out = cur.g;
       T.bass(st, c, t, d, out); T.comp(st, c, t, d, out); T.drums(st, t, out);
       for (const n of T.mel) if (n.s === s) osc(T.lead, hz(n.m), t, n.len * d * 0.92, T.leadVol, out, { a: 0.01, dec: 0.12, lp: T.leadLp });
+      if (s === 0) { cur.t0p = cur.t0; cur.t0 = t; }
       if (s === 0 && VOX[cur.name]) { const src = ctx.createBufferSource(); src.buffer = VOX[cur.name]; src.connect(cur.v); src.start(t); }
       cur.step++; cur.t += d;
     }
@@ -2294,7 +2329,7 @@ const AU = (() => {
     SE[name](now + 0.005);
   }
   function toggle() { muted = !muted; try { localStorage.setItem('fk_mute', muted ? '1' : '0'); } catch (e) { /* ignore */ } if (live()) master.gain.setTargetAtTime(muted ? 0 : VOL.master, ctx.currentTime, 0.05); return muted; }
-  return { init, unlock, playTrack, se, duck, toggle, applyVol, crowdBed, roar, claps, sample, get muted() { return muted; }, get ctx() { return ctx; }, TRACKS, SE, _pumpTo: pump, _cur: () => cur, _sing: sing };
+  return { init, unlock, playTrack, lyricNow, se, duck, toggle, applyVol, crowdBed, roar, claps, sample, get muted() { return muted; }, get ctx() { return ctx; }, TRACKS, SE, _pumpTo: pump, _cur: () => cur, _sing: sing };
 })();
 
 // ================================================================== input
@@ -2348,6 +2383,69 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); raw.delete(e.code); });
 addEventListener('blur', () => { keys.clear(); raw.clear(); });
+// ---------------------------------------------------------------- PS4 controller (Gamepad API, standard mapping)
+// ○ けってい / × もどる (日本の PS4 と同じ)。対戦：□ 弱 △ 強 ○ 必殺 R1 超必殺 L1 投げ × ジャンプ。釣り：○ 投げる・巻く、L スティック 歩く・向き、R スティック ねらう・引く、△ なぐる
+const BT = { X: 0, O: 1, SQ: 2, TR: 3, L1: 4, R1: 5, L2: 6, R2: 7, OPT: 9, UP: 12, DN: 13, LT: 14, RT: 15 };
+const PAD = { on: false, held: new Set(), lat: new Set(), cat: '', rep: 0, aH: 0, aV: 0 };
+const padCat = () => ['intro', 'fight', 'ko', 'timeup'].includes(game.mode) ? 'fight' : game.mode === 'fish' ? 'fish' : 'menu';
+function padMode(on) { if (on === PAD.on) return; PAD.on = on; document.body.classList.toggle('pad', on); }
+addEventListener('keydown', () => padMode(false), true); addEventListener('pointerdown', () => padMode(false), true);
+function padDown(code) {   // as a key press
+  AU.unlock();
+  if (padCat() === 'menu') { if (code === 'Enter') AU.se('ok'); else if (code === 'Escape') AU.se('back'); }
+  const k = KEYMAP[code]; raw.add(code); if (k) { keys.add(k); if ('JKLI'.includes(k)) pressQ.push(k); }
+  uiKey(code);
+}
+function padUp(code) { const k = KEYMAP[code]; if (k) keys.delete(k); raw.delete(code); }
+function pollPad(dt) {
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
+  if (!gp) { if (PAD.held.size) { for (const c of PAD.held) if (c !== 'bonk') padUp(c); PAD.held.clear(); } PAD.aH = PAD.aV = 0; return; }
+  const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) < 0.18 ? 0 : v; };
+  const any = gp.buttons.some(x => x.pressed) || gp.axes.some(v => Math.abs(v) > 0.5); if (any) padMode(true);
+  // a button held through a change of screen does nothing until it is let go
+  const cat = padCat(); if (cat !== PAD.cat) { const first = !PAD.cat; PAD.cat = cat; if (!first) PAD.lat = new Set(gp.buttons.map((x, i) => x.pressed ? i : -1).filter(i => i >= 0)); }
+  for (const i of [...PAD.lat]) if (!b(i)) PAD.lat.delete(i);
+  const B = i => b(i) && !PAD.lat.has(i);
+  const lx = ax(0), ly = ax(1), L = B(BT.LT) || lx < -0.5, R = B(BT.RT) || lx > 0.5, U = B(BT.UP) || ly < -0.5, D = B(BT.DN) || ly > 0.5;
+  const want = new Set();
+  if (cat === 'menu') {
+    if (U) want.add('ArrowUp'); if (D) want.add('ArrowDown'); if (L) want.add('ArrowLeft'); if (R) want.add('ArrowRight');
+    if (B(BT.O)) want.add('Enter'); if (B(BT.X) || B(BT.OPT)) want.add('Escape');
+    if (game.mode === 'pause') { if (B(BT.TR)) want.add('KeyQ'); if (B(BT.SQ)) want.add('KeyS'); }
+  } else if (cat === 'fight') {
+    if (L) want.add('KeyA'); if (R) want.add('KeyD'); if (U || B(BT.X)) want.add('KeyW'); if (D) want.add('KeyS');
+    if (B(BT.SQ) || B(BT.L1)) want.add('KeyJ'); if (B(BT.TR) || B(BT.L1)) want.add('KeyK'); if (B(BT.O)) want.add('KeyL'); if (B(BT.R1)) want.add('KeyI');
+    if (B(BT.OPT)) want.add('Escape');
+  } else {
+    if (L) want.add('KeyA'); if (R) want.add('KeyD'); if (U) want.add('KeyW'); if (D) want.add('KeyS');
+    if (B(BT.O) || B(BT.R2) || B(BT.R1)) want.add('KeyJ'); if (B(BT.OPT)) want.add('Escape');
+    if (B(BT.TR)) { if (!PAD.held.has('bonk')) bonk(); want.add('bonk'); }
+  }
+  for (const c of PAD.held) if (!want.has(c) && c !== 'bonk') padUp(c);
+  for (const c of want) if (!PAD.held.has(c) && c !== 'bonk') padDown(c);
+  // menus: holding a direction repeats it
+  const dir = [...want].find(c => c.startsWith('Arrow'));
+  if (dir && PAD.held.has(dir)) { PAD.rep -= dt; if (PAD.rep <= 0) { PAD.rep = 0.11; uiKey(dir); } } else PAD.rep = 0.38;
+  PAD.held = want;
+  // fishing: the right stick aims (and, with a fish on, drawn toward you it pulls like the mouse)
+  const rx = ax(2), ry = ax(3); PAD.aH = rx; PAD.aV = -ry;
+  if (cat === 'fish' && FS.mode === 'fight' && ry > 0.25) FS.pullAcc += (ry - 0.25) / 0.75 * 1.1 * innerHeight * dt;
+}
+// key labels → PS buttons, by where the label sits
+const PADL = { Enter: '○', 'クリック': '○', I: 'R1', J: '□', K: '△', L: '○', A: '←', D: '→', W: '↑', Q: '△', M: '-' };
+function padLabel(k) {
+  if (k.dataset.p) return;
+  const t = k.textContent;
+  let p = '←→↑↓'.includes(t) ? t : PADL[t];
+  if (t === 'Esc') p = k.closest('#help') ? 'OPTIONS' : '×';
+  if (t === 'S') p = k.closest('#pause') ? '□' : '↓';
+  const pair = k.parentElement && k.parentElement.querySelectorAll('kbd');   // J + K together (throw) is one button: L1
+  if (pair && pair.length === 2 && pair[0].textContent === 'J' && pair[1].textContent === 'K') p = k === pair[0] ? 'L1' : '~';
+  if (p) k.dataset.p = p;
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.tagName === 'KBD' ? [n] : n.querySelectorAll('kbd')).forEach(padLabel); })
+  .observe(document.body, { childList: true, subtree: true });
+document.querySelectorAll('kbd').forEach(padLabel);
 function playerInput() {
   const p = {}; for (const k of pressQ) p[k] = true; pressQ.length = 0;
   return { h: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), v: (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0), pressed: p };
@@ -3391,7 +3489,7 @@ function fishTick() {
   if (FS.left <= 0 && FS.mode !== 'fight') { endFishing('そこまで'); return; }
   FS.twitchT = Math.max(0, FS.twitchT - DT);
   npcTick();
-  if (FS.mode !== 'fight') stepCursor((raw.has('ArrowRight') ? 1 : 0) - (raw.has('ArrowLeft') ? 1 : 0), (raw.has('ArrowUp') ? 1 : 0) - (raw.has('ArrowDown') ? 1 : 0));
+  if (FS.mode !== 'fight') stepCursor(clamp((raw.has('ArrowRight') ? 1 : 0) - (raw.has('ArrowLeft') ? 1 : 0) + PAD.aH, -1, 1), clamp((raw.has('ArrowUp') ? 1 : 0) - (raw.has('ArrowDown') ? 1 : 0) + PAD.aV, -1, 1));
   const L = FS.lure;
   switch (FS.mode) {
     case 'idle':
@@ -3916,19 +4014,20 @@ function fishRender(dt) {
     if (FS.phase === 'play') {
       if (FS.mode === 'idle') {
         main = K('クリック') + '投げる';
-        sub = '<span>' + (MAP === 'river' ? '岸の道' : '船の上') + 'をクリック　歩く</span><span>画面のはし　向きを変える</span>';
+        sub = PAD.on ? '<span>L スティック　歩く・向きを変える</span><span>R スティック　ねらう</span>'
+          : '<span>' + (MAP === 'river' ? '岸の道' : '船の上') + 'をクリック　歩く</span><span>画面のはし　向きを変える</span>';
       } else if (FS.mode === 'cast' || FS.mode === 'wait') {
         if (biting) { main = K('クリック') + 'いま！'; now = true; }
         else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('クリック');
-        sub = FS.engaged ? '' : '<span>水面をクリック　投げなおす</span>';
+        sub = FS.engaged ? '' : PAD.on ? '<span>R スティックでねらって ○　投げなおす</span>' : '<span>水面をクリック　投げなおす</span>';
       } else if (fighting) {
         if (H.ph === 'warn' || H.rush) { main = 'あばれてる　はなす！'; now = true; }
         else if (H.tired) main = K('クリック') + 'おしたまま　巻きあげる';
         else main = K('クリック') + 'おしたまま巻く';
-        sub = H.rush || H.ph === 'warn' ? '<span>マウスも止める</span>' : '<span>マウスを手前に引く　引きよせる</span>';
+        sub = H.rush || H.ph === 'warn' ? (PAD.on ? '<span>R スティックももどす</span>' : '<span>マウスも止める</span>') : PAD.on ? '<span>R スティックを手前に倒す　引きよせる</span>' : '<span>マウスを手前に引く　引きよせる</span>';
       }
     }
-    const hk = main + '|' + sub + now, fa = $('fAct');
+    const hk = main + '|' + sub + now + PAD.on, fa = $('fAct');
     if (fa.dataset.h !== hk) { fa.dataset.h = hk; $('faMain').innerHTML = main; $('faSub').innerHTML = sub; $('faMain').classList.toggle('now', now); }
     fa.classList.toggle('hidden', !main);
   }
@@ -4051,6 +4150,7 @@ const SET_ROWS = [
   { k: 'cpu', name: 'あいての強さ', opts: ['よわい', 'ふつう', 'つよい'] },
   { k: 'speed', name: 'たたかいの速さ', opts: ['ゆっくり', 'ふつう', 'はやい'] },
   { k: 'shake', name: '画面のゆれ・光', opts: ['オフ', 'オン'] },
+  { k: 'lyr', name: '歌詞', opts: ['オフ', 'オン'] },
   { k: 'all', name: 'デバッグ', opts: ['オフ', '全キャラ解放'] }];
 function buildSettings() {
   $('setList').innerHTML = SET_ROWS.map((r, i) => '<div class="srow" data-i="' + i + '"><span class="sl">' + r.name + '</span><span class="sv"></span></div>').join('');
@@ -4162,8 +4262,25 @@ function camTarget() {
   return { x, y, z, look: y - 0.75 };
 }
 let perfT = 0;
+// lyrics on screen while a song with words plays (setting 歌詞: オン)
+let lyrKey = '';
+function drawLyrics() {
+  const el = $('lyr'), L = SET.lyr ? AU.lyricNow() : null;
+  if (!L) { if (lyrKey) { el.classList.add('hidden'); lyrKey = ''; } return; }
+  const W = L.T.words, st = ((L.step % L.T.steps) + L.T.steps) % L.T.steps;
+  let k = 0; for (let i = 0; i < W.length; i++) if (st >= W[i].s - 4) k = i;   // the next line shows a beat early
+  if (st >= L.T.steps - 4) k = 0;                                                // round the loop
+  const P = W[k], n = P.syl.filter(y => y.s <= st).length;
+  // sit just above the key help that is on screen
+  const help = ['help', 'fAct', 'tHint', 'selHint'].map($).find(h => h && h.getClientRects().length);
+  el.style.bottom = (help ? innerHeight - help.getBoundingClientRect().top + 12 : 24) + 'px';
+  const key = k + ':' + n; if (key === lyrKey) return; lyrKey = key;
+  el.innerHTML = '<b>' + P.syl.slice(0, n).map(y => y.t).join('') + '</b>' + P.syl.slice(n).map(y => y.t).join('');
+  el.classList.remove('hidden');
+}
 function render(dt) {
   perfT += dt;
+  drawLyrics();
   for (const F of [F1, F2]) {
     if (!F) continue;
     F.turn.position.x = F.shakeT > 0 && stop > 0 ? Math.sin(perfT * 95) * 0.03 / F.def.scale : 0;
@@ -4209,7 +4326,8 @@ function updateMusic() {
 function frame(now) {
   requestAnimationFrame(frame);
   updateMusic();
-  const dt = clamp((now - last) / 1000, 0, 0.1); last = now;   // the first frame's stamp can be earlier than the load time
+  const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
+  pollPad(dt);   // the first frame's stamp can be earlier than the load time
   const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1, sp = BATTLE_MODES.includes(game.mode) ? battleSpeed() : 1;
   acc += dt * n0 * sp;
   let n = 0;

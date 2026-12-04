@@ -2,10 +2,10 @@
 
 usage: python3 sing.py <fight_template.html> <out_dir>
   out_dir に title.m4a / sea.m4a / battle.m4a（1 ループぶん、曲と同じ長さ）を書き出す。
-  メロディと速さはテンプレートの TRACKS から読む。歌詞はこのファイルの LYRICS。
+  メロディと速さはテンプレートの TRACKS から読む。歌詞はテンプレートの LYRICS（画面の歌詞と同じ）。
 仕組み：1 音ずつ say で読ませ → 声の周期（ピッチ）を測る → TD-PSOLA で高さをメロディに、母音をのばして長さを音符に合わせる。
 """
-import os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 import numpy as np
 import scipy.io.wavfile as wavfile
 
@@ -13,14 +13,14 @@ SR = 22050
 VOICE = "Kyoko"
 
 # 2 小節ごとのフレーズ。1 音 = 1 拍のかな（小さい ゃゅょ ぁぃぅぇぉ は前の音につく）
-LYRICS = {
-    "title": [(0, "あおいうみに いとをなげて"), (2, "ゆれるうきに むねがなる"),
-              (4, "つれたなかまと ちからをあわせ"), (6, "めざせ ふぃしゅきんぐ")],
-    "sea": [(0, "つれつれ さかな きょうも おおもの"), (2, "しずんだら あわせろ"),
-            (4, "まけるな いとを まきあげろ"), (6, "あとすこし つりあげろ")],
-    "battle": [(0, "いけいけ さかな ひれを ふるわせ"), (2, "かみつけ ぶつかれ まけはしない"),
-               (4, "うみの おうじゃは だれだ"), (6, "さかな さかな ふぃしゅきんぐ")],
-}
+def read_lyrics(template):
+    """the words live in the game's HTML (const LYRICS): one copy for the voice and for the lines on screen"""
+    html = open(template, encoding="utf-8").read()
+    m = re.search(r"const LYRICS = (\{.*?\});", html, re.S)
+    return {k: [tuple(p) for p in v] for k, v in json.loads(m.group(1)).items()}
+
+
+LYRICS = read_lyrics(sys.argv[1]) if len(sys.argv) > 1 else {}
 MIN_UNIT = {"title": 2, "sea": 2, "battle": 1}   # 音符を分ける時のいちばん短い長さ（16 分音符いくつ）
 SMALL = set("ゃゅょぁぃぅぇぉャュョァィゥェォ")
 NOTE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
