@@ -124,7 +124,7 @@
   #brand .t { font-weight: 900; font-style: italic; font-size: 24px; letter-spacing: .04em; }
   #brand .lbl { margin-top: 2px; }
   #info { position: fixed; right: var(--gap); top: min(46%, calc(100% - 384px)); transform: translateY(-50%); width: 340px; padding: 26px 28px 24px; display: grid; gap: 18px; box-sizing: border-box; }
-  #foe:not(.hidden) + #info { top: calc(var(--gap) + 100px); transform: none; }   /* team pick: the info card sits under the opponent card */
+  #foe:not(.hidden) + #info { top: calc(var(--gap) + 128px); transform: none; }   /* team pick: the info card sits under the opponent card */
   #iName { font-size: 32px; font-weight: 900; font-style: italic; letter-spacing: .04em; line-height: 1.2; }
   #iType { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--y); }
   #iDesc { font-size: 13px; line-height: 1.7; white-space: pre-line; min-height: 3.4em; }
@@ -157,6 +157,10 @@
   #resStats span:nth-child(odd) { color: var(--sub); }
   #resStats span:nth-child(even) { font-weight: 700; }
   #resStats:empty { display: none; }
+  #result.side { place-items: center start; padding-left: max(var(--gap), 7vw); background: linear-gradient(90deg, rgba(5, 10, 22, .42), rgba(5, 10, 22, 0) 62%); }
+  #resFeast { font-size: 13px; }
+  #resFeast b { color: #fff; font-weight: 700; margin: 0 2px; }
+  #resFeast:empty { display: none; }
 
   /* ---------- title ---------- */
   #title { position: fixed; inset: 0; pointer-events: none; }
@@ -185,11 +189,21 @@
   #bucket b small { font-size: 12px; font-weight: 500; font-style: normal; color: var(--sub); }
   #bucket.add { animation: bump .35s ease-out; }
   @keyframes bump { 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  #bucket .tag { color: var(--y); }
+  #rival { position: fixed; top: var(--gap); right: var(--gap); padding: 12px 20px 14px; display: grid; gap: 8px; min-width: 170px; box-sizing: border-box; }
+  #rival .tag { color: var(--r); }
+  #rival b { font-size: 20px; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; }
+  #rival b small { font-size: 12px; font-weight: 500; font-style: normal; color: var(--sub); }
+  #rival.add { animation: bump .35s ease-out; }
+  #rList { display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; }
+  #rList:empty { display: none; }
+  #rList div { width: 52px; display: grid; justify-items: center; font-size: 10px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  #rList img { width: 52px; height: 32px; object-fit: contain; transform: scaleX(-1); }
   #bList { display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; }
   #bList:empty { display: none; }
   #bList div { width: 52px; display: grid; justify-items: center; font-size: 10px; color: var(--sub); font-variant-numeric: tabular-nums; }
   #bList img { width: 52px; height: 32px; object-fit: contain; }
-  #fAct { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); width: 420px; padding: 14px 34px 13px; box-sizing: border-box; display: grid; gap: 9px; clip-path: var(--para); }
+  #fAct { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); width: 460px; padding: 14px 34px 13px; box-sizing: border-box; display: grid; gap: 9px; clip-path: var(--para); }
   #fAct.hidden { display: none; }
   .fa-main { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; font-weight: 900; font-style: italic; letter-spacing: .04em; white-space: nowrap; line-height: 1.3; }
   .fa-main kbd { font-size: 13px; line-height: 1.75; min-width: 1.9em; margin: 0; }
@@ -216,6 +230,7 @@
   #rvTag { font-size: 12px; font-weight: 900; font-style: italic; letter-spacing: .08em; color: var(--sp); }
   #rvName { font-size: 34px; font-weight: 900; font-style: italic; letter-spacing: .05em; line-height: 1.2; }
   #rvKg { font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  #rvKg .new { margin-left: 10px; font-weight: 900; font-style: italic; color: var(--y); letter-spacing: .04em; }
 
   /* ---------- haul ---------- */
   #haul .box { min-width: 440px; max-width: min(92vw, 640px); max-height: calc(100vh - 2 * var(--gap)); box-sizing: border-box; gap: 14px; }
@@ -223,6 +238,7 @@
   .hgrid div { width: 100px; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .hgrid div span { font-size: 11px; font-weight: 500; color: var(--sub); font-variant-numeric: tabular-nums; }
   .hgrid img { width: 76px; height: 42px; object-fit: contain; }
+  #hFoe img { transform: scaleX(-1); }
   .hgrid .q { width: 76px; height: 36px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--sub); font-size: 20px; font-weight: 900; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
   .hsec { display: grid; gap: 10px; justify-items: center; width: 100%; }
   .hsec + .hsec { border-top: 1px solid var(--line); padding-top: 18px; }
@@ -234,6 +250,8 @@
   .pick .php { width: 90px; height: 4px; background: var(--track); overflow: hidden; margin-top: 3px; }
   .pick .php i { display: block; height: 100%; background: var(--hp); transform-origin: left center; }
   .pick.out { opacity: .38; }
+  .pick.lock img { filter: brightness(0) invert(1); opacity: .16; }
+  .pick.lock span { color: var(--sub); }
   .pick .pmt { height: 3px; margin-top: 2px; } .pick .pmt i { background: var(--sp); }
   #roster.many .pick { padding: 4px 6px 6px; }
   #roster.many .pick img { width: 80px; height: 38px; }
@@ -241,10 +259,41 @@
   #foe img { width: 80px; height: 50px; object-fit: contain; transform: scaleX(-1); }
   #foe .lbl:first-child { color: var(--r); font-weight: 900; font-style: italic; letter-spacing: .06em; }
   #foe .t { font-weight: 900; font-style: italic; font-size: 19px; letter-spacing: .04em; }
+  #foeList { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+  #foeList i { width: 30px; height: 20px; display: grid; place-items: center; background: rgba(255, 255, 255, .06); }
+  #foeList i.on { box-shadow: inset 0 0 0 2px var(--r); }
+  #foeList i.out { opacity: .3; }
+  #foe #foeList img { width: 26px; height: 16px; object-fit: contain; transform: scaleX(-1); }
   #iHp { display: grid; gap: 6px; font-size: 12px; color: var(--sub); }
   #iHp .hpb { height: 8px; background: var(--track); overflow: hidden; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
   #iHp .hpb i { display: block; height: 100%; background: var(--hp); transform-origin: left center; }
   #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--sub); background: #0a1221; }
+  /* ---------- title extras ---------- */
+  #tMenu { grid-template-columns: 1fr 1fr; }
+  #tMenu .opt:not(.mini) { grid-column: 1 / -1; }
+  #tMenu .opt.mini { font-size: 15px; padding: 9px 24px 10px; text-align: center; }
+  #tVer { position: fixed; right: var(--gap); bottom: calc(var(--gap) + 11px); font-size: 12px; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+
+  /* ---------- settings ---------- */
+  #settings .box { gap: 16px; }
+  #setList { display: grid; gap: 4px; }
+  .srow { display: grid; grid-template-columns: 136px 270px; align-items: center; gap: 22px; padding: 9px 26px 10px 22px; clip-path: var(--para); cursor: pointer; }
+  .srow.on { background: rgba(255, 210, 63, .12); }
+  .srow .sl { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .srow.on .sl { color: var(--y); }
+  .srow .sv { display: flex; align-items: center; gap: 14px; }
+  .srow .seg { flex: 1; } .srow .seg i { height: 12px; cursor: pointer; }
+  .srow .sv b { width: 22px; text-align: right; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; }
+  .ch { flex: 1; display: flex; gap: 6px; }
+  .ch i { flex: 1; text-align: center; font-style: normal; font-size: 13px; font-weight: 700; padding: 4px 0 5px; color: var(--sub); background: rgba(255, 255, 255, .07); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); cursor: pointer; }
+  .ch i.on { background: var(--y); color: #10182a; }
+  .acts .k { padding: 4px 0; font: 700 13px "ZKG", sans-serif; color: var(--sub); }
+
+  /* ---------- records ---------- */
+  #records .box { gap: 14px; }
+  #recGrid { margin: 6px 0 2px; gap: 14px 10px; }
+  #recGrid .no img { filter: brightness(0) invert(1); opacity: .14; }
+  #recGrid .no { color: var(--sub); }
   #error { position: fixed; left: var(--gap); right: var(--gap); bottom: 90px; color: #ff8a80; font-size: 13px; white-space: pre-wrap; }
 </style>
 <script type="importmap">
@@ -293,7 +342,7 @@
     <div id="brand" class="card"><div class="t" id="brandT">フィシュキング</div><div class="lbl" id="brandS">キャラクターをえらぶ</div></div>
     <div id="roster"></div>
   </div>
-  <div id="foe" class="card hidden"><img alt="" id="foeImg"><div><div class="lbl">あいて</div><div class="t" id="foeName"></div><div class="lbl" id="foeKg"></div></div></div>
+  <div id="foe" class="card hidden"><img alt="" id="foeImg"><div><div class="lbl">あいて</div><div class="t" id="foeName"></div><div class="lbl" id="foeKg"></div><div id="foeList"></div></div></div>
   <div id="info" class="card">
     <div><div id="iName"></div><div id="iType"></div></div>
     <div id="iHp" class="hidden"></div>
@@ -310,15 +359,19 @@
     <div class="lbl tsub">釣った魚で、たたかう。</div>
     <div id="tMenu">
       <div class="opt on">あそぶ<span class="lbl">60秒釣って、その魚たちで勝ちぬき戦</span></div>
-      <div class="opt">フリー対戦<span class="lbl">すきな魚をえらんで1対1</span></div>
+      <div class="opt">フリー対戦<span class="lbl">釣ったことのある魚で1対1</span></div>
+      <div class="opt mini">きろく</div>
+      <div class="opt mini">せってい</div>
     </div>
   </div>
+  <div id="tVer" class="lbl"></div>
   <div id="tHint" class="lbl card"><span><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>けってい</span><span><kbd>M</kbd>音 オン / オフ</span></div>
 </div>
 
 <div id="fhud" class="hidden">
   <div id="fTimer"><span class="lbl">のこり</span><b>60</b></div>
-  <div id="bucket" class="card"><div class="row"><span class="lbl">いけす</span><b id="bCount">0 ひき</b></div><div id="bList"></div></div>
+  <div id="bucket" class="card"><div class="row"><span class="tag">あなた</span><b id="bCount">0 ひき</b></div><div id="bList"></div></div>
+  <div id="rival" class="card"><div class="row"><span class="tag">あいて</span><b id="rCount">0 ひき</b></div><div id="rList"></div></div>
   <div id="fAct" class="card">
     <div class="fa-main" id="faMain"></div>
     <div id="tension" class="hidden">
@@ -342,12 +395,24 @@
 <div id="result" class="overlay"><div class="card box">
   <div id="resBig" class="big"></div>
   <div id="resSub" class="lbl"></div>
+  <div id="resFeast" class="lbl"></div>
   <div id="resStats"></div>
   <div class="acts"><button id="bAgain"><kbd>Enter</kbd>もう一度</button><button id="bSel"><kbd>Esc</kbd>キャラ選択</button></div>
 </div></div>
 <div id="pause" class="overlay"><div class="card box">
   <div class="big" style="font-size:28px">ポーズ</div>
-  <div class="acts"><button id="bResume"><kbd>Esc</kbd>つづける</button><button id="bQuit"><kbd>Q</kbd>やめる</button></div>
+  <div class="acts"><button id="bResume"><kbd>Esc</kbd>つづける</button><button id="bPSet"><kbd>S</kbd>せってい</button><button id="bQuit"><kbd>Q</kbd>やめる</button></div>
+</div></div>
+<div id="settings" class="overlay"><div class="card box">
+  <div class="big" style="font-size:28px">せってい</div>
+  <div id="setList"></div>
+  <div class="acts"><span class="k"><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span class="k"><kbd>←</kbd><kbd>→</kbd>かえる</span><button id="bSetBack"><kbd>Esc</kbd>もどる</button></div>
+</div></div>
+<div id="records" class="overlay"><div class="card box">
+  <div class="big" style="font-size:28px">きろく</div>
+  <div id="recSum" class="lbl"></div>
+  <div class="hgrid" id="recGrid" style="--cols:5"></div>
+  <div class="acts"><button id="bRecBack"><kbd>Esc</kbd>もどる</button></div>
 </div></div>
 <canvas id="dbgc" class="hidden"></canvas>
 <div id="fade"></div>
@@ -375,7 +440,22 @@ window.addEventListener('error', e => { $('error').textContent = String(e.messag
 // ================================================================== settings
 const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
-const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_SPEED = 1.25, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
+const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
+// settings, kept in this browser
+const VERSION = '4.7';
+const SET = { music: 7, se: 8, voice: 2, crowd: 6, cpu: 1, speed: 1, shake: 1, all: 0 };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('fk_settings') || '{}')); } catch (e) { /* storage may be off */ }
+const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
+const SPEEDS = [1, 1.25, 1.5], battleSpeed = () => SPEEDS[SET.speed] || 1.25;
+const unlocked = id => !!SET.all || !!(REC[id] && REC[id].n > 0);   // free play: caught at least once (or the debug switch)
+// best catch per species
+const REC = (() => { try { return JSON.parse(localStorage.getItem('fk_records') || '{}'); } catch (e) { return {}; } })();
+function addRecord(u) {
+  const r = REC[u.id] || (REC[u.id] = { best: 0, n: 0 }), first = !r.n, best = u.kg > r.best;
+  r.n++; if (best) r.best = u.kg;
+  try { localStorage.setItem('fk_records', JSON.stringify(REC)); } catch (e) { /* ignore */ }
+  return first ? 'はじめて釣った' : best ? 'きろく更新' : '';
+}
 const IDS = ['puffer', 'shark', 'marlin', 'eel', 'angler', 'piranha', 'flyfish', 'mola', 'lionfish', 'catfish'];
 const THUMBS = { puffer: '__THUMB_PUFFER__', shark: '__THUMB_SHARK__', marlin: '__THUMB_MARLIN__', eel: '__THUMB_EEL__', angler: '__THUMB_ANGLER__', piranha: '__THUMB_PIRANHA__', flyfish: '__THUMB_FLYFISH__', mola: '__THUMB_MOLA__', lionfish: '__THUMB_LIONFISH__', catfish: '__THUMB_CATFISH__' };
 
@@ -857,6 +937,11 @@ function burst(x, y, n, power, color, g = 0, size = [0.03, 0.08], life = [0.3, 0
 function dust(x, n, power = 1.6) {
   for (let i = 0; i < n; i++) spawnP(x + rr(-0.4, 0.4), GROUND_Y + 0.05, rr(-0.3, 0.3), rr(-1, 1) * power, rr(0.6, 1.6) * power * 0.6, rr(0.03, 0.07), rr(0.3, 0.6), '#e6cf9c', -4, 3);
 }
+// confetti from above the view: only on the big moments (super, K.O., the winner's joy)
+const CONF = ['#ffd23f', '#ff4f4f', '#36a3ff', '#ffffff', '#5fd38d'];
+function confetti(x, n, spread = 3, col) {
+  for (let i = 0; i < n; i++) spawnP(x + rr(-spread, spread), rr(3.6, 5.2), rr(-1, 1), rr(-0.5, 0.5), rr(-0.4, 0.6), rr(0.035, 0.06), rr(2.4, 3.4), col && i % 3 === 0 ? col : CONF[i % CONF.length], -1.8, 1.3);
+}
 const dummy = new THREE.Object3D();
 function updateParticles(dt) {
   for (let i = 0; i < MAXP; i++) {
@@ -900,8 +985,8 @@ function updateFx(dt) {
   }
 }
 let camShake = 0, superT = 0, superBy = null, flashA = 0;
-function shakeCam(a) { camShake = Math.max(camShake, a); }
-function screenFlash(a) { flashA = Math.max(flashA, a); }
+function shakeCam(a) { if (SET.shake) camShake = Math.max(camShake, a); }
+function screenFlash(a) { if (SET.shake) flashA = Math.max(flashA, a); }
 
 // projectile looks
 const globGeo = new THREE.IcosahedronGeometry(0.16, 1);
@@ -1478,7 +1563,8 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
   A.hitConfirm = true;
   gain(A, kind === 'su' ? 0 : h.dmg * 0.12); gain(D, h.dmg * 0.06);
   const big = h.dmg >= 90;
-  if (TEAM.on && WORLD === 'boat') cheer(A === F1 ? 1 : -1);
+  cheer(A === F1 ? 1 : -1, big || h.kd ? 0.14 : 0.06 + 0.02 * Math.min(4, D.combo));
+  if (big || D.combo >= 3) AU.roar(Math.min(1, 0.3 + D.combo * 0.08 + (big ? 0.2 : 0)));
   AU.se(big || h.kd ? 'hitH' : 'hitL', 0.03);
   burst(hx, hy, big ? 16 : 10, big ? 4.2 : 3.2, '#ffffff', 0, [0.03, 0.07], [0.15, 0.32]);
   burst(hx, hy, big ? 8 : 4, 2.4, h.elec ? '#ffe45c' : h.poison ? '#9b5cff' : '#ffd36b', 0, [0.03, 0.06], [0.2, 0.4]);
@@ -1495,6 +1581,7 @@ function damage(A, D, n) {
     game.mode = 'ko'; game.t = 0; game.winner = D === F1 ? F2 : F1;
     if (game.winner.hp <= 0) game.winner = null;
     stop = Math.max(stop, 28); slow = 80; announce('K.O.', 'ko', 140);
+    if (game.winner) { cheer(game.winner === F1 ? 1 : -1, 1); AU.roar(1); confetti(camera.position.x, 90, 5); }
   } else if (game.mode === 'ko') game.winner = null;
   if (D.state !== 'air') {   // poison / chip KO: fall over
     if (D.heldBy) { D.heldBy.holding = null; D.heldBy = null; }
@@ -1645,7 +1732,7 @@ function clearProjs() { for (const P of projs) { scene.remove(P.mesh); if (P.hal
 
 // ---------------------------------------------------------------- super flash
 function superFlash(F, m) {
-  stop = Math.max(stop, 34); superT = 34; superBy = F; AU.se('super');
+  stop = Math.max(stop, 34); superT = 34; superBy = F; AU.se('super'); cheer(F === F1 ? 1 : -1, 0.45); AU.roar(0.75); confetti(F.x, 30, 3);
   $('dim').classList.add('on');
   const el = $('superName'); el.innerHTML = '<span class="lbl">超必殺</span>' + m.name;
   el.style.left = F.side ? 'auto' : 'var(--gap)'; el.style.right = F.side ? 'var(--gap)' : 'auto';
@@ -1654,7 +1741,11 @@ function superFlash(F, m) {
 }
 
 // ================================================================== CPU
-const AIC = { react: [12, 20], block: 0.55, read: 0.7, aa: 0.5, punish: 0.6, combo: 0.6, tech: 0.3, wake: 0.45, rate: 0.055 };
+const AI_LV = [   // よわい / ふつう / つよい
+  { react: [20, 30], block: 0.3, read: 0.4, aa: 0.25, punish: 0.3, combo: 0.3, tech: 0.1, wake: 0.2, rate: 0.04 },
+  { react: [12, 20], block: 0.55, read: 0.7, aa: 0.5, punish: 0.6, combo: 0.6, tech: 0.3, wake: 0.45, rate: 0.055 },
+  { react: [8, 13], block: 0.72, read: 0.85, aa: 0.7, punish: 0.85, combo: 0.85, tech: 0.55, wake: 0.65, rate: 0.07 }];
+const AIC = Object.assign({}, AI_LV[SET.cpu] || AI_LV[1]);
 function aiInput(F, O) {
   const a = F.ai, T = F.def.ai, M = F.def.moves, I = { h: 0, v: 0, pressed: {} };
   if (game.mode !== 'fight') return I;
@@ -1778,17 +1869,21 @@ function aiInput(F, O) {
 
 // ================================================================== sound: music and effects, all synthesized (no files)
 const AU = (() => {
-  let ctx = null, master, comp, musicBus, seBus, noiseBuf, muted = false;
+  let ctx = null, master, comp, musicBus, seBus, voiceBus, crowdBus, noiseBuf, muted = false, ducked = false, bed = null;
   try { muted = localStorage.getItem('fk_mute') === '1'; } catch (e) { /* storage may be off */ }
-  const VOL = { master: 0.9, music: 0.45, se: 1.0 };
+  const VOL = { master: 0.9 };
+  const lv = { music: () => 0.64 * SET.music / 10, se: () => 1.25 * SET.se / 10, voice: () => 0.5 * SET.voice / 10, crowd: () => 0.6 * SET.crowd / 10 };
   function init(c) {
     if (ctx) return;
     ctx = c || new (window.AudioContext || window.webkitAudioContext)();
     comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
     master = ctx.createGain(); master.gain.value = muted ? 0 : VOL.master;
-    musicBus = ctx.createGain(); musicBus.gain.value = VOL.music;
-    seBus = ctx.createGain(); seBus.gain.value = VOL.se;
-    musicBus.connect(master); seBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
+    musicBus = ctx.createGain(); musicBus.gain.value = lv.music();
+    seBus = ctx.createGain(); seBus.gain.value = lv.se();
+    voiceBus = ctx.createGain(); voiceBus.gain.value = lv.voice();
+    crowdBus = ctx.createGain(); crowdBus.gain.value = lv.crowd();
+    for (const b of [musicBus, seBus, voiceBus, crowdBus]) b.connect(master);
+    master.connect(comp); comp.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -1854,15 +1949,29 @@ const AU = (() => {
       comp(st, c, t, d, out) { if (st === 0 || st === 3 || st === 6 || st === 10) for (const n of c.q) osc('square', hz(c.root + 36 + n), t, d * 0.8, 0.022, out, { a: 0.003, dec: 0.1, lp: 1800 }); },
       drums(st, t, out) { if (st % 4 === 0 || st === 14) kick(t, 0.4, out); if (st === 4 || st === 12) snare(t, 0.16, out); if (st % 2 === 0) hat(t, 0.05, out); } },
   };
-  for (const k in TRACKS) { const T = TRACKS[k]; T.mel = parseMel(T.mel); T.ch = T.chords.split(' ').map(chord); T.steps = T.ch.length * 16; }
+  // lyrics, very quiet under the tune: one kana per 16th note ('.' holds, '-' stops)
+  TRACKS.title.lyr = { 4: 'さ . . . か . . . な . さ . か . な .', 5: 'つ - - - て . . . た . た . か . う .' };
+  TRACKS.sea.lyr = { 0: 'つ . れ . - - つ . れ . さ . . . か .', 1: 'な . . . - - - - - - - - - - - -', 4: 'つ . れ . - - つ . れ . さ . . . か .', 5: 'な . . . - - - - - - - - - - - -' };
+  TRACKS.battle.lyr = { 4: 'さ . か . な . - - さ . か . な . - -', 5: 'さ . か . な . - - さ . か . な . - -', 6: 'た . た . か . え . さ . か . な . - -', 7: 'さ . . . か . . . な . . . - - - -' };
+  const parseLyr = (L, mel) => {
+    const out = [];
+    for (const b of Object.keys(L).map(Number).sort((x, y) => x - y)) L[b].trim().split(/\s+/).forEach((tk, i) => {
+      const s = b * 16 + i, last = out[out.length - 1];
+      if (tk === '.') { if (last && last.open) last.len++; }
+      else if (tk === '-') { if (last) last.open = false; }
+      else { const n = mel.find(q => q.s <= s && s < q.s + q.len) || [...mel].reverse().find(q => q.s <= s) || mel[0]; out.push({ s, k: tk, len: 1, open: true, m: n.m - 12 }); }
+    });
+    return out;
+  };
+  for (const k in TRACKS) { const T = TRACKS[k]; T.mel = parseMel(T.mel); T.ch = T.chords.split(' ').map(chord); T.steps = T.ch.length * 16; T.ly = parseLyr(T.lyr || {}, T.mel); }
 
   let cur = null, curName = null, timer = 0;
   function playTrack(name) {
     if (name === curName || !live()) return; curName = name;
-    if (cur) { const g = cur.g; g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.6); setTimeout(() => g.disconnect(), 900); cur = null; }
+    if (cur) { for (const g of [cur.g, cur.v]) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.6); setTimeout(() => g.disconnect(), 900); } cur = null; }
     if (!name) return;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.5); g.connect(musicBus);
-    cur = { T: TRACKS[name], g, step: 0, t: ctx.currentTime + 0.08 };
+    const fadeIn = out => { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.5); g.connect(out); return g; };
+    cur = { T: TRACKS[name], g: fadeIn(musicBus), v: fadeIn(voiceBus), step: 0, t: ctx.currentTime + 0.08 };
     if (!timer) timer = setInterval(() => pump(), 25);
   }
   function pump(horizon) {
@@ -1874,10 +1983,86 @@ const AU = (() => {
       const s = cur.step % T.steps, st = s % 16, c = T.ch[Math.floor(s / 16)], t = cur.t, out = cur.g;
       T.bass(st, c, t, d, out); T.comp(st, c, t, d, out); T.drums(st, t, out);
       for (const n of T.mel) if (n.s === s) osc(T.lead, hz(n.m), t, n.len * d * 0.92, T.leadVol, out, { a: 0.01, dec: 0.12, lp: T.leadLp });
+      for (const y of T.ly) if (y.s === s) sing(y.k, hz(y.m), t, y.len * d, cur.v);
       cur.step++; cur.t += d;
     }
   }
-  function duck(on) { if (live()) musicBus.gain.setTargetAtTime(on ? VOL.music * 0.35 : VOL.music, ctx.currentTime, 0.1); }
+  function duck(on) { if (!live() || on === ducked) return; ducked = on; applyVol(); }
+  function applyVol() {
+    if (!live()) return; const n = ctx.currentTime, k = ducked ? 0.35 : 1;
+    musicBus.gain.setTargetAtTime(lv.music() * k, n, 0.08); voiceBus.gain.setTargetAtTime(lv.voice() * k, n, 0.08);
+    seBus.gain.setTargetAtTime(lv.se(), n, 0.05); crowdBus.gain.setTargetAtTime(lv.crowd(), n, 0.05);
+  }
+
+  // ---------------------------------------------------------------- singing: a buzz through three vowel filters, a breath of noise for the consonant
+  const VOW = { a: [800, 1200, 2600], i: [300, 2250, 3000], u: [340, 1350, 2400], e: [480, 1850, 2600], o: [480, 850, 2500], n: [260, 1100, 2300] };
+  const KANA = { 'ん': ['', 'n'] };
+  { const rows = { '': 'あいうえお', k: 'かきくけこ', g: 'がぎぐげご', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', y: 'や-ゆ-よ', r: 'らりるれろ', w: 'わ---を' };
+    for (const c in rows) [...rows[c]].forEach((k, i) => { if (k !== '-') KANA[k] = [c, 'aiueo'[i]]; });
+    KANA['つ'] = ['ts', 'u']; KANA['し'] = ['sh', 'i']; KANA['ふ'] = ['f', 'u']; }
+  const NZ = { k: [0.03, 'bandpass', 1900, 1.2], g: [0.02, 'bandpass', 1300, 1.2], s: [0.08, 'highpass', 4800, 0.7], sh: [0.08, 'bandpass', 3200, 1], t: [0.02, 'highpass', 3500, 0.7], ts: [0.06, 'highpass', 5200, 0.7], f: [0.05, 'bandpass', 1400, 0.8] };
+  function sing(k, f, t, dur, out) {
+    const [c, v] = KANA[k] || ['', 'a'], F = VOW[v], end = t + Math.max(0.08, dur * 0.88), nas = c === 'n' || c === 'm', peak = 1.0;
+    const g = ctx.createGain(); g.connect(out);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(nas ? peak * 0.45 : peak, t + 0.03);
+    if (nas) g.gain.linearRampToValueAtTime(peak, t + 0.08);
+    g.gain.setValueAtTime(peak, Math.max(t + 0.08, end - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.07);
+    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.2;
+    vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.014, t + Math.min(0.4, dur)); vib.connect(vg);
+    const from = c === 'n' ? [260, 1500, 2400] : c === 'm' ? [260, 1000, 2300] : c === 'w' ? [320, 720, 2300] : c === 'y' ? [300, 2250, 2900] : c === 'r' ? [380, 1400, 2400] : null;
+    for (const det of [-6, 7]) {   // two voices, a hair apart
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.detune.value = det; vg.connect(o.frequency);
+      F.forEach((fr, i) => {
+        const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = [6, 9, 12][i];
+        if (from) { b.frequency.setValueAtTime(from[i], t); b.frequency.linearRampToValueAtTime(fr, t + (c === 'r' ? 0.03 : 0.07)); } else b.frequency.setValueAtTime(fr, t);
+        const bg = ctx.createGain(); bg.gain.value = [1, 0.55, 0.25][i] * 1.6; o.connect(b); b.connect(bg); bg.connect(g);
+      });
+      o.start(t); o.stop(end + 0.1);
+    }
+    vib.start(t); vib.stop(end + 0.1);
+    const nz = c === 'h' ? [0.05, 'bandpass', F[1], 1] : NZ[c];
+    if (nz) noise(Math.max(ctx.currentTime, t - nz[0]), nz[0] + 0.01, 0.3, out, { type: nz[1], f: nz[2], q: nz[3], a: 0.005 });
+  }
+
+  // ---------------------------------------------------------------- crowd: a murmur that swells with the fight, "wah" on big moments, applause at the end
+  function crowdBed(level) {
+    if (!live()) return;
+    if (!bed && level > 0) {
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+      const mix = ctx.createGain(), am = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      for (const [f, q, v] of [[520, 3, 1], [1150, 4, 0.7], [2400, 5, 0.3]]) { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; const bg = ctx.createGain(); bg.gain.value = v; s.connect(b); b.connect(bg); bg.connect(mix); }
+      const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 0.7; lg.gain.value = 0.25; l.connect(lg); am.gain.value = 0.75; lg.connect(am.gain);   // a slow swell: many voices, not wind
+      lp.type = 'lowpass'; lp.frequency.value = 1700; g.gain.value = 0;
+      mix.connect(am); am.connect(lp); lp.connect(g); g.connect(crowdBus); s.start(); l.start();
+      bed = { g, lvl: 0 };
+    }
+    if (bed && Math.abs(bed.lvl - level) > 0.01) { bed.lvl = level; bed.g.gain.setTargetAtTime(level * 0.9, ctx.currentTime, 0.25); }
+  }
+  let roarAt = -9;
+  function roar(amt) {
+    if (!live() || muted || ctx.state !== 'running' || ctx.currentTime - roarAt < 0.3) return;
+    roarAt = ctx.currentTime;
+    const t = ctx.currentTime + 0.01, dur = 0.5 + amt * 1.1, g = ctx.createGain(), bus = ctx.createGain(); g.connect(crowdBus); bus.gain.value = 0.35;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3 * amt + 0.05, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    [[750, 5, 1], [1200, 6, 0.6], [2500, 8, 0.3]].forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; const bg = ctx.createGain(); bg.gain.value = v; bus.connect(b); b.connect(bg); bg.connect(g); });
+    for (let i = 0, n = 5 + Math.round(amt * 5); i < n; i++) {
+      const o = ctx.createOscillator(), f0 = 150 + Math.random() * 260, t0 = t + Math.random() * 0.06; o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0, t0); o.frequency.linearRampToValueAtTime(f0 * (1.06 + Math.random() * 0.1), t0 + 0.25); o.frequency.linearRampToValueAtTime(f0 * 0.92, t + dur);
+      o.connect(bus); o.start(t0); o.stop(t + dur + 0.05);
+    }
+    noise(t, dur, 0.25 * amt + 0.05, crowdBus, { f: 1100, q: 0.6, a: 0.1 });
+  }
+  function claps(sec, dens = 14) {
+    if (!live() || muted || ctx.state !== 'running') return;
+    const t0 = ctx.currentTime + 0.02;
+    for (let i = 0, n = Math.round(sec * dens); i < n; i++) { const t = t0 + Math.random() * sec, k = 1 - (t - t0) / sec * 0.7; noise(t, 0.03, 0.22 * k * (0.5 + Math.random() * 0.5), crowdBus, { f: 1400 + Math.random() * 1400, q: 1.2, a: 0.001 }); }
+  }
+  function sample(kind) {   // a taste of the new level from the settings screen
+    if (!live() || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.03;
+    if (kind === 'voice') ['さ', 'か', 'な'].forEach((k, i) => sing(k, hz([69, 72, 76][i]), t + i * 0.17, 0.15, voiceBus));
+    else { roarAt = -9; roar(0.5); }
+  }
 
   // ---------------------------------------------------------------- effects
   const seq = (ms, t, step, vol, type = 'square', lp = 3000) => ms.forEach((m, i) => osc(type, hz(m), t + i * step, step * 0.9, vol, seBus, { a: 0.004, dec: 0.12, lp }));
@@ -1917,34 +2102,45 @@ const AU = (() => {
     SE[name](now + 0.005);
   }
   function toggle() { muted = !muted; try { localStorage.setItem('fk_mute', muted ? '1' : '0'); } catch (e) { /* ignore */ } if (live()) master.gain.setTargetAtTime(muted ? 0 : VOL.master, ctx.currentTime, 0.05); return muted; }
-  return { init, unlock, playTrack, se, duck, toggle, get muted() { return muted; }, get ctx() { return ctx; }, TRACKS, SE, _pumpTo: pump, _cur: () => cur };
+  return { init, unlock, playTrack, se, duck, toggle, applyVol, crowdBed, roar, claps, sample, get muted() { return muted; }, get ctx() { return ctx; }, TRACKS, SE, _pumpTo: pump, _cur: () => cur, _sing: sing };
 })();
 
 // ================================================================== input
 const KEYMAP = { KeyQ: 'camL', KeyE: 'camR', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I' };
-const keys = new Set(), pressQ = [];
+const keys = new Set(), pressQ = [], raw = new Set();
 addEventListener('pointerdown', () => AU.unlock());
 const aimRay = new THREE.Raycaster(), aimPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), aimHit = new THREE.Vector3();
-addEventListener('pointermove', e => {
-  if (game.mode !== 'fish') return;
-  if (FS.mode === 'aim' && !(e.buttons & 1)) {
-    aimRay.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
-    if (aimRay.ray.intersectPlane(aimPlane, aimHit)) { FS.aimX = aimHit.x; FS.aimZ = aimHit.z; FS.aimKeys = false; aimClamp(); }
-  } else if (e.buttons & 1) FS.dragDX += e.movementX;
+// fishing with the mouse: move = aim, click = J, drag = turn, hold while a fish is on = reel
+let pDown = null;
+addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  pDown = { moved: 0 };
+  if (game.mode === 'fish' && FS.mode === 'fight' && e.target.tagName === 'CANVAS') FS.mouseJ = true;
 });
-addEventListener('pointerdown', e => { if (game.mode === 'fish' && FS.phase === 'play' && e.button === 0 && FS.mode === 'aim' && e.target.tagName === 'CANVAS') pressQ.push('J'); });
+addEventListener('pointermove', e => {
+  if (pDown && (e.buttons & 1)) pDown.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
+  if (game.mode !== 'fish') return;
+  if (e.buttons & 1) { if (FS.mode !== 'fight') FS.dragDX += e.movementX; return; }
+  aimRay.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
+  if (aimRay.ray.intersectPlane(aimPlane, aimHit)) aimAt(aimHit.x - seaG.position.x, aimHit.z - seaG.position.z);
+});
+addEventListener('pointerup', e => {
+  const q = pDown; pDown = null; FS.mouseJ = false;
+  if (q && q.moved < 8 && e.button === 0 && e.target.tagName === 'CANVAS' && game.mode === 'fish' && FS.phase === 'play' && FS.mode !== 'fight') pressQ.push('J');
+});
 addEventListener('keydown', e => {
   const k = KEYMAP[e.code];
   if (k || e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') e.preventDefault();
+  raw.add(e.code);
   if (e.repeat) return;
   AU.unlock();
   if (e.code === 'KeyM') { AU.toggle(); return; }
-  if (['title', 'select', 'haul', 'result', 'pause'].includes(game.mode)) { if (e.code === 'Enter') AU.se('ok'); else if (e.code === 'Escape') AU.se('back'); }
+  if (['title', 'select', 'haul', 'result', 'pause', 'settings', 'records'].includes(game.mode)) { if (e.code === 'Enter') AU.se('ok'); else if (e.code === 'Escape') AU.se('back'); }
   if (k) { keys.add(k); if ('JKLI'.includes(k)) pressQ.push(k); }
   uiKey(e.code);
 });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });
-addEventListener('blur', () => keys.clear());
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); raw.delete(e.code); });
+addEventListener('blur', () => { keys.clear(); raw.clear(); });
 function playerInput() {
   const p = {}; for (const k of pressQ) p[k] = true; pressQ.length = 0;
   return { h: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), v: (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0), pressed: p };
@@ -1963,6 +2159,7 @@ function announce(text, cls, frames) {
 }
 function tick() {
   if (game.mode === 'loading' || game.mode === 'pause') return;
+  if (game.mode === 'settings' || game.mode === 'records') { if (game.setFrom === 'title') stepShadows(); return; }
   if (annT > 0 && --annT === 0) $('announce').classList.remove('show');
   if (game.mode === 'select') { if (preview.M) animStep(preview.M, DT); return; }
   if (game.mode === 'fish') { fishTick(); return; }
@@ -1988,10 +2185,15 @@ function roundLogic() {
     if (game.t === 0 && game.annNext) { $('vs').classList.add('hidden'); announce(game.annNext, '', 66); game.annNext = null; }
     if (game.t === 72) { announce('ファイト', '', 40); game.mode = 'fight'; }
   } else if (game.mode === 'fight') {
-    if (++game.timerF >= 60 * BATTLE_SPEED) { game.timerF = 0; game.timer--; if (game.timer <= 0) timeUp(); }
+    if (++game.timerF >= 60 * battleSpeed()) { game.timerF = 0; game.timer--; if (game.timer <= 0) timeUp(); }
   } else if (game.mode === 'ko' || game.mode === 'timeup') {
     const W = game.winner;
-    if (W && game.t > 70 && W.state !== 'win' && NEUTRAL.includes(W.state)) { W.state = 'win'; W.crouching = false; play(W.M, 'Win', 1, 0.2, true); }
+    if (W && game.t > 56 && W.state !== 'win' && !W.air && !W.holding && !['held', 'thrown', 'burrow', 'down', 'getup', 'air', 'lose'].includes(W.state)) {
+      if (W.move && W.move.key === 'SU' && W.id === 'eel') showBeam(false);
+      W.state = 'win'; W.move = null; W.crouching = false; W.vx = 0; W.winT = 0; play(W.M, 'Win', 1, 0.2, true);   // the winner's joy
+      confetti(W.x, 70, 2.4, W.def.color); AU.claps(2.4); AU.roar(0.6);
+    }
+    if (W && W.state === 'win' && ++W.winT % 46 === 20 && W.winT < 150 && !W.air) { W.air = true; W.vy = 4.4; }   // little hops
     if (game.t === 220) endRound();
   }
 }
@@ -2000,6 +2202,7 @@ function timeUp() {
   const r1 = F1.hp / F1.def.hp, r2 = F2.hp / F2.def.hp;
   game.winner = r1 > r2 ? F1 : r2 > r1 ? F2 : null;
   announce(game.winner ? 'タイムアップ' : '引き分け', '', 140);
+  if (game.winner) { cheer(game.winner === F1 ? 1 : -1, 0.6); AU.roar(0.7); }
 }
 function endRound() {
   if (TEAM.on) { teamAfterBout(); return; }
@@ -2013,7 +2216,7 @@ function startRound() {
   resetFighter(F1); resetFighter(F2);
   for (const F of [F1, F2]) if (TEAM.on && F.unit) { F.hp = Math.max(1, Math.round(F.unit.hp)); F.meter = F.unit.meter || 0; }   // what is left carries into the next bout
   stop = 0; slow = 0; superT = 0; $('dim').classList.remove('on'); $('superName').classList.remove('show');
-  hud.c.forEach(c => c.classList.remove('show')); hud.cT[0] = hud.cT[1] = 0;
+  hud.c.forEach(c => c.classList.remove('show')); hud.cT[0] = hud.cT[1] = 0; HYPE.v = 0.2; endFeast();
   game.mode = 'intro'; game.t = 0; game.timer = ROUND_TIME; game.timerF = 0; game.winner = null;
   const final = !TEAM.on && F1.rounds === WIN_ROUNDS - 1 && F2.rounds === WIN_ROUNDS - 1;
   const call = TEAM.on ? '第' + game.round + '戦' : final ? 'ファイナルラウンド' : 'ラウンド ' + game.round;
@@ -2034,6 +2237,8 @@ function showResult() {
   const w = F1.rounds > F2.rounds ? 1 : F2.rounds > F1.rounds ? 2 : 0;
   $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け'; $('resBig').className = 'big' + (w === 1 ? ' win' : w === 2 ? ' lose' : '');
   $('resSub').textContent = F1.def.name + '　' + F1.rounds + ' - ' + F2.rounds + '　' + F2.def.name;
+  $('resFeast').innerHTML = '';
+  if (w && F1 && F2) { const L = w === 1 ? F2 : F1; startFeast(L, w === 1 ? 1 : -1); $('resFeast').innerHTML = 'まけた<b>' + L.def.name + '</b>は おさしみに'; $('result').classList.add('side'); }
   $('resStats').innerHTML = ''; $('bAgain').innerHTML = '<kbd>Enter</kbd>もう一度'; $('bSel').innerHTML = '<kbd>Esc</kbd>キャラ選択';
   $('hud').classList.add('hidden'); $('result').classList.add('show');
 }
@@ -2072,9 +2277,20 @@ function pause(on) {
 function uiKey(code) {
   const m = game.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyJ';
   if (m === 'title') {
-    if (code === 'ArrowUp' || code === 'KeyW') setTitleOpt(game.tOpt - 1);
-    else if (code === 'ArrowDown' || code === 'KeyS') setTitleOpt(game.tOpt + 1);
+    const o = game.tOpt;
+    if (code === 'ArrowUp' || code === 'KeyW') setTitleOpt(o === 0 ? 2 : o === 1 ? 0 : 1);
+    else if (code === 'ArrowDown' || code === 'KeyS') setTitleOpt(o === 0 ? 1 : o === 1 ? 2 : 0);
+    else if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(code) && o >= 2) setTitleOpt(o === 2 ? 3 : 2);
     else if (ok) titleGo();
+  } else if (m === 'settings') {
+    const r = game.sRow;
+    if (code === 'ArrowUp' || code === 'KeyW') setRow(r - 1);
+    else if (code === 'ArrowDown' || code === 'KeyS') setRow(r + 1);
+    else if (code === 'ArrowLeft' || code === 'KeyA') setVal(r, SET[SET_ROWS[r].k] - 1);
+    else if (code === 'ArrowRight' || code === 'KeyD') setVal(r, SET[SET_ROWS[r].k] + 1);
+    else if (code === 'Escape' || code === 'Enter' || code === 'Space') closeSettings();
+  } else if (m === 'records') {
+    if (code === 'Escape' || ok) closeRecords();
   } else if (m === 'select') {
     if (code === 'ArrowLeft' || code === 'KeyA') setSel(game.pick - 1);
     else if (code === 'ArrowRight' || code === 'KeyD') setSel(game.pick + 1);
@@ -2089,7 +2305,7 @@ function uiKey(code) {
     else if (ok) rematch();
     else if (code === 'Escape') toSelect();
   } else if (m === 'pause') {
-    if (code === 'Escape') pause(false); else if (code === 'KeyQ') quitToMenu();
+    if (code === 'Escape') pause(false); else if (code === 'KeyQ') quitToMenu(); else if (code === 'KeyS') openSettings();
   } else if (m === 'intro' || m === 'fight' || m === 'ko' || m === 'timeup' || m === 'fish') {
     if (code === 'Escape') pause(true);
     if (DEBUG && code === 'KeyH') { dbg.boxes = !dbg.boxes; $('dbgc').classList.toggle('hidden', !dbg.boxes); }
@@ -2108,8 +2324,8 @@ function buildSelect() {
   const r = $('roster'); r.innerHTML = '';
   r.classList.toggle('many', game.selMode === 'team' && selList().length > 6);   // up to 10 caught fish must fit on one screen
   selList().forEach((e, i) => {
-    const d = document.createElement('div'); d.className = 'pick card' + (e.hpMax && e.hp <= 0 ? ' out' : '');
-    d.innerHTML = '<img alt="" src="' + THUMBS[e.id] + '"><span>' + CHARS[e.id].name + '</span>' +
+    const d = document.createElement('div'), lock = game.selMode !== 'team' && !unlocked(e.id); d.className = 'pick card' + (e.hpMax && e.hp <= 0 ? ' out' : '') + (lock ? ' lock' : '');
+    d.innerHTML = '<img alt="" src="' + THUMBS[e.id] + '"><span>' + (lock ? '？？？' : CHARS[e.id].name) + '</span>' +
       (e.hpMax ? '<span class="kg">' + e.kg + ' kg</span><span class="php"><i style="transform:scaleX(' + (e.hp / e.hpMax).toFixed(3) + ')"></i></span>' +
         '<span class="php pmt"><i style="transform:scaleX(' + ((e.meter || 0) / 100).toFixed(3) + ')"></i></span>' : '');
     d.onclick = () => { if (game.mode !== 'select') return; if (game.pick === i) decide(); else setSel(i); };
@@ -2117,6 +2333,7 @@ function buildSelect() {
   });
 }
 function enterSelect() {
+  endFeast();
   game.mode = 'select';
   const team = game.selMode === 'team';
   buildSelect();
@@ -2126,6 +2343,7 @@ function enterSelect() {
   if (team) {
     const f = TEAM.cpu.find(u => u.hp > 0);
     $('foeImg').src = THUMBS[f.id]; $('foeName').textContent = CHARS[f.id].name; $('foeKg').textContent = f.kg + ' kg・' + CLS[f.cls].tag;
+    $('foeList').innerHTML = TEAM.cpu.map(u => '<i class="' + (u.hp <= 0 ? 'out' : u === f ? 'on' : '') + '"><img alt="" src="' + THUMBS[u.id] + '"></i>').join('');
   }
   $('selHint').lastChild.innerHTML = '<kbd>Enter</kbd>' + (team ? 'これで出る' : 'けってい');
   $('select').classList.remove('hidden');
@@ -2133,17 +2351,24 @@ function enterSelect() {
   preview.shadow.visible = true;
   setSel(game.pick);
 }
-function detachPreview() { if (preview.M) preview.turn.remove(preview.M.scene); preview.M = null; if (preview.shadow) preview.shadow.visible = false; }
+function detachPreview() { if (preview.M) { silhouette(preview.M, false); preview.turn.remove(preview.M.scene); } preview.M = null; if (preview.shadow) preview.shadow.visible = false; }
+function silhouette(M, on) {   // a secret fish: dark shape only
+  for (const m of M.mats) {
+    if (on && !m.userData.c0) { m.userData.c0 = m.color.clone(); m.userData.map0 = m.map; m.color.set('#0e1a2e'); m.map = null; m.needsUpdate = true; }
+    else if (!on && m.userData.c0) { m.color.copy(m.userData.c0); m.map = m.userData.map0; delete m.userData.c0; m.needsUpdate = true; }
+  }
+}
 function setSel(i) {
   if (game.mode === 'select') AU.se('move');
   const list = selList();
   game.pick = (i + list.length) % list.length;
-  const e = list[game.pick], id = e.id, d = unitDef(id, e.hpMax ? e : null);
+  const e = list[game.pick], id = e.id, d = unitDef(id, e.hpMax ? e : null), lock = game.selMode !== 'team' && !unlocked(id);
   document.querySelectorAll('.pick').forEach((el, k) => el.classList.toggle('on', k === game.pick));
   document.documentElement.style.setProperty('--acc', d.color);
-  $('iName').textContent = d.name;
-  $('iType').textContent = e.hpMax ? e.kg + ' kg・' + CLS[e.cls].tag : d.type;
-  $('iDesc').textContent = d.desc;
+  $('iName').textContent = lock ? '？？？' : d.name;
+  $('iType').textContent = lock ? 'シークレット' : e.hpMax ? e.kg + ' kg・' + CLS[e.cls].tag : d.type;
+  $('iDesc').textContent = lock ? '釣ったことのある魚だけ えらべる。\n「あそぶ」で釣ってみよう。' : d.desc;
+  $('iStats').classList.toggle('hidden', lock); $('iMoves').classList.toggle('hidden', lock);
   if (e.hpMax) $('iHp').innerHTML = '<div class="row"><span>たいりょく</span><span>' + Math.round(e.hp) + ' / ' + e.hpMax + '</span></div><div class="hpb"><i style="transform:scaleX(' + (e.hp / e.hpMax).toFixed(3) + ')"></i></div>';
   // free play shows the species' stats; a caught fish shows its own power (its size class scales the bite)
   const st = e.hpMax ? [clamp(Math.round(d.stats[0] * e.atkMul + 0.2), 1, 5), d.stats[1], d.stats[2]] : d.stats;
@@ -2154,7 +2379,7 @@ function setSel(i) {
     (mv.AS ? '<span class="k">空中<kbd>L</kbd></span><span>' + mv.AS.name + '</span>' : '') +
     '<span class="k"><kbd>I</kbd></span><span>' + mv.SU.name + '</span>';
   detachPreview();
-  const M = MODELS[id]; preview.M = M; preview.turn.add(M.scene);
+  const M = MODELS[id]; preview.M = M; preview.turn.add(M.scene); silhouette(M, lock);
   preview.root.scale.setScalar(d.scale);
   preview.root.position.set(SEL_X, d.hover + 0.15, 0);
   preview.turn.rotation.set(0, Math.PI / 2 - 0.55, 0);
@@ -2163,9 +2388,11 @@ function setSel(i) {
 }
 function decide() {
   if (game.selMode === 'team') { if (TEAM.me[game.pick].hp <= 0) return; startBout(); return; }
-  const p = IDS[game.pick], others = IDS.filter(i => i !== p);
+  const p = IDS[game.pick];
+  if (!unlocked(p)) { AU.se('miss'); return; }
+  const others = IDS.filter(i => i !== p && unlocked(i));   // the CPU also fields only fish you know
   game.mode = 'loading';
-  startMatch(p, others[Math.floor(rnd() * others.length)]);
+  startMatch(p, others.length ? others[Math.floor(rnd() * others.length)] : p);
 }
 
 // ================================================================== fishing: 60 s on a boat, the catch becomes the team
@@ -2287,18 +2514,19 @@ function deckClamp(x, z) {
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 const dampA = (a, b, k, dt) => a + wrapA(b - a) * (1 - Math.exp(-k * dt));
 
-function makeAngler() {
+function makeAngler(col = {}) {
+  const C = Object.assign({ coat: '#f2b33d', belt: '#e2574c', hat: '#3a8dff', pants: '#34506b' }, col);
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const leg = () => { const p = new THREE.Group(); const m = solid(new THREE.CylinderGeometry(0.1, 0.11, 0.48, 6).translate(0, -0.24, 0), '#34506b');
+  const leg = () => { const p = new THREE.Group(); const m = solid(new THREE.CylinderGeometry(0.1, 0.11, 0.48, 6).translate(0, -0.24, 0), C.pants);
     const b = solid(new THREE.BoxGeometry(0.17, 0.12, 0.27).translate(0, -0.47, -0.03), '#2c3238'); p.add(m, b); return p; };
   const legL = leg(), legR = leg(); legL.position.set(0.12, 0.53, 0); legR.position.set(-0.12, 0.53, 0); body.add(legL, legR);
-  const torso = solid(new THREE.CylinderGeometry(0.24, 0.3, 0.6, 8), '#f2b33d'); torso.position.y = 0.84; body.add(torso);
-  const belt = solid(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 8), '#e2574c'); belt.position.y = 0.6; body.add(belt);
+  const torso = solid(new THREE.CylinderGeometry(0.24, 0.3, 0.6, 8), C.coat); torso.position.y = 0.84; body.add(torso);
+  const belt = solid(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 8), C.belt); belt.position.y = 0.6; body.add(belt);
   const head = solid(new THREE.IcosahedronGeometry(0.23, 1), '#f1c7a3'); head.position.y = 1.36; body.add(head);
-  const brim = solid(new THREE.CylinderGeometry(0.36, 0.38, 0.04, 10), '#3a8dff'); brim.position.y = 1.49; body.add(brim);
-  const crown = solid(new THREE.CylinderGeometry(0.18, 0.23, 0.2, 8), '#3a8dff'); crown.position.y = 1.6; body.add(crown);
+  const brim = solid(new THREE.CylinderGeometry(0.36, 0.38, 0.04, 10), C.hat); brim.position.y = 1.49; body.add(brim);
+  const crown = solid(new THREE.CylinderGeometry(0.18, 0.23, 0.2, 8), C.hat); crown.position.y = 1.6; body.add(crown);
   for (const s of [1, -1]) { const e = solid(new THREE.BoxGeometry(0.04, 0.06, 0.03), '#1f2328'); e.position.set(s * 0.08, 1.38, -0.21); body.add(e); }
-  const arm = s => { const p = new THREE.Group(); p.add(solid(new THREE.CylinderGeometry(0.07, 0.065, 0.46, 6).translate(0, -0.23, 0), '#f2b33d'));
+  const arm = s => { const p = new THREE.Group(); p.add(solid(new THREE.CylinderGeometry(0.07, 0.065, 0.46, 6).translate(0, -0.23, 0), C.coat));
     const h = solid(new THREE.IcosahedronGeometry(0.07, 0).translate(0, -0.48, 0), '#f1c7a3'); p.add(h); p.position.set(s * 0.29, 1.06, 0); return p; };
   const armL = arm(1), armR = arm(-1); body.add(armL, armR);
   // rod: yaw → pitch → six segments that bend
@@ -2332,6 +2560,17 @@ aimRing.visible = false; seaG.add(aimRing);
 const aimDot = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.38, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthWrite: false }));
 aimDot.visible = false; seaG.add(aimDot);
 
+// the other angler fishes off the far rail; what it lands is your opponent's team
+const NPC_COL = { coat: '#e2574c', belt: '#f4f2ec', hat: '#22324a', pants: '#3d4656' };
+const NPC = { A: makeAngler(NPC_COL), x: -4.0, z: 0, h: Math.PI, st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], d: 0, d0: 0, fh: Math.PI, splT: 0 };
+NPC.z = BOATD.wAt(NPC.x) * 0.96 - 0.55; seaG.add(NPC.A.g);
+BOATD.blocks.push({ x0: NPC.x - 0.3, x1: NPC.x + 0.3, z0: NPC.z - 0.3, z1: NPC.z + 0.3 });   // you walk round it
+// よわい / ふつう / つよい: how long a bite takes, how often it lands, which way a second roll pulls the species, how big
+const NPC_LV = [{ wait: [4, 9], p: 0.5, pick: -1, s: 2.2 }, { wait: [3, 6], p: 0.7, pick: 0, s: 1.5 }, { wait: [1.6, 3.4], p: 0.85, pick: 1, s: 0.8 }];
+const bobber2 = bobber.clone(); bobber2.visible = false; seaG.add(bobber2);
+const line2Geo = new THREE.BufferGeometry(); line2Geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LINE_N * 3), 3));
+const line2 = new THREE.Line(line2Geo, fishLine.material); line2.frustumCulled = false; line2.visible = false; seaG.add(line2);
+
 // fish shadows: a soft silhouette (body + tail) seen through the water; nothing tells the species apart but the size
 const shadowFishTex = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
@@ -2353,7 +2592,7 @@ function splash(x, z, n, power) {
 // ---------------------------------------------------------------- fishing state
 const FS = { phase: 'ready', t: 0, left: 60, ax: 0, aim: 0, mode: 'idle', pow: 0, powT: 0, lure: null, fish: [], hook: null, haul: [],
   rv: null, prevJ: false, twitchT: 0, engaged: null, castT: 0, msgT: 0, walkT: 0, hookT: 0, bucketMax: 10, az: START.z, cam: 0, camS: 0, dragDX: 0, walkHd: 0, walking: false,
-  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss', lastAX: null, lastAZ: null, aimKeys: false };
+  target: null, skip: null, skipT: 0, earlyT: 0, aimT: 0, aimX: 0, aimZ: 0, aimQ: 'miss', lastAX: null, lastAZ: null, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false, walkBack: false, turning: false };
 const FISH_N = 22;
 function spawnFish(first) {
   const id = rollSpecies(), c = CLS[SPECIES[id].cls], s = rnd() ** 1.5;
@@ -2378,9 +2617,10 @@ function startFishing() {
     hideAllScreens(); setWorld('sea'); detachPreview();
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
     TEAM.on = true; TEAM.me = []; TEAM.cpu = []; TEAM.kos = 0;
-    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: START.x, az: START.z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0, target: null, skip: null, skipT: 0 });
+    Object.assign(FS, { phase: 'ready', t: 0, left: 60, ax: START.x, az: START.z, cam: 0, camS: 0, aim: 0, mode: 'idle', pow: 0, lure: null, hook: null, haul: [], rv: null, prevJ: false, twitchT: 0, engaged: null, msgT: 0, target: null, skip: null, skipT: 0, aimD: 8, aimA: 0, aimMoved: true, mouseJ: false });
     clearFish(); for (let i = 0; i < FISH_N; i++) spawnFish(true);
-    $('fhud').classList.remove('hidden'); $('tension').classList.add('hidden'); updateBucket();
+    npcReset();
+    $('fhud').classList.remove('hidden'); $('tension').classList.add('hidden'); updateBucket(); updateRival();
     game.mode = 'fish'; snapCam();
   });
 }
@@ -2412,7 +2652,7 @@ function pickTarget() {
 // where a bait at (x, z) lands for fish f: in front of its nose it comes, beside it maybe, behind it never, on top of it it bolts
 function baitSpot(f, x, z) {
   const c = CLS[f.cls], dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz), ang = Math.abs(wrapA(Math.atan2(dz, dx) - f.hd));
-  if (d < 0.55 + mouthGap(f)) return 'spook';
+  if (d < 0.55 + mouthGap(f)) return 'good';   // right on its head: it simply takes it
   if (d > 1.0 + mouthGap(f) + 1.6) return 'miss';
   return ang < c.cone ? 'good' : ang < 1.9 ? 'side' : 'miss';
 }
@@ -2430,25 +2670,21 @@ function aimClamp() {   // keep the cursor on open water, within casting range
   const h = Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));
   for (let i = 0; i < 60 && inHull(FS.aimX, FS.aimZ, 0.9); i++) { FS.aimX += Math.sin(h) * 0.3; FS.aimZ -= Math.cos(h) * 0.3; }
 }
-function startAim() {
-  FS.mode = 'aim'; AU.se('move');
-  const ok = FS.lastAX !== null && Math.hypot(FS.lastAX - FS.ax, FS.lastAZ - FS.az) <= AIM_MAX && Math.hypot(FS.lastAX - FS.ax, FS.lastAZ - FS.az) >= AIM_MIN;
-  if (ok) { FS.aimX = FS.lastAX; FS.aimZ = FS.lastAZ; }   // where the last cast went, if it is still in reach
-  else { FS.aimX = FS.ax + Math.sin(FS.camS) * 8; FS.aimZ = FS.az - Math.cos(FS.camS) * 8; }
+const AIM_A = 1.1;   // how far off the heading the cursor can go
+// ←→ swing the cursor round, ↑↓ push it out / pull it in; it rides along as you walk and turn
+function stepCursor(aH, aV) {
+  if (aH || aV) { FS.aimA = clamp(FS.aimA + aH * 1.3 * DT, -AIM_A, AIM_A); FS.aimD = clamp(FS.aimD + aV * 7 * DT, AIM_MIN, AIM_MAX); FS.aimMoved = true; }
+  const h = FS.camS + FS.aimA; FS.aimX = FS.ax + Math.sin(h) * FS.aimD; FS.aimZ = FS.az - Math.cos(h) * FS.aimD;
   aimClamp();
 }
-function moveAim(I) {   // W/S away / toward, A/D across, as the camera sees it; the view swings round to follow
-  if (I.h || I.v) {
-    const h = FS.camS, n = Math.hypot(I.h, I.v);
-    FS.aimX += (I.h * Math.cos(h) + I.v * Math.sin(h)) / n * 7 * DT; FS.aimZ += (I.h * Math.sin(h) - I.v * Math.cos(h)) / n * 7 * DT;
-    FS.aimKeys = true;
-  }
-  aimClamp();
-  if (FS.aimKeys) FS.cam = FS.camS + wrapA(Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az)) - FS.camS);
+// the mouse points at the water: the cursor goes there (as far as the rod reaches)
+function aimAt(x, z) {
+  FS.aimA = clamp(wrapA(Math.atan2(x - FS.ax, -(z - FS.az)) - FS.camS), -AIM_A, AIM_A);
+  FS.aimD = clamp(Math.hypot(x - FS.ax, z - FS.az), AIM_MIN, AIM_MAX); FS.aimMoved = true;
 }
 function castLure() {
   const f = null, tx = FS.aimX, tz = FS.aimZ, h = Math.atan2(tx - FS.ax, -(tz - FS.az));
-  FS.lastAX = tx; FS.lastAZ = tz;
+  FS.lastAX = tx; FS.lastAZ = tz; FS.aimMoved = false;
   const sx = FS.ax + Math.sin(h) * 0.6, sz = FS.az - Math.cos(h) * 0.6, d = Math.hypot(tx - FS.ax, tz - FS.az);
   FS.pow = clamp((d - 3.6) / 11, 0, 1); FS.aim = wrapA(h - FS.camS);
   FS.lure = { x: sx, z: sz, y: 2.6, sx, sz, tx, tz, t: 0, T: 0.35 + 0.25 * FS.pow, wet: false, dip: 0, under: false };
@@ -2499,6 +2735,7 @@ function landFish() {
   FS.rv = { u, M, holder, L, t: 0, from: new THREE.Vector3(fx, 0, fz), h: hh,
     to: new THREE.Vector3(FS.ax + ox * 0.9 + rx * side, DECK_Y + 1.25 + L * 0.1, FS.az + oz * 0.9 + rz * side),
     mid: new THREE.Vector3(FS.ax + ox * 0.7 + rx * side * 0.68, DECK_Y + 1.2, FS.az + oz * 0.7 + rz * side * 0.68) };
+  FS.rv.rec = addRecord(u);
   splash(fx, fz, 22, 3.4); waterRing(fx, fz, 2); FS.phase = 'reveal'; AU.se('splash');
 }
 function stepReveal() {
@@ -2513,7 +2750,7 @@ function stepReveal() {
     if (!R.shown) {
       R.shown = true; screenFlash(0.35); AU.se('catch');
       for (let i = 0; i < 16; i++) { const a = rr(0, 6.28), v = rr(1.2, 3); spawnP(R.to.x, R.to.y, R.to.z + 0.3, Math.cos(a) * v, Math.sin(a) * v, rr(0.03, 0.06), rr(0.25, 0.45), i % 3 ? '#ffffff' : CHARS[R.u.id].color, 0, 2.5); }
-      const u = R.u; $('rvTag').textContent = CLS[u.cls].tag; $('rvName').textContent = CHARS[u.id].name; $('rvKg').textContent = u.kg + ' kg';
+      const u = R.u; $('rvTag').textContent = CLS[u.cls].tag; $('rvName').textContent = CHARS[u.id].name; $('rvKg').innerHTML = u.kg + ' kg' + (R.rec ? '<span class="new">' + R.rec + '</span>' : '');
       $('rvTag').style.color = CHARS[u.id].color; $('reveal').classList.add('show');
     }
     h.position.copy(R.to); h.position.y += Math.sin((t - 0.7) * 3) * 0.06; h.scale.setScalar(sc); h.rotation.set(0, Math.PI / 2 - R.h + Math.sin((t - 0.7) * 1.6) * 0.3, 0);
@@ -2535,12 +2772,14 @@ function endFishing(text) {
 
 function fishTick() {
   FS.t++;
-  const I = playerInput(), J = keys.has('J'), jDown = !!I.pressed.J;
+  const I = playerInput(), J = keys.has('J') || FS.mouseJ, jDown = !!I.pressed.J;
   FS.prevJ = J;
   if (FS.msgT > 0 && --FS.msgT === 0) $('fMsg').classList.remove('show');
   FS.walking = false;
   // the view turns with Q / E or by dragging; while a fish is on, it faces the fight
-  if (FS.mode !== 'fight' && FS.phase !== 'reveal') FS.cam += ((keys.has('camR') ? 1 : 0) - (keys.has('camL') ? 1 : 0)) * 1.9 * DT + FS.dragDX * 0.006;
+  const turn = (raw.has('KeyD') || raw.has('KeyE') ? 1 : 0) - (raw.has('KeyA') || raw.has('KeyQ') ? 1 : 0), fwd = (raw.has('KeyW') ? 1 : 0) - (raw.has('KeyS') ? 1 : 0);
+  if (FS.mode !== 'fight' && FS.phase !== 'reveal') FS.cam += turn * 1.9 * DT + FS.dragDX * 0.006;
+  FS.turning = !!turn && FS.mode !== 'fight';
   FS.dragDX = 0;
   FS.camS = dampA(FS.camS, FS.cam, 7, DT);
   stepShadows();
@@ -2556,19 +2795,16 @@ function fishTick() {
   if (Math.ceil(FS.left) !== lastSec && lastSec <= 6 && lastSec > 1) AU.se('count');
   if (FS.left <= 0 && FS.mode !== 'fight') { endFishing('そこまで'); return; }
   FS.twitchT = Math.max(0, FS.twitchT - DT);
+  npcTick();
+  if (FS.mode !== 'fight') stepCursor((raw.has('ArrowRight') ? 1 : 0) - (raw.has('ArrowLeft') ? 1 : 0), (raw.has('ArrowUp') ? 1 : 0) - (raw.has('ArrowDown') ? 1 : 0));
   const L = FS.lure;
   switch (FS.mode) {
     case 'idle':
-      walkDeck(I);
+      walkDeck(fwd);
       FS.aim = damp(FS.aim, 0, 3, DT);
       FS.skipT = Math.max(0, FS.skipT - DT);
       FS.target = null;
-      if (jDown) startAim();
-      break;
-    case 'aim':
-      if (I.pressed.K) { FS.mode = 'idle'; AU.se('move'); break; }
-      moveAim(I);
-      if (jDown) castLure();
+      if (jDown) castLure();   // the cursor is always out: J (or a click) throws to it
       break;
     case 'cast': {
       if (I.pressed.K) { reelIn(); break; }
@@ -2584,19 +2820,19 @@ function fishTick() {
         if (E && E.state === 'bite') { hookFish(E); break; }
         if (E && E.state === 'nibble') { fleeFish(E); fishMsg('はやすぎた', 60); AU.se('miss'); break; }   // struck at a nibble: the fish is gone
         if (E) { FS.earlyT = 0.8; break; }   // still swimming up: nothing lost
-        reelIn(); break;   // nothing coming: J takes the line back
+        reelIn(); castLure(); break;   // nothing coming: J throws again, to the cursor
       }
-      if (I.pressed.K || I.h || I.v) { reelIn(); if (I.h || I.v) walkDeck(I); break; }
+      if (I.pressed.K || fwd) { reelIn(); if (fwd) walkDeck(fwd); break; }
       break;
     }
     case 'fight': fightStep(I, J); break;
   }
 }
-function walkDeck(I) {   // W/S along the view, A/D across it
-  const h = FS.camS, mx = I.h * Math.cos(h) + I.v * Math.sin(h), mz = I.h * Math.sin(h) - I.v * Math.cos(h), n = Math.hypot(mx, mz);
-  if (!n) return;
-  FS.walkHd = Math.atan2(mx, -mz); FS.walking = true;
-  const [x, z] = deckClamp(FS.ax + mx / n * 3.4 * DT, FS.az + mz / n * 3.4 * DT);
+function walkDeck(fwd) {   // W / S: forward and back the way you face (A / D turn you, and the view turns with you)
+  if (!fwd) return;
+  const h = FS.camS, sp = fwd > 0 ? 3.4 : 2.2;
+  FS.walkHd = h; FS.walking = true; FS.walkBack = fwd < 0;
+  const [x, z] = deckClamp(FS.ax + Math.sin(h) * fwd * sp * DT, FS.az - Math.cos(h) * fwd * sp * DT);
   FS.walkT += Math.hypot(x - FS.ax, z - FS.az); FS.ax = x; FS.az = z;
 }
 function reelIn() {   // the line comes straight back: a cast can be taken back at any time
@@ -2666,16 +2902,16 @@ function fightStep(I, J) {
       H.ph = 'rush'; H.rt = rr(...c.rush) + 0.2;
       const rel = wrapA(H.th - H.h0); H.runDir = rel > 0.7 ? -1 : rel < -0.7 ? 1 : rnd() < 0.5 ? -1 : 1; H.Pr = rr(...c.P) * (0.85 + 0.3 * f.unit.s);
       AU.se('bite'); shakeCam(0.04 + f.cls * 0.02);
-      if (J) H.T += 14 + 8 * f.cls;   // reeling when it bolts: a jolt on the line
+      if (J) H.T += 6 + 4 * f.cls;   // reeling when it bolts: a small jolt on the line
     } else { H.ph = 'calm'; H.rt = rr(...c.rest) + 0.3; }
   }
   H.rush = H.ph === 'rush';
   const P = H.tired ? 0.08 : H.rush ? H.Pr : 0.15;
   if (H.rush) {
-    if (J) { H.T += (150 + 40 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
+    if (J) { H.T += (100 + 25 * f.cls) * DT; H.d -= c.reel * 0.15 * DT; }   // pulling against it: the line gets tight fast
     else { H.T = damp(H.T, 22, 3, DT); H.d += (1.3 + 0.9 * f.cls) * DT; }   // let it run: safe, but it takes line
     H.slackT = 0;
-  } else if (J) { H.T = damp(H.T, 40 + 22 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; H.slackT = 0; }
+  } else if (J) { H.T = damp(H.T, 32 + 16 * f.cls, 4, DT); H.d -= c.reel * (H.tired ? 1.5 : 1) * DT; H.slackT = 0; }
   else { H.T = damp(H.T, 10, 3, DT); if (H.ph === 'calm') H.slackT += DT; }
   H.T = clamp(H.T, 0, 100);
   if (H.d >= 18) { loseFish('糸を出しきった'); return; }
@@ -2696,38 +2932,118 @@ function landDist() {   // how far out along the line the hull ends (the fish is
 }
 function fightFishPos() { const H = FS.hook; return { x: FS.ax + Math.sin(H.th) * H.d, z: FS.az - Math.cos(H.th) * H.d }; }
 
+// ---------------------------------------------------------------- the rival: cast, wait, a bite (or not), a short fight, landed
+function npcReset() { Object.assign(NPC, { st: 'idle', t: 0, T: 1.6, lure: null, fish: null, haul: [], h: Math.PI, fh: Math.PI }); bobber2.visible = line2.visible = false; }
+function npcTick() {
+  const N = NPC, L = NPC_LV[SET.cpu] || NPC_LV[1], Lr = N.lure;
+  if (N.haul.length >= FS.bucketMax && N.st === 'idle') return;
+  N.t += DT;
+  switch (N.st) {
+    case 'idle':
+      if (N.t > N.T) {
+        const h = Math.PI + rr(-0.6, 0.6), d = rr(6, 11), sx = N.x + Math.sin(h) * 0.6, sz = N.z - Math.cos(h) * 0.6;
+        N.h = N.fh = h; N.lure = { sx, sz, tx: N.x + Math.sin(h) * d, tz: N.z - Math.cos(h) * d, x: sx, z: sz, y: 2.6, wet: false, dip: 0 };
+        N.st = 'cast'; N.t = 0; N.T = 0.55;
+      }
+      break;
+    case 'cast': {
+      const u = Math.min(1, N.t / N.T); Lr.x = lerp(Lr.sx, Lr.tx, u); Lr.z = lerp(Lr.sz, Lr.tz, u); Lr.y = lerp(2.6, 0, u) + Math.sin(u * Math.PI) * 2;
+      if (u >= 1) { Lr.wet = true; splash(Lr.x, Lr.z, 6, 1.6); waterRing(Lr.x, Lr.z, 1); N.st = 'wait'; N.t = 0; N.T = rr(...L.wait); }
+      break;
+    }
+    case 'wait':
+      if (N.t > N.T) {
+        if (rnd() < L.p) { N.st = 'bite'; N.t = 0; N.T = 0.5; Lr.dip = 0.5; splash(Lr.x, Lr.z, 5, 1.3); waterRing(Lr.x, Lr.z, 0.9, 0.5); }
+        else { N.st = 'reel'; N.t = 0; N.T = 0.5; }
+      } else if (rnd() < 0.45 * DT) { Lr.dip = 0.18; waterRing(Lr.x, Lr.z, 0.5, 0.4, 0.4); }
+      break;
+    case 'bite':
+      if (N.t > N.T) {
+        N.fish = npcRoll(L); N.st = 'fight'; N.t = 0; N.T = rr(...[[1.4, 2.4], [2.4, 3.8], [3.8, 5.5]][N.fish.cls]);
+        N.d0 = N.d = Math.hypot(Lr.x - N.x, Lr.z - N.z); N.h = N.fh = Math.atan2(Lr.x - N.x, -(Lr.z - N.z)); N.splT = 0;
+      }
+      break;
+    case 'fight': {
+      const u = Math.min(1, N.t / N.T); N.d = lerp(N.d0, 1.4, u * u); N.fh = N.h + Math.sin(N.t * 2.1) * 0.3 * (1 - u);
+      if ((N.splT -= DT) <= 0) { N.splT = 0.32; const q = npcFishPos(); splash(q.x, q.z, 3 + N.fish.cls * 2, 1.2 + N.fish.cls * 0.4); }
+      if (u >= 1) npcLand();
+      break;
+    }
+    case 'reel': {
+      const u = Math.min(1, N.t / N.T); Lr.x = lerp(Lr.tx, Lr.sx, u); Lr.z = lerp(Lr.tz, Lr.sz, u); Lr.y = 0.3; Lr.wet = u < 0.85;
+      if (u >= 1) { N.lure = null; N.st = 'idle'; N.t = 0; N.T = rr(0.5, 1.2); }
+      break;
+    }
+    case 'land': if (N.t > N.T) { N.st = 'idle'; N.t = 0; N.T = rr(0.6, 1.2); } break;
+  }
+}
+function npcRoll(L) {
+  let id = rollSpecies();
+  if (L.pick) { const id2 = rollSpecies(); if ((SPECIES[id2].cls - SPECIES[id].cls) * L.pick > 0) id = id2; }
+  return makeUnit(id, rnd() ** L.s);
+}
+function npcFishPos() { return { x: NPC.x + Math.sin(NPC.fh) * NPC.d, z: NPC.z - Math.cos(NPC.fh) * NPC.d }; }
+function npcLand() {
+  const N = NPC, q = npcFishPos();
+  splash(q.x, q.z, 18, 3); waterRing(q.x, q.z, 1.6); AU.se('splash', 0.3);
+  N.haul.push(N.fish); N.fish = null; N.lure = null; N.st = 'land'; N.t = 0; N.T = 1.0;
+  updateRival(true);
+}
+function updateRival(add) {
+  $('rCount').innerHTML = NPC.haul.length + '<small> / ' + FS.bucketMax + ' ひき</small>';
+  $('rList').innerHTML = NPC.haul.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + u.kg + 'kg</div>').join('');
+  if (add) { const el = $('rival'); el.classList.remove('add'); void el.offsetWidth; el.classList.add('add'); }
+}
+const tip2 = new THREE.Vector3(), end2 = new THREE.Vector3();
+function npcRender(dt, by) {
+  const N = NPC, A = N.A, st = game.mode === 'fish' && FS.phase !== 'ready' ? N.st : 'idle', Lr = st === 'idle' ? null : N.lure;
+  A.g.visible = true; A.g.position.set(N.x, DECK_Y + by, N.z);
+  A.body.rotation.y = dampA(A.body.rotation.y, -(st === 'fight' ? N.h + (N.fh - N.h) * 0.6 : N.h), 6, dt);
+  let pitch = -0.95, bend = 0, lean = 0, aL = 1.15, aR = 1.05, zL = 0, zR = 0;
+  if (st === 'cast') pitch = lerp(0.55, -1.3, Math.min(1, N.t / 0.15));
+  else if (st === 'wait' || st === 'bite' || st === 'reel') pitch = -1.0;
+  else if (st === 'fight') { pitch = -0.35; bend = 0.2 + Math.sin(perfT * 7) * 0.05; lean = 0.18; }
+  else if (st === 'land') { pitch = 1.05; aL = aR = 2.8; zL = 0.3; zR = -0.3; }
+  A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, st === 'cast' ? 30 : 10, dt); A.rodP.rotation.z = 0;
+  for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
+  A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
+  A.armL.rotation.x = damp(A.armL.rotation.x, aL, 12, dt); A.armR.rotation.x = damp(A.armR.rotation.x, aR, 12, dt);
+  A.armL.rotation.z = damp(A.armL.rotation.z, zL, 12, dt); A.armR.rotation.z = damp(A.armR.rotation.z, zR, 12, dt);
+  A.legL.rotation.x = damp(A.legL.rotation.x, 0, 10, dt); A.legR.rotation.x = damp(A.legR.rotation.x, 0, 10, dt);
+  A.body.position.y = st === 'land' ? Math.abs(Math.sin(perfT * 9)) * 0.06 : Math.sin(perfT * 2 + 1) * 0.01;
+  if (st === 'fight') A.reel.rotation.x += dt * 14;
+  A.g.updateMatrixWorld(true); A.tip.getWorldPosition(tip2);
+  let end = null, sag = 0.35;
+  if (st === 'fight') { const q = npcFishPos(); end = end2.set(q.x, -0.1, q.z); sag = 0.1; bobber2.visible = false; }
+  else if (Lr) {
+    let y = Lr.wet ? waveH(Lr.x, Lr.z, perfT) + 0.03 : Lr.y;
+    if (Lr.wet && Lr.dip > 0) { Lr.dip -= dt; y -= st === 'bite' ? 0.26 : 0.1; }
+    bobber2.visible = true; bobber2.position.set(Lr.x, y, Lr.z); end = end2.set(Lr.x, y + 0.1, Lr.z); sag = Lr.wet ? 0.35 : 0.05;
+  } else bobber2.visible = false;
+  const pa = line2Geo.attributes.position;
+  if (end) {
+    for (let i = 0; i < LINE_N; i++) { const u = i / (LINE_N - 1);
+      pa.setXYZ(i, lerp(tip2.x, end.x, u), lerp(tip2.y, end.y, u) - Math.sin(u * Math.PI) * sag * Math.min(1, tip2.distanceTo(end) / 6), lerp(tip2.z, end.z, u)); }
+    line2.visible = true; pa.needsUpdate = true;
+  } else line2.visible = false;
+}
+
 // ---------------------------------------------------------------- fishing: drawing (every frame)
 const tipW = new THREE.Vector3(), tmpV = new THREE.Vector3();
-const CHEER = { x: -5.0, y: 0, vy: 0, ev: 0, evT: 0, mood: 'cheer' };
-function cheer(s) { CHEER.ev = s; CHEER.evT = 0.8; if (s > 0 && CHEER.y <= 0) CHEER.vy = 3.4; }
-function boatBattleRender(dt) {
-  updateWater(perfT);
-  boat.position.y = 0; boat.rotation.set(0, 0, 0);
-  const A = ANG, C = CHEER, t = perfT, m = game.mode;
-  let mood = 'cheer';
-  if (m === 'select') mood = 'wait';
-  else if (m === 'ko' || m === 'timeup' || m === 'result') mood = game.winner === F1 && F1 ? 'win' : game.winner === F2 && F2 ? 'lose' : C.mood === 'win' || C.mood === 'lose' ? C.mood : 'wait';
-  else if (C.evT > 0) mood = C.ev > 0 ? 'yay' : 'oh';
-  C.mood = mood; C.evT -= dt;
-  C.vy -= 13 * dt; C.y += C.vy * dt;
-  if (C.y <= 0) { C.y = 0; C.vy = mood === 'win' ? 3.6 : 0; }
-  A.g.visible = m !== 'select';   // the pick screen is a menu: keep it clear
-  // walks along the back rail so they stay at the left of the view
-  const U = boat.userData, xMin = U.BOX.x + BATTLE_AT.x + 1.0, xMax = U.x1 * 0.66 + BATTLE_AT.x;   // before the bow narrows
-  const hw = (camera.position.z + 1.5) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;   // half the view's width at the back rail
-  let want = clamp(camera.position.x - hw * 0.7, xMin, xMax);
-  if (F1 && F2) {
-    const lo = Math.min(F1.x, F2.x) - 1.7, hi = Math.max(F1.x, F2.x) + 1.7;
-    if (want > lo && want < hi) want = lo >= xMin ? lo : Math.min(hi, xMax);
-  }
-  const gap = want - C.x;
-  const walking = Math.abs(gap) > 0.12 && C.y <= 0;
-  if (walking) C.x += Math.sign(gap) * Math.min(Math.abs(gap), 3.2 * dt);
-  A.g.position.set(C.x - BATTLE_AT.x, DECK_Y + C.y, -1.5 - BATTLE_AT.z);
-  const mid = F1 && F2 ? (F1.x + F2.x) / 2 : 0;
-  A.body.rotation.y = dampA(A.body.rotation.y, Math.PI + clamp((mid - C.x) * 0.06, -0.6, 0.6), 5, dt);   // faces the camera, follows the fight a little
+const HYPE = { v: 0.2 };
+const fanC = () => ({ x: 0, y: 0, vy: 0, ev: 0, evT: 0, ph: Math.random() * 6 });
+const BFANS = [makeAngler(), makeAngler(NPC_COL)]; for (const A of BFANS) beach.add(A.g);
+const FANS = { boat: [{ A: ANG, s: 1, C: fanC() }, { A: NPC.A, s: -1, C: fanC() }], beach: [{ A: BFANS[0], s: 1, C: fanC() }, { A: BFANS[1], s: -1, C: fanC() }] };
+function fansReset() { for (const k in FANS) FANS[k].forEach((f, i) => Object.assign(f.C, { x: i ? 3.5 : -4.5, y: 0, vy: 0, ev: 0, evT: 0 })); HYPE.v = 0.2; }
+function cheer(s, amt = 0.08) {   // s: +1 your fish scored, -1 the CPU's; each angler is glad or groans for its own fish
+  HYPE.v = Math.min(1, HYPE.v + amt);
+  for (const f of FANS[WORLD === 'boat' ? 'boat' : 'beach']) { const C = f.C, good = s * f.s > 0; C.ev = good ? 1 : -1; C.evT = 0.8; if (good && C.y <= 0 && (amt > 0.12 || rnd() < 0.5)) C.vy = 3.4; }
+}
+function placeFan(A, x, y, z) { const P = A.g.parent.position; A.g.position.set(x - P.x, y - P.y, z - P.z); }
+function fanPose(A, mood, t, dt, walking, air) {
+  const h = HYPE.v, sp = 5 + 4 * h, up = 1.8 + 0.8 * h;
   let aL = 0.15, aR = 0.15, zL = 0, zR = 0, lean = 0, bob = Math.sin(t * 2) * 0.01, rodZ = 0, rodX = -1.3;
-  if (mood === 'cheer') { aL = 2.5 + Math.sin(t * 7) * 0.35; aR = 2.5 + Math.sin(t * 7 + Math.PI) * 0.35; zL = 0.25; zR = -0.25; bob = Math.abs(Math.sin(t * 7)) * 0.05; rodZ = Math.sin(t * 7) * 0.35; }
+  if (mood === 'cheer') { aL = up + Math.sin(t * sp) * 0.35; aR = up + Math.sin(t * sp + Math.PI) * 0.35; zL = 0.25; zR = -0.25; bob = Math.abs(Math.sin(t * sp)) * 0.05; rodZ = Math.sin(t * sp) * 0.35; }
   else if (mood === 'yay' || mood === 'win') { aL = aR = 2.95 + Math.sin(t * 12) * 0.12; zL = 0.35; zR = -0.35; rodZ = Math.sin(t * 10) * 0.5; }
   else if (mood === 'oh') { aL = aR = 2.7; zL = -0.55; zR = 0.55; lean = -0.12; rodZ = 0.2; }
   else if (mood === 'lose') { aL = aR = 0.1; lean = 0.38; rodX = -0.6; }
@@ -2736,9 +3052,114 @@ function boatBattleRender(dt) {
   A.armL.rotation.z = damp(A.armL.rotation.z, zL, 14, dt); A.armR.rotation.z = damp(A.armR.rotation.z, zR, 14, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 8, dt); A.body.position.y = bob;
   const sw = walking ? Math.sin(t * 11) * 0.5 : 0;
-  A.legL.rotation.x = damp(A.legL.rotation.x, C.y > 0 ? 0.4 : sw, 12, dt); A.legR.rotation.x = damp(A.legR.rotation.x, C.y > 0 ? -0.2 : -sw, 12, dt);
+  A.legL.rotation.x = damp(A.legL.rotation.x, air ? 0.4 : sw, 12, dt); A.legR.rotation.x = damp(A.legR.rotation.x, air ? -0.2 : -sw, 12, dt);
   A.rodP.rotation.x = damp(A.rodP.rotation.x, rodX, 10, dt); A.rodP.rotation.z = damp(A.rodP.rotation.z, rodZ, 10, dt);
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, 0, 10, dt);
+}
+function fansRender(dt) {
+  const boatW = WORLD === 'boat', list = FANS[boatW ? 'boat' : 'beach'], m = game.mode, zW = boatW ? -1.5 : -2.7;
+  const hw = (camera.position.z - zW) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;   // half the view's width at the fans
+  const xMin = boatW ? BOATD.BOX.x + BATTLE_AT.x + 1.0 : -WALL - 3, xMax = boatW ? BOATD.x1 * 0.66 + BATTLE_AT.x : WALL + 3;   // on the boat: before the bow narrows
+  if (BATTLE_MODES.includes(m)) HYPE.v = Math.max(0.15, HYPE.v - dt * 0.08);
+  for (const f of list) {
+    const A = f.A, C = f.C;
+    A.g.visible = m !== 'select';   // the pick screen is a menu: keep it clear
+    if (FEAST.on && FEAST.A === A) continue;
+    let mood = 'cheer';
+    if (m === 'select') mood = 'wait';
+    else if (m === 'ko' || m === 'timeup' || m === 'result') { const W = game.winner; mood = W && F1 ? ((W === F1) === (f.s > 0) ? 'win' : 'lose') : 'wait'; }
+    else if (C.evT > 0) mood = C.ev > 0 ? 'yay' : 'oh';
+    C.evT -= dt; C.vy -= 13 * dt; C.y += C.vy * dt;
+    if (C.y <= 0) { C.y = 0; C.vy = mood === 'win' ? 3.6 : mood === 'cheer' && m === 'fight' && Math.random() < HYPE.v * HYPE.v * 1.2 * dt ? 2.6 : 0; }
+    // each keeps to its own side of the view, clear of the fighters
+    let want = clamp(camera.position.x - f.s * hw * 0.7, xMin, xMax);
+    if (F1 && F2) {
+      const lo = Math.min(F1.x, F2.x) - 1.7, hi = Math.max(F1.x, F2.x) + 1.7;
+      if (want > lo && want < hi) want = f.s > 0 ? (lo >= xMin ? lo : Math.min(hi, xMax)) : (hi <= xMax ? hi : Math.max(lo, xMin));
+    }
+    const gap = want - C.x, walking = Math.abs(gap) > 0.12 && C.y <= 0;
+    if (walking) C.x += Math.sign(gap) * Math.min(Math.abs(gap), 3.2 * dt);
+    placeFan(A, C.x, (boatW ? GROUND_Y : sandH(C.x, zW)) + C.y, zW);
+    const mid = F1 && F2 ? (F1.x + F2.x) / 2 : 0;
+    A.body.rotation.y = dampA(A.body.rotation.y, Math.PI + clamp((mid - C.x) * 0.06, -0.6, 0.6), 5, dt);   // faces the camera, follows the fight a little
+    fanPose(A, mood, perfT + C.ph, dt, walking, C.y > 0);
+  }
+}
+function boatBattleRender(dt) {
+  updateWater(perfT);
+  boat.position.y = 0; boat.rotation.set(0, 0, 0);
+  bobber2.visible = line2.visible = false;
+  fansRender(dt);
+}
+
+// ---------------------------------------------------------------- result: the losing fish becomes sashimi and the winner's angler eats it
+const FLESH = { piranha: '#f0cfc0', flyfish: '#ecb9a8', puffer: '#f3efe7', lionfish: '#f4e4d8', eel: '#e9c6a4', catfish: '#f1ddcf', angler: '#f2e6dc', shark: '#efd5c9', marlin: '#e46f78', mola: '#f6f1e8' };
+const FEAST = { on: false, g: null, A: null, C: null, slices: [], hand: null, t: 0, x: 0, z: 1.9, ph: 'walk', i: 0, bt: 0, took: false, px: 0, pz: 0 };
+function makeSashimi(id) {
+  const g = new THREE.Group(), fl = FLESH[id] || '#f1ddcf', skin = CHARS[id].color, Y = 0.56;
+  const crate = solid(new THREE.BoxGeometry(0.9, 0.5, 0.5), '#a67645'); crate.position.y = 0.25; g.add(crate);
+  const top = solid(new THREE.BoxGeometry(0.96, 0.06, 0.56), '#8d6238'); top.position.y = 0.53; g.add(top);
+  const plate = solid(new THREE.CylinderGeometry(0.33, 0.27, 0.05, 24).scale(1, 1, 0.78), '#2f4a6b'); plate.position.y = Y + 0.025; g.add(plate);
+  const dai = solid(new THREE.IcosahedronGeometry(1, 1).scale(0.19, 0.08, 0.08), '#fbfaf3'); dai.position.set(0, Y + 0.08, -0.1); g.add(dai);   // shredded radish
+  const leaf = solid(new THREE.IcosahedronGeometry(1, 1).scale(0.11, 0.012, 0.065), '#4c9a44'); leaf.position.set(-0.19, Y + 0.075, 0.04); leaf.rotation.y = 0.5; g.add(leaf);   // shiso
+  const wasabi = solid(new THREE.IcosahedronGeometry(0.04, 0), '#a4c856'); wasabi.position.set(0.22, Y + 0.08, 0.08); g.add(wasabi);
+  const slices = [];
+  for (let i = 0; i < 7; i++) {   // seven slices leaning on each other, the skin edge up in the fish's own colour
+    const sl = new THREE.Group();
+    sl.add(solid(new THREE.BoxGeometry(0.075, 0.032, 0.16), fl));
+    const sk = solid(new THREE.BoxGeometry(0.016, 0.034, 0.162), skin); sk.position.x = 0.037; sl.add(sk);
+    sl.position.set(-0.18 + i * 0.058, Y + 0.085, 0.03 + Math.abs(i - 3) * 0.01); sl.rotation.set(0, (i - 3) * 0.06, 0.55);
+    g.add(sl); slices.push(sl);
+  }
+  return { g, slices };
+}
+function startFeast(L, side) {
+  endFeast();
+  const f = FANS[WORLD === 'boat' ? 'boat' : 'beach'].find(q => q.s === side), S = makeSashimi(L.id), x = clamp(L.x, -WALL + 2.2, WALL - 2.2);
+  Object.assign(FEAST, { on: true, g: S.g, slices: S.slices, A: f.A, C: f.C, t: 0, x, z: 1.9, ph: 'walk', i: 0, bt: 0, took: false, px: f.C.x, pz: WORLD === 'boat' ? -1.5 : -2.7 });
+  S.g.position.set(x, GROUND_Y, FEAST.z); S.g.scale.setScalar(0.01); scene.add(S.g);
+  const hs = S.slices[0].clone(); hs.visible = false; hs.position.set(0, -0.52, -0.05); hs.rotation.set(0.3, 0, 0); f.A.armR.add(hs); FEAST.hand = hs;   // a slice on its way to the mouth
+  const c = L.root.position; burst(c.x, c.y + 0.3, 26, 3, '#ffffff', 0, [0.05, 0.1], [0.3, 0.6]); ring(c.x, c.y + 0.3, '#ffffff', 1.6, 0.3);   // the loser goes in a puff
+  L.root.visible = false;
+}
+function endFeast() {
+  if (!FEAST.on) return;
+  scene.remove(FEAST.g); FEAST.g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  if (FEAST.hand && FEAST.hand.parent) FEAST.hand.parent.remove(FEAST.hand);
+  Object.assign(FEAST, { on: false, g: null, hand: null, A: null, C: null, slices: [] });
+  $('result').classList.remove('side');
+}
+function feastStep(dt) {
+  if (!FEAST.on) return;
+  const E = FEAST, A = E.A, t = (E.t += dt), u = Math.min(1, t / 0.35);
+  E.g.scale.setScalar(Math.max(0.01, 1 - (1 - u) ** 3));
+  const tx = E.x, tz = E.z - 0.62, boatW = WORLD === 'boat';
+  let aL = 0.3, aR = 0.3, zR = 0, lean = 0, bob = 0, yaw = Math.PI, walking = false;
+  if (E.ph === 'walk') {   // round to the back of the crate: along the rail first, then forward
+    const dx = tx - E.px, dz = tz - E.pz, step = 3 * dt;
+    if (Math.abs(dx) > 0.05) { E.px += Math.sign(dx) * Math.min(Math.abs(dx), step); yaw = -Math.atan2(Math.sign(dx), 0); }
+    else if (Math.abs(dz) > 0.05) { E.pz += Math.sign(dz) * Math.min(Math.abs(dz), step); yaw = -Math.atan2(0, -Math.sign(dz)); }
+    else E.ph = 'eat';
+    walking = E.ph === 'walk';
+  } else if (E.ph === 'eat') {
+    const b = (E.bt += dt);
+    if (b < 0.32) { aR = 0.95; lean = -0.3; }                 // reach for a slice
+    else if (b < 0.62) { aR = 2.5; zR = 0.5; lean = 0.05; }    // up to the mouth
+    else { aR = 0.4; bob = Math.abs(Math.sin((b - 0.62) * 22)) * 0.03; }   // chew
+    if (b >= 0.32 && !E.took) { E.took = true; E.slices[E.i].visible = false; E.hand.visible = true; }
+    if (b >= 0.62 && E.hand.visible) { E.hand.visible = false; AU.se('nib'); }
+    if (b >= 1.0) { E.bt = 0; E.took = false; if (++E.i >= E.slices.length) { E.ph = 'done'; E.bt = 0; } }
+  } else {   // all gone: arms up, a happy bounce
+    aL = aR = 2.9 + Math.sin(perfT * 10) * 0.12; bob = Math.abs(Math.sin(perfT * 6)) * 0.05;
+  }
+  placeFan(A, E.px, boatW ? GROUND_Y : sandH(E.px, E.pz), E.pz);
+  A.body.rotation.y = dampA(A.body.rotation.y, yaw, 10, dt);
+  A.armL.rotation.x = damp(A.armL.rotation.x, aL, 12, dt); A.armR.rotation.x = damp(A.armR.rotation.x, aR, 12, dt);
+  A.armL.rotation.z = damp(A.armL.rotation.z, E.ph === 'done' ? 0.35 : 0, 12, dt); A.armR.rotation.z = damp(A.armR.rotation.z, E.ph === 'done' ? -0.35 : zR, 12, dt);
+  A.body.rotation.x = damp(A.body.rotation.x, lean, 9, dt); A.body.position.y = bob;
+  const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
+  A.legL.rotation.x = damp(A.legL.rotation.x, sw, 12, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 12, dt);
+  A.rodP.rotation.x = damp(A.rodP.rotation.x, 1.05, 10, dt); A.rodP.rotation.z = damp(A.rodP.rotation.z, 0, 10, dt);   // rod back over the shoulder
 }
 function fishRender(dt) {
   if (WORLD === 'boat') { boatBattleRender(dt); return; }
@@ -2748,13 +3169,13 @@ function fishRender(dt) {
   // angler pose
   const A = ANG, fighting = FS.mode === 'fight' && FS.hook, H = FS.hook;
   A.g.position.set(FS.ax, DECK_Y + by, FS.az); A.rodP.rotation.z = 0; A.armL.rotation.z = A.armR.rotation.z = 0;
-  const walking = FS.mode === 'idle' && FS.walking && game.mode === 'fish';
+  const walking = FS.mode === 'idle' && (FS.walking || FS.turning) && game.mode === 'fish';
   let yaw = -(FS.camS + FS.aim);
   if (fighting) yaw = -(H.h0 + wrapA(H.th - H.h0) * 0.6);
   else if (FS.rv) yaw = -FS.rv.h;   // faces the camera for the catch photo
   else if (FS.lure && FS.lure.wet) yaw = -Math.atan2(FS.lure.x - FS.ax, -(FS.lure.z - FS.az));
-  else if (walking) yaw = -FS.walkHd;
-  else if (FS.mode === 'aim') yaw = -Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));
+  else if (walking) yaw = -FS.camS;
+  else if (FS.mode === 'idle' && game.mode === 'fish' && FS.phase === 'play') yaw = -Math.atan2(FS.aimX - FS.ax, -(FS.aimZ - FS.az));   // faces the cursor
   A.body.rotation.y = dampA(A.body.rotation.y, yaw, 8, dt);
   const sw = walking ? Math.sin(perfT * 11) * 0.5 : 0;
   A.legL.rotation.x = damp(A.legL.rotation.x, sw, 14, dt); A.legR.rotation.x = damp(A.legR.rotation.x, -sw, 14, dt);
@@ -2768,7 +3189,7 @@ function fishRender(dt) {
   A.rodP.rotation.x = damp(A.rodP.rotation.x, pitch, FS.mode === 'cast' ? 30 : 10, dt);
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, -bend * (0.5 + i * 0.25), 10, dt);
   A.body.rotation.x = damp(A.body.rotation.x, lean, 6, dt);
-  const reeling = keys.has('J') && fighting;
+  const reeling = (keys.has('J') || FS.mouseJ) && fighting;
   A.reel.rotation.x += reeling ? dt * 18 : 0;
   A.armL.rotation.x = damp(A.armL.rotation.x, 1.15 + (reeling ? Math.sin(perfT * 18) * 0.15 : 0) + (FS.mode === 'charge' ? 1.1 : 0), 12, dt);
   A.armR.rotation.x = damp(A.armR.rotation.x, 1.05 + (FS.mode === 'charge' ? 1.1 : 0), 12, dt);
@@ -2796,8 +3217,12 @@ function fishRender(dt) {
     const r = 0.9 + TG.len * 0.75, pu = 1 + Math.sin(perfT * 4) * 0.04;
     aimRing.position.set(TG.x, 0.22, TG.z); aimRing.scale.set(r * pu, 1, r * pu); aimRing.material.opacity = 0.45;
   }
-  aimDot.visible = FS.mode === 'aim' && FS.phase === 'play' && game.mode === 'fish';
-  if (aimDot.visible) { aimDot.position.set(FS.aimX, 0.23, FS.aimZ); aimDot.material.color.set('#ffd23f'); aimDot.scale.setScalar(1 + Math.sin(perfT * 6) * 0.06); }
+  aimDot.visible = (FS.mode === 'idle' || ((FS.mode === 'wait' || FS.mode === 'cast') && FS.aimMoved)) && FS.phase === 'play' && game.mode === 'fish';
+  if (aimDot.visible) {
+    const on = FS.mode === 'idle'; aimDot.position.set(FS.aimX, 0.23, FS.aimZ); aimDot.material.color.set('#ffd23f');
+    aimDot.material.opacity = on ? 0.95 : 0.5; aimDot.scale.setScalar(1 + (on ? Math.sin(perfT * 6) * 0.06 : 0));
+  }
+  npcRender(dt, by);
   // shadows
   for (const f of FS.fish) {
     let x = f.x, z = f.z, hd = f.hd;
@@ -2828,15 +3253,12 @@ function fishRender(dt) {
     let main = '', sub = '', now = false;
     if (FS.phase === 'play') {
       if (FS.mode === 'idle') {
-        main = K('J') + 'ねらう';
-        sub = '<span>' + K('W') + K('A') + K('S') + K('D') + 'いどう</span><span>' + K('Q') + K('E') + '視点</span>';
-      } else if (FS.mode === 'aim') {
-        main = K('J') + '投げる'; now = true;
-        sub = '<span>' + K('W') + K('A') + K('S') + K('D') + '投げる場所</span><span>' + K('K') + 'やめる</span>';
+        main = K('J') + '投げる';
+        sub = '<span>' + K('W') + K('S') + '前後</span><span>' + K('A') + K('D') + '向き</span><span>' + K('↑') + K('↓') + K('←') + K('→') + 'マウス　ねらう</span>';
       } else if (FS.mode === 'cast' || FS.mode === 'wait') {
         if (biting) { main = K('J') + 'いま！'; now = true; }
         else main = FS.earlyT > 0 ? 'まだ　ウキがしずむまで待つ' : 'ウキが深くしずんだら' + K('J');
-        sub = '<span>' + K('K') + 'もどす</span>';
+        sub = '<span>' + K('K') + 'もどす</span>' + (FS.engaged ? '' : '<span>' + K('J') + '投げなおす</span>');
       } else if (fighting) {
         if (H.ph === 'warn' || H.rush) { main = 'あばれてる　はなす！'; now = true; }
         else if (H.tired) main = K('J') + 'おしたまま　巻きあげる';
@@ -2852,26 +3274,21 @@ function fishRender(dt) {
 
 // ---------------------------------------------------------------- haul → team battle
 const TEAM = { on: false, me: [], cpu: [], kos: 0, best: null };
-function buildCpuTeam() {
-  const mine = TEAM.me.reduce((a, u) => a + unitPower(u), 0), target = Math.max(0.45, mine * 0.88);
-  const team = []; let pw = 0;
-  while ((pw < target || !team.length) && team.length < 10) { const u = makeUnit(rollSpecies(), rnd() ** 1.5); team.push(u); pw += unitPower(u); }
-  return team;
-}
 function showHaul() {
   game.mode = 'haul';
   $('fhud').classList.add('hidden');
   let big;
   if (!FS.haul.length) { const ids = Object.keys(SPECIES).filter(k => SPECIES[k].cls === 0); FS.haul.push(makeUnit(ids[Math.floor(rnd() * ids.length)], rnd() * 0.5)); big = 'ボウズ…　おまけで 1ぴき'; }
   else big = FS.haul.length + 'ひき 釣れた';
-  TEAM.me = FS.haul.slice(); TEAM.cpu = buildCpuTeam(); TEAM.kos = 0;
+  TEAM.me = FS.haul.slice(); TEAM.kos = 0;
+  TEAM.cpu = NPC.haul.length ? NPC.haul.slice() : [makeUnit(Object.keys(SPECIES).filter(k => SPECIES[k].cls === 0)[Math.floor(rnd() * 4)], rnd() * 0.5)];   // the rival's catch
   TEAM.best = TEAM.me.reduce((a, u) => (!a || u.kg > a.kg ? u : a), null);
   $('hBig').textContent = big;
   $('hMine').innerHTML = TEAM.me.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + CHARS[u.id].name + '<span>' + u.kg + ' kg</span></div>').join('');
-  $('hFoeT').innerHTML = 'あいて<span>' + TEAM.cpu.length + 'ひき　大きさだけ わかる</span>';
+  $('hFoeT').innerHTML = 'あいて<span>' + TEAM.cpu.length + 'ひき 釣った</span>';
   const cols = n => Math.ceil(n / Math.ceil(n / 5));   // the same count in every row
   $('hMine').style.setProperty('--cols', cols(TEAM.me.length)); $('hFoe').style.setProperty('--cols', cols(TEAM.cpu.length));
-  $('hFoe').innerHTML = TEAM.cpu.map(u => '<div><div class="q">？</div><span>' + CLS[u.cls].tag + '</span></div>').join('');
+  $('hFoe').innerHTML = TEAM.cpu.map(u => '<div><img alt="" src="' + THUMBS[u.id] + '">' + CHARS[u.id].name + '<span>' + u.kg + ' kg</span></div>').join('');
   $('haul').classList.add('show');
 }
 function haulGo() { if (game.mode !== 'haul') return; $('haul').classList.remove('show'); game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('boat'); enterPick(); }); }
@@ -2912,6 +3329,8 @@ function showTeamResult(w) {
   game.mode = 'result';
   $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け'; $('resBig').className = 'big' + (w === 1 ? ' win' : w === 2 ? ' lose' : '');
   $('resSub').textContent = '勝ちぬき戦';
+  $('resFeast').innerHTML = '';
+  if (w && F1 && F2) { const L = w === 1 ? F2 : F1; startFeast(L, w === 1 ? 1 : -1); $('resFeast').innerHTML = 'まけた<b>' + L.def.name + '</b>は おさしみに'; $('result').classList.add('side'); }
   const b = TEAM.best;
   $('resStats').innerHTML = '<span>釣った魚</span><span>' + TEAM.me.length + 'ひき</span>' +
     '<span>いちばん大きい魚</span><span>' + CHARS[b.id].name + '　' + b.kg + ' kg</span>' +
@@ -2923,12 +3342,13 @@ function showTeamResult(w) {
 // ---------------------------------------------------------------- title + shared screen helpers
 const BATTLE_AT = { x: -2.0, z: 0.9 };   // boat offset in battle: cabin past the left wall, the near rail low enough to see the feet
 function setWorld(w) {
+  endFeast(); fansReset();
   WORLD = w; WALL = w === 'boat' ? 7 : 9;
   beach.visible = w === 'beach'; seaG.visible = w === 'sea' || w === 'boat';
   if (w === 'boat') {
     seaG.position.set(BATTLE_AT.x, GROUND_Y - DECK_Y, BATTLE_AT.z);
     clearFish(); FS.lure = null; FS.hook = null; FS.rv = null; FS.mode = 'idle';
-    bobber.visible = fishLine.visible = aimRing.visible = aimDot.visible = false; Object.assign(CHEER, { x: -5.0, y: 0, vy: 0, evT: 0, ev: 0 });
+    bobber.visible = fishLine.visible = aimRing.visible = aimDot.visible = bobber2.visible = line2.visible = false;
   } else seaG.position.set(0, 0, 0);
   if (preview.shadow) preview.shadow.visible = false;
 }
@@ -2942,16 +3362,85 @@ function hideAllScreens() {
 function enterTitle() {
   hideAllScreens(); setWorld('sea'); detachPreview();
   disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
-  clearFish(); FS.lure = null; FS.hook = null; FS.mode = 'idle'; FS.ax = START.x; FS.az = START.z; FS.cam = FS.camS = 0; FS.aim = 0; TEAM.on = false;
+  clearFish(); FS.lure = null; FS.hook = null; FS.mode = 'idle'; FS.ax = START.x; FS.az = START.z; FS.cam = FS.camS = 0; FS.aim = 0; TEAM.on = false; npcReset();
   for (let i = 0; i < 5; i++) spawnFish(true);
   game.mode = 'title'; $('title').classList.remove('hidden'); setTitleOpt(game.tOpt || 0);
 }
 function toTitle() { fadeThen(enterTitle); }
-function setTitleOpt(i) { if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = (i + 2) % 2; document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt)); }
+function setTitleOpt(i) { i = (i + 4) % 4; if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = i; document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt)); }
 function titleGo() {
   if (game.tOpt === 0) { game.mode = 'loading'; startFishing(); }
-  else { game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('beach'); TEAM.on = false; game.selMode = 'free'; game.pick = 0; enterSelect(); }); }
+  else if (game.tOpt === 1) { game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('beach'); TEAM.on = false; game.selMode = 'free'; game.pick = Math.max(0, IDS.findIndex(unlocked)); enterSelect(); }); }
+  else if (game.tOpt === 2) openRecords();
+  else openSettings();
 }
+$('tVer').textContent = 'ver ' + VERSION;
+
+// ---------------------------------------------------------------- settings screen
+const SET_ROWS = [
+  { k: 'music', name: 'BGM', vol: true }, { k: 'se', name: '効果音', vol: true }, { k: 'voice', name: 'うた', vol: true }, { k: 'crowd', name: '歓声', vol: true },
+  { k: 'cpu', name: 'あいての強さ', opts: ['よわい', 'ふつう', 'つよい'] },
+  { k: 'speed', name: 'たたかいの速さ', opts: ['ゆっくり', 'ふつう', 'はやい'] },
+  { k: 'shake', name: '画面のゆれ・光', opts: ['オフ', 'オン'] },
+  { k: 'all', name: 'デバッグ', opts: ['オフ', '全キャラ解放'] }];
+function buildSettings() {
+  $('setList').innerHTML = SET_ROWS.map((r, i) => '<div class="srow" data-i="' + i + '"><span class="sl">' + r.name + '</span><span class="sv"></span></div>').join('');
+  document.querySelectorAll('#setList .srow').forEach(el => {
+    el.onclick = e => {
+      if (game.mode !== 'settings') return;
+      const i = +el.dataset.i, j = e.target.closest('[data-v]'); if (!j) { setRow(i); return; }
+      let v = +j.dataset.v; if (SET_ROWS[i].vol && v === 1 && SET[SET_ROWS[i].k] === 1) v = 0;   // the first block again turns it off
+      setVal(i, v);
+    };
+  });
+}
+function drawSettings() {
+  document.querySelectorAll('#setList .srow').forEach((el, i) => {
+    const r = SET_ROWS[i], v = SET[r.k]; el.classList.toggle('on', i === game.sRow);
+    el.lastChild.innerHTML = r.vol
+      ? '<span class="seg">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(j => '<i data-v="' + j + '"' + (j <= v ? ' class="on"' : '') + '></i>').join('') + '</span><b>' + v + '</b>'
+      : '<span class="ch">' + r.opts.map((o, j) => '<i data-v="' + j + '"' + (j === v ? ' class="on"' : '') + '>' + o + '</i>').join('') + '</span>';
+  });
+}
+function setRow(i) { const n = SET_ROWS.length; i = (i + n) % n; if (i !== game.sRow) AU.se('move'); game.sRow = i; drawSettings(); }
+function setVal(i, v) {
+  const r = SET_ROWS[i]; v = clamp(v, 0, r.vol ? 10 : r.opts.length - 1); game.sRow = i;
+  if (v !== SET[r.k]) {
+    SET[r.k] = v; saveSet();
+    if (r.vol) AU.applyVol();
+    if (r.k === 'cpu') Object.assign(AIC, AI_LV[v]);
+    if (r.k === 'voice') AU.sample('voice'); else if (r.k === 'crowd') AU.sample('crowd'); else AU.se('move');
+  }
+  drawSettings();
+}
+function openSettings() {
+  game.setFrom = game.mode; game.mode = 'settings'; game.sRow = 0;
+  $('title').classList.add('hidden'); $('pause').classList.remove('show');
+  drawSettings(); $('settings').classList.add('show'); AU.se('ok');
+}
+function closeSettings() {
+  $('settings').classList.remove('show'); game.mode = game.setFrom;
+  if (game.mode === 'title') $('title').classList.remove('hidden'); else if (game.mode === 'pause') $('pause').classList.add('show');
+}
+buildSettings();
+$('bSetBack').onclick = () => { if (game.mode === 'settings') { AU.se('back'); closeSettings(); } };
+$('bPSet').onclick = () => { if (game.mode === 'pause') openSettings(); };
+
+// ---------------------------------------------------------------- records screen: the biggest of each species you have caught
+function openRecords() {
+  game.setFrom = 'title'; game.mode = 'records'; $('title').classList.add('hidden');
+  const ids = Object.keys(SPECIES); let tot = 0, kinds = 0;
+  $('recGrid').innerHTML = ids.map(id => {
+    const r = REC[id];
+    if (!r || !r.n) return '<div class="no"><img alt="" src="' + THUMBS[id] + '">？？？<span>—</span><span>&nbsp;</span></div>';
+    tot += r.n; kinds++;
+    return '<div><img alt="" src="' + THUMBS[id] + '">' + CHARS[id].name + '<span>さいだい ' + r.best + ' kg</span><span>' + r.n + 'ひき</span></div>';
+  }).join('');
+  $('recSum').textContent = 'しゅるい ' + kinds + ' / ' + ids.length + '　・　ぜんぶで ' + tot + 'ひき';
+  $('records').classList.add('show'); AU.se('ok');
+}
+function closeRecords() { $('records').classList.remove('show'); game.mode = 'title'; $('title').classList.remove('hidden'); }
+$('bRecBack').onclick = () => { if (game.mode === 'records') { AU.se('back'); closeRecords(); } };
 document.querySelectorAll('#tMenu .opt').forEach((el, k) => { el.onclick = () => { if (game.mode !== 'title') return; if (game.tOpt === k) titleGo(); else setTitleOpt(k); }; });
 $('bFight').onclick = () => haulGo();
 
@@ -2978,7 +3467,7 @@ function updateHud(dt) {
 function snapCam() { const t = camTarget(); cam.x = t.x; cam.y = t.y; cam.z = t.z; cam.lx = t.lx ?? t.x; cam.ly = t.look; cam.lz = t.lz || 0; }
 function camTarget() {
   if (seaG.visible && WORLD === 'sea') {
-    if (game.mode === 'title' || (game.mode === 'loading' && !TEAM.on)) { const a = 0.5 + Math.sin(perfT * 0.06) * 0.5; return { x: Math.sin(a) * 23 - 6, y: 8, z: Math.cos(a) * 23 + 1, look: 1.2, lz: -1, lx: -8 }; }
+    if (game.mode === 'title' || game.mode === 'records' || (game.mode === 'settings' && game.setFrom === 'title') || (game.mode === 'loading' && !TEAM.on)) { const a = 0.5 + Math.sin(perfT * 0.06) * 0.5; return { x: Math.sin(a) * 23 - 6, y: 8, z: Math.cos(a) * 23 + 1, look: 1.2, lz: -1, lx: -8 }; }
     if (FS.rv && FS.rv.t < 2.3) {
       // a catch photo: from over the water, the fish in front, the angler behind it
       const p = FS.rv.mid, h = FS.rv.h, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h), dist = 4.6 + FS.rv.L * 2.0, ox = 0.25 + FS.rv.L * 0.2;
@@ -2986,6 +3475,7 @@ function camTarget() {
     }
     const fx = Math.sin(FS.camS), fz = -Math.cos(FS.camS); return { x: FS.ax - fx * 9.4, y: 9.2, z: FS.az - fz * 9.4, look: 0, lx: FS.ax + fx * 4.2, lz: FS.az + fz * 4.2 };
   }
+  if (FEAST.on && FEAST.t > 0.3) { const cx = FEAST.x - 1.15; return { x: cx, y: GROUND_Y + 2.1, z: FEAST.z + 5.7, look: GROUND_Y + 0.85, lx: cx, lz: FEAST.z - 0.3 }; }
   if (!F1 || game.mode === 'select' || game.mode === 'loading' && !F1) return { x: 0.2, y: 1.75, z: 6.6, look: 1.2 };
   const mid = (F1.x + F2.x) / 2, sep = Math.abs(F1.x - F2.x);
   let z = clamp(8.4 + sep * 0.62, 10.2, 13.6);
@@ -2995,6 +3485,8 @@ function camTarget() {
   const air = Math.max(0, F1.y - F1.gy(), F2.y - F2.gy());
   let y = 2.0 + air * 0.3;
   if (superT > 0 && superBy) { x = lerp(x, superBy.x, 0.5); z -= 1.4; y -= 0.2; }
+  const W = game.winner;
+  if ((game.mode === 'ko' || game.mode === 'timeup') && W && W.state === 'win') { x = lerp(x, W.x, 0.6); z = Math.max(8.2, z - 2.4); y -= 0.25; }   // close in on the winner
   return { x, y, z, look: y - 0.75 };
 }
 let perfT = 0;
@@ -3013,7 +3505,8 @@ function render(dt) {
   updateFx(dt); updateParticles(dt);
   for (const c of clouds) { c.g.position.x += c.v * dt; if (c.g.position.x > 100) c.g.position.x = -100; }
   for (const p of palms) p.crown.rotation.z = Math.sin(perfT * 0.9 + p.ph) * 0.012;
-  if (seaG.visible) fishRender(dt);
+  if (seaG.visible) fishRender(dt); else if (beach.visible) fansRender(dt);
+  feastStep(dt);
   const t = camTarget();
   cam.x = damp(cam.x, t.x, 5, dt); cam.y = damp(cam.y, t.y, 5, dt); cam.z = damp(cam.z, t.z, 4, dt); cam.lx = damp(cam.lx, t.lx ?? t.x, 5, dt); cam.ly = damp(cam.ly, t.look, 5, dt); cam.lz = damp(cam.lz || 0, t.lz || 0, 5, dt);
   camShake = Math.max(0, camShake - dt * 0.9);
@@ -3028,20 +3521,22 @@ function render(dt) {
 let acc = 0, last = performance.now();
 let musicMode = null;
 function updateMusic() {
-  const m = game.mode, base = m === 'pause' ? game.prev : m;
+  const m = game.mode, inPause = m === 'pause' || (m === 'settings' && game.setFrom === 'pause');
+  const base = inPause ? game.prev : m === 'settings' || m === 'records' ? 'title' : m;
   if (m !== musicMode) {
     if (m === 'result') AU.se($('resBig').textContent === 'あなたの勝ち' ? 'win' : 'lose');
     musicMode = m;
   }
   const want = { title: 'title', select: 'title', fish: 'sea', haul: 'sea', intro: 'battle', fight: 'battle', ko: 'battle', timeup: 'battle', result: null }[base];
   if (want !== undefined) AU.playTrack(want);
-  AU.duck(m === 'pause');
+  AU.duck(inPause);
+  AU.crowdBed(['intro', 'fight', 'ko', 'timeup'].includes(m) ? 0.22 + 0.78 * HYPE.v : 0);
 }
 function frame(now) {
   requestAnimationFrame(frame);
   updateMusic();
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;   // the first frame's stamp can be earlier than the load time
-  const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1, sp = BATTLE_MODES.includes(game.mode) ? BATTLE_SPEED : 1;
+  const n0 = DEBUG ? (dbg.freeze ? 0 : dbg.fast) : 1, sp = BATTLE_MODES.includes(game.mode) ? battleSpeed() : 1;
   acc += dt * n0 * sp;
   let n = 0;
   while (acc >= DT && n < 8 * n0) { acc -= DT; n++; tick(); }
@@ -3059,7 +3554,7 @@ const dbg = DEBUG ? (window.__dbg = {
   sel: i => setSel(i), CHARS, MODELS,
   AU, get FS() { return FS; }, camera, ANG, THREE, get TEAM() { return TEAM; }, CLS, SPECIES, makeUnit, startFishing, showHaul, haulGo, enterTitle, titleGo, uiKey,
   render: () => render(DT),
-  aimStep, baitSpot,
+  aimStep, baitSpot, aimAt, FEAST, HYPE, startFeast, confetti, unlocked, get NPC() { return NPC; }, SET, REC, openSettings, openRecords, npcTick,
   hookTest(id, s, d) { FS.phase = 'play'; FS.left = 60; const f = spawnFish(true); f.id = id; f.unit = makeUnit(id, s); f.cls = SPECIES[id].cls;
     FS.lure = { x: FS.ax, z: FS.az - d, y: 0, wet: true, dip: 0 }; FS.mode = 'wait'; hookFish(f); },
 }) : null;
