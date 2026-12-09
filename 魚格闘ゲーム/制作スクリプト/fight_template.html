@@ -337,6 +337,178 @@
   #recGrid .no img { filter: brightness(0) invert(1); opacity: .14; }
   #recGrid .no { color: var(--sub); }
   #error { position: fixed; left: var(--gap); right: var(--gap); bottom: 90px; color: #ff8a80; font-size: 13px; white-space: pre-wrap; }
+
+  /* =================================================================== v7：墨と朱（和紙・墨・薄墨・朱の4色）
+     全画面（タイトル・VS・ストーリーの紙芝居）は和紙。3D の上に乗る部品は墨の面に和紙の文字。朱は「今ここ」と「決まった」だけに使う。 */
+  :root { --washi: #F3EEE3; --sumi: #161412; --usu: #8C877F; --shu: #D3381C; --shu-l: #E8573A;
+          --ink: #F3EEE3; --sub: rgba(243, 238, 227, .62); --panel: rgba(22, 20, 18, .88); --panel-hi: rgba(22, 20, 18, .95);
+          --line: rgba(243, 238, 227, .16); --track: rgba(243, 238, 227, .16);
+          --y: #E8573A; --r: #E8573A; --hp: #F3EEE3; --trail: #D3381C; --sp: #F3EEE3; --acc: #D3381C;
+          --para: none; --cham: none; --gap: 24px; --paper: none; }
+  body * { font-style: normal !important; }
+  .card { border-radius: 2px; }
+  kbd { border-radius: 2px; border: 1px solid currentColor; background: none; color: inherit; opacity: .9; }
+  .paper { background: var(--washi) var(--paper) repeat; color: var(--sumi); }
+  .paper .lbl { color: #5f5a53; }
+  .seal { display: inline-grid; place-items: center; background: var(--shu); color: var(--washi); font-weight: 900; line-height: 1; border-radius: 3px; }
+  #fade { background: var(--sumi); }
+  #dim { background: rgba(22, 20, 18, .55); }
+  #dim.hit { opacity: .45; transition: none; }
+  #flashW { background: #fffdf6; }
+  #loading { background: var(--washi) var(--paper); color: var(--sumi); }
+
+  /* ---------- title: one sheet of washi, the logo, a tuna print, the menu ---------- */
+  #title { background: var(--washi) var(--paper) repeat; color: var(--sumi); pointer-events: auto; }
+  #tGyo { position: absolute; right: 3vw; top: 50%; width: 50vw; transform: translateY(-46%); opacity: .94; pointer-events: none; }
+  #tCard { left: 7vw; width: auto; padding: 0; background: none; color: var(--sumi); clip-path: none; }
+  #tCard .logo { display: flex; align-items: flex-start; gap: 20px; font-size: clamp(52px, 6vw, 88px); letter-spacing: -.05em; line-height: 1; font-feature-settings: "palt"; }
+  #tCard .logo::after { display: none; }
+  #tCard .logo .seal { flex: none; padding: 7px 6px; margin-top: 4px; font-size: 22px; writing-mode: vertical-rl; letter-spacing: .04em; box-shadow: inset 0 0 0 3px var(--shu), inset 0 0 0 4.5px var(--washi); transform: rotate(-3deg); }
+  #tCard .tsub { margin-top: 18px; font-size: 15px; color: #5f5a53; letter-spacing: .12em; }
+  #tMenu { display: grid; grid-template-columns: none; gap: 2px; margin-top: 44px; }
+  #tMenu .opt, #tMenu .opt.mini { grid-column: auto; position: relative; display: flex; align-items: baseline; gap: 16px; padding: 8px 0 8px 22px; background: none; clip-path: none;
+               font-size: 21px; font-weight: 700; letter-spacing: .06em; text-align: left; color: rgba(22, 20, 18, .5); }
+  #tMenu .opt .lbl { font-size: 14px; color: #5f5a53; letter-spacing: .04em; font-weight: 500; opacity: 0; transition: opacity .15s; }
+  #tMenu .opt.on .lbl { opacity: 1; }
+  #tMenu .opt.on { background: none; color: var(--sumi); font-weight: 900; }
+  #tMenu .opt.on .lbl { color: #5f5a53; }
+  #tMenu .opt.on::before { content: ""; position: absolute; left: 0; top: 50%; width: 6px; height: 24px; margin-top: -12px; background: var(--shu); }
+  #tMenu .opt.gap { margin-top: 14px; }
+  #tHint { background: none; color: #5f5a53; clip-path: none; left: 7vw; transform: none; padding: 0; }
+  #tVer { color: var(--usu); }
+
+  /* ---------- fight HUD ---------- */
+  .side { top: 22px; gap: 8px; }
+  .hpf, #p2 .hpf { height: 22px; padding: 3px; background: var(--sumi); clip-path: none; border-radius: 2px; }
+  .hp, #p2 .hp { background: #3b3732; clip-path: none; }
+  .hp .fill, .hp.low .fill { background: var(--washi); }
+  .hp.poison .fill { background: #c9b8d9; }
+  .hp .trail { background: #b3ab9e; }
+  .hp .dry { background: repeating-linear-gradient(-45deg, #6d6862 0 4px, #4a4641 4px 8px); }
+  .who, #p2 .who { padding: 0; background: none; clip-path: none; gap: 10px; align-items: center; }
+  .name { font-size: 22px; font-weight: 900; color: var(--sumi); letter-spacing: .06em; text-shadow: 0 0 10px rgba(243, 238, 227, .75); }
+  body.night .name { color: var(--washi); text-shadow: 0 0 10px rgba(22, 20, 18, .8); } body.night .pips i { box-shadow: inset 0 0 0 2px var(--washi); } body.night #timer, body.night #p2 .tag { box-shadow: inset 0 0 0 1px rgba(243, 238, 227, .5); }
+  .tag { padding: 3px 6px; border-radius: 2px; font-size: 11px; font-weight: 900; letter-spacing: .06em; color: var(--washi) !important; background: var(--sumi); }
+  #p1 .tag { background: var(--shu); } #p2 .tag { background: var(--sumi); }
+  .pips i { width: 12px; height: 12px; transform: none; background: none; box-shadow: inset 0 0 0 2px var(--sumi); border-radius: 50%; }
+  .pips i.on { background: var(--shu); box-shadow: none; }
+  #timer { top: 16px; width: 76px; height: 76px; padding: 0; background: var(--sumi); clip-path: none; border-radius: 3px; font-size: 44px; color: var(--washi); }
+  #timer.low { color: var(--shu-l); }
+  .meter { padding: 10px 18px; background: var(--panel); clip-path: none; border-radius: 2px; }
+  .meter .lbl { color: var(--washi); font-size: 13px; letter-spacing: .08em; }
+  .mbar, #m2 .mbar { height: 8px; clip-path: none; background: var(--track); }
+  .mbar div, #m2 .mbar div { background: var(--washi); }
+  .meter.full .lbl { color: var(--shu-l); }
+  .meter.full .mbar div { background: var(--shu); animation: none; }
+  .meter.full kbd { border-color: currentColor; color: var(--shu-l); }
+  .combo { top: 96px; padding: 4px 14px 6px; background: var(--panel); clip-path: none; color: var(--washi); font-size: 14px; }
+  .combo b { color: var(--washi); font-size: 34px; }
+  .combo i { color: var(--shu-l); font-weight: 900; }
+  #help, #help2, #selHint, #lyr { background: var(--panel); clip-path: none; border-radius: 2px; }
+  #help.gone, #help2.gone { opacity: 0; transition: opacity .4s; }
+  #help2 .pl.p1, #selHint .pl.p1 { background: var(--shu); color: var(--washi); } #help2 .pl.p2, #selHint .pl.p2 { background: var(--washi); color: var(--sumi); }
+
+  /* ---------- announcements: a paper strip across the screen; the K.O. is a vermilion seal ---------- */
+  #announce .band { background: var(--washi) var(--paper); border: 0; box-shadow: 0 8px 30px rgba(22, 20, 18, .18); }
+  #announce b { color: var(--sumi); font-size: 60px; letter-spacing: .14em; }
+  #announce.go b { color: var(--shu); font-size: 76px; }
+  #announce.ko .band { display: none; }
+  #announce.ko b { display: grid; place-items: center; width: 216px; height: 216px; font-size: 92px; line-height: 1; letter-spacing: 0; color: var(--washi); background: var(--shu); border-radius: 6px;
+                   box-shadow: inset 0 0 0 7px var(--shu), inset 0 0 0 10px var(--washi); transform: rotate(-5deg); margin-top: -24vh; }
+  #announce.show.ko b { animation: stamp .2s cubic-bezier(.2, .9, .3, 1.2) both; }
+  @keyframes stamp { from { transform: rotate(-5deg) scale(2.2); opacity: 0; } 70% { opacity: 1; } to { transform: rotate(-5deg) scale(1); opacity: 1; } }
+  #superName { top: 17%; padding: 34px 26px; writing-mode: vertical-rl; display: flex; gap: 24px; align-items: center; background: var(--washi) var(--paper); color: var(--sumi); clip-path: none;
+               font-size: 68px; font-weight: 900; letter-spacing: .1em; box-shadow: 0 10px 40px rgba(22, 20, 18, .35); }
+  #superName .lbl { font-size: 18px !important; }
+  #superName .lbl { padding: 8px 6px; font-size: 14px; color: var(--washi); background: var(--shu); border-radius: 2px; letter-spacing: .1em; }
+
+  /* ---------- VS: two prints and a seal ---------- */
+  #vs { background: var(--washi) var(--paper); color: var(--sumi); }
+  .vsS { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding-bottom: 2vh; box-sizing: border-box; }
+  .vsS .tag { margin-top: 4px; }
+  .vsS.l { left: 0; animation: vsIn .38s ease-out both; } .vsS.r { right: 0; animation: vsIn .38s .08s ease-out both; }
+  .vsS img { width: min(38vw, 560px); height: 40vh; object-fit: contain; }
+  .vsS.r img { transform: scaleX(-1); }
+  .vsS b { font-size: 52px; font-weight: 900; letter-spacing: .1em; line-height: 1; }
+  .vsS .tag { font-size: 13px; padding: 4px 9px; }
+  .vsS.l .tag { background: var(--shu); } .vsS.r .tag { background: var(--sumi); }
+  .vsS .lbl { color: #5f5a53; font-size: 14px; }
+  .vsSeal { position: absolute; left: 50%; top: 37%; width: 132px; height: 132px; margin: -66px 0 0 -66px; display: grid; place-items: center; font-size: 84px; font-weight: 900; color: var(--washi);
+            background: var(--shu); border-radius: 6px; box-shadow: inset 0 0 0 6px var(--shu), inset 0 0 0 9px var(--washi); transform: rotate(4deg); animation: stampV .22s .3s cubic-bezier(.2, .9, .3, 1.2) both; }
+  @keyframes stampV { from { transform: rotate(4deg) scale(2.4); opacity: 0; } 70% { opacity: 1; } to { transform: rotate(4deg) scale(1); opacity: 1; } }
+  @keyframes vsIn { from { opacity: 0; transform: translateY(12px); } }
+  #vs.out { animation: fadeO .25s forwards; }
+
+  /* ---------- select: paper slips over the deck ---------- */
+  #select .card { background: var(--washi) var(--paper); color: var(--sumi); box-shadow: 0 6px 24px rgba(22, 20, 18, .16); }
+  #select .lbl { color: #5f5a53; }
+  #brand .t { font-size: 22px; font-weight: 900; letter-spacing: .04em; }
+  .pick { border-radius: 2px; }
+  .pick span { color: var(--sumi); }
+  .pick.on, .pick.p1, .pick.p2 { background: var(--washi) var(--paper); }
+  #select .pick.on { box-shadow: inset 0 0 0 3px var(--shu), 0 6px 24px rgba(22, 20, 18, .16); }
+  .pick.on span:nth-of-type(1) { color: var(--shu); }
+  #select .pick.p1 { box-shadow: inset 0 0 0 3px var(--shu); } #select .pick.p2 { box-shadow: inset 0 0 0 3px var(--sumi); } #select .pick.p1.p2 { box-shadow: inset 0 0 0 3px var(--shu), inset 0 0 0 6px var(--sumi); }
+  .pick.p1::before { background: var(--shu); color: var(--washi); } .pick.p2::after { background: var(--sumi); color: var(--washi); }
+  #iName { font-size: var(--nfs, 36px); letter-spacing: .06em; }
+  #iType { color: var(--shu); font-weight: 900; letter-spacing: .08em; }
+  #iDesc { color: var(--sumi); }
+  .stats { color: #5f5a53; }
+  .seg i { transform: none; background: rgba(22, 20, 18, .12); }
+  .seg i.on { background: var(--sumi); }
+  .moves { border-top-color: rgba(22, 20, 18, .14); }
+  #select kbd { color: var(--sumi); }
+  #select #selHint { background: var(--panel); color: var(--washi); box-shadow: none; } #selHint kbd { color: var(--washi); }
+
+  /* ---------- overlays (result, pause, settings, records, haul): washi cards ---------- */
+  .overlay { background: rgba(22, 20, 18, .35); }
+  .overlay .box { background: var(--washi) var(--paper); color: var(--sumi); clip-path: none; border-radius: 2px; box-shadow: 0 16px 60px rgba(22, 20, 18, .3); }
+  .overlay .lbl, .overlay .k { color: #5f5a53; }
+  .overlay kbd { color: var(--sumi); }
+  .acts button { color: var(--sumi); }
+  .big { font-weight: 900; letter-spacing: .08em; }
+  body.story .big { font-size: 40px; white-space: nowrap; }
+  .big.win, .big.lose { color: var(--sumi); }
+  #resBig.win::after { content: "本日の一番"; display: inline-grid; place-items: center; margin-left: 16px; padding: 8px 7px; vertical-align: middle; writing-mode: vertical-rl;
+                       font-size: 15px; letter-spacing: .12em; color: var(--washi); background: var(--shu); border-radius: 3px; transform: rotate(6deg); animation: stamp2 .2s .25s cubic-bezier(.2, .9, .3, 1.2) both; }
+  @keyframes stamp2 { from { transform: rotate(6deg) scale(2); opacity: 0; } to { transform: rotate(6deg) scale(1); opacity: 1; } }
+  #result.side { place-items: end start; padding-bottom: 8vh; background: none; }
+  #resFeast b { color: var(--shu); }
+  .srow.on { background: rgba(211, 56, 28, .08); }
+  .srow.on .sl { color: var(--shu); }
+  .srow .seg i.on { background: var(--sumi); }
+  .ch i { color: #5f5a53; background: rgba(22, 20, 18, .07); clip-path: none; border-radius: 2px; }
+  .ch i.on { background: var(--sumi); color: var(--washi); }
+  .hgrid .q, #recGrid .no img { filter: none; }
+  #recGrid .no img { opacity: .18; filter: grayscale(1); }
+  .hsec + .hsec { border-top-color: rgba(22, 20, 18, .14); }
+  #recGrid { grid-template-columns: repeat(3, 220px); gap: 10px 18px; }
+  #recGrid .secH { color: var(--sumi); font-size: 13px; padding: 12px 0 2px; border-bottom: 1px solid rgba(22, 20, 18, .14); }
+  #recGrid .rc { font-size: 13px; } #recGrid .rc span { font-size: 11px; color: #5f5a53; }
+  #recGrid .rc img { width: 64px; height: 36px; } #recGrid .rc { grid-template-columns: 64px 1fr; }
+  #recGrid .no { color: rgba(22, 20, 18, .45); } #recGrid .no span { color: rgba(22, 20, 18, .4); }
+  .hgrid div span, #recGrid .rc span, #resStats span:nth-child(odd) { color: #5f5a53; }
+
+  /* ---------- fishing: ink panels ---------- */
+  #fTimer { background: var(--sumi); clip-path: none; border-radius: 3px; }
+  #fAct, #fMsg, #bonk, #reveal { clip-path: none; border-radius: 2px; }
+  .tbar { clip-path: none; } .tbar .tf { background: var(--washi); } .tbar.hot .tf { background: var(--shu); }
+  #mark { background: var(--shu); box-shadow: none; }
+
+  /* ---------- story cards: one washi sheet, a print, vertical text ---------- */
+  #story { position: fixed; inset: 0; background: var(--washi) var(--paper); color: var(--sumi); }
+  #story .sGyo { position: absolute; left: 6vw; top: 50%; width: 46vw; max-height: 62vh; object-fit: contain; transform: translateY(-50%); }
+  #story .sText { position: absolute; right: 8vw; top: 12vh; bottom: 14vh; display: flex; flex-direction: column; gap: 3.6vw; writing-mode: vertical-rl; }
+  #story .sAct { display: flex; align-items: center; gap: 22px; }
+  #story .sAct .seal { display: block; padding: 10px 8px; font-size: 17px; letter-spacing: .12em; white-space: nowrap; }
+  #story .sAct b { font-size: clamp(36px, 4.2vw, 56px); font-weight: 900; letter-spacing: .14em; white-space: nowrap; }
+  #story p { margin: 0; font-size: clamp(16px, 1.55vw, 21px); font-weight: 700; line-height: 2.1; letter-spacing: .16em; }
+  #story p span { display: block; white-space: nowrap; }
+  #story .sStats { position: absolute; left: 7vw; bottom: 13vh; display: grid; grid-template-columns: auto auto; gap: 8px 22px; align-items: baseline; font-size: 14px; color: #5f5a53; }
+  #story .sStats b { font-size: 28px; color: var(--sumi); font-weight: 900; }
+  #story .sHint { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); display: flex; gap: 22px; color: #5f5a53; font-size: 13px; }
+  #story kbd { color: var(--sumi); }
+  #story.in .sGyo { animation: vsIn .5s ease-out both; } #story.in .sText > * { animation: vsIn .5s ease-out both; } #story.in .sText > :nth-child(2) { animation-delay: .15s; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -365,14 +537,14 @@
     <span><kbd>A</kbd><kbd>D</kbd>移動</span>
     <span><kbd>W</kbd>ジャンプ</span>
     <span><kbd>S</kbd>しゃがむ</span>
-    <span>うしろでガード</span>
+    <span><kbd>R</kbd>ガード</span>
     <span><kbd>J</kbd>弱</span>
     <span><kbd>K</kbd>強</span>
     <span><kbd>L</kbd>必殺</span>
     <span><kbd>J</kbd><kbd>K</kbd>投げ</span>
     <span><kbd>Esc</kbd>ポーズ</span>
   </div>
-  <div id="help2" class="card hidden"><span class="pl p1">1P</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移動</span><span><kbd>F</kbd>弱</span><span><kbd>G</kbd>強</span><span><kbd>H</kbd>必殺</span><span><kbd>T</kbd>超必殺</span><span class="gap"></span><span class="pl p2">2P</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>移動</span><span><kbd>J</kbd>弱</span><span><kbd>K</kbd>強</span><span><kbd>L</kbd>必殺</span><span><kbd>I</kbd>超必殺</span></div>
+  <div id="help2" class="card hidden"><span class="pl p1">1P</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移動</span><span><kbd>F</kbd>弱</span><span><kbd>G</kbd>強</span><span><kbd>H</kbd>必殺</span><span><kbd>R</kbd>ガード</span><span><kbd>T</kbd>超必殺</span><span class="gap"></span><span class="pl p2">2P</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>移動</span><span><kbd>J</kbd>弱</span><span><kbd>K</kbd>強</span><span><kbd>L</kbd>必殺</span><span><kbd>U</kbd>ガード</span><span><kbd>I</kbd>超必殺</span></div>
 </div>
 <div id="lyr" class="card hidden"></div>
 <div id="dim"></div>
@@ -380,6 +552,7 @@
 <div id="announce"><div class="band"></div><b id="annT"></b></div>
 <div id="superName"></div>
 <div id="vs" class="hidden"></div>
+<div id="story" class="hidden"></div>
 
 <div id="select" class="hidden">
   <div id="lcol">
@@ -398,14 +571,16 @@
 </div>
 
 <div id="title" class="hidden">
-  <div id="tCard" class="card">
-    <div class="logo">フィシュキング</div>
+  <img id="tGyo" alt="">
+  <div id="tCard">
+    <div class="logo">フィシュキング<i class="seal">魚王</i></div>
     <div class="lbl tsub">魚が、甲板で、なぐり合う。</div>
     <div id="tMenu">
-      <div class="opt on">ふたりで対戦<span class="lbl">甲板で1対1。海に落としたら勝ち</span></div>
+      <div class="opt on">ストーリー<span class="lbl">さしみにされたくない</span></div>
+      <div class="opt">ふたりで対戦<span class="lbl">甲板で1対1。海に落としたら勝ち</span></div>
       <div class="opt">ひとりで対戦<span class="lbl">CPUと1対1</span></div>
       <div class="opt">釣ってたたかう<span class="lbl">60秒釣って、その魚たちで勝ちぬき戦</span></div>
-      <div class="opt mini">きろく</div>
+      <div class="opt mini gap">きろく</div>
       <div class="opt mini">せってい</div>
     </div>
   </div>
@@ -488,11 +663,12 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '6.0';
+const VERSION = '7.0';
 const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, lyr: 0, all: 0, sv: 2 };
 try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
-const SPEEDS = [1, 1.25, 1.5], battleSpeed = () => SPEEDS[SET.speed] || 1.25;
+const SPEEDS = [1.15, 1.4, 1.7],   // v7: everything a notch faster
+      MOVE_K = 1.2, battleSpeed = () => SPEEDS[SET.speed] || 1.25;
 const unlocked = id => IDS.includes(id);   // v6：6種は最初から全部えらべる
 // best catch per species
 const REC = (() => { try { return JSON.parse(localStorage.getItem('fk_records') || '{}'); } catch (e) { return {}; } })();
@@ -504,6 +680,8 @@ function addRecord(u) {
 }
 // v6：6種だけ（キャラを広げるより、1種ずつの「らしさ」を磨く）。ほかの魚の技のデータは「土台」として残す
 const IDS = ['tuna', 'puffer', 'eel', 'mola', 'archer', 'angler'];
+const IMGS = { washi: '__IMG_WASHI__', gyo: { tuna: '__IMG_GYO_TUNA__', puffer: '__IMG_GYO_PUFFER__', eel: '__IMG_GYO_EEL__', mola: '__IMG_GYO_MOLA__', archer: '__IMG_GYO_ARCHER__', angler: '__IMG_GYO_ANGLER__' } };
+document.documentElement.style.setProperty('--paper', 'url(' + IMGS.washi + ')');
 const THUMBS = { tuna: '__THUMB_TUNA__', puffer: '__THUMB_PUFFER__', eel: '__THUMB_EEL__', mola: '__THUMB_MOLA__', archer: '__THUMB_ARCHER__', angler: '__THUMB_ANGLER__' };
 
 let seed = (Date.now() & 0xffff) | 1;
@@ -851,7 +1029,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-const HORIZON = '#e2f4fc';
+const HORIZON = '#e9e4d9';   // v7: washi haze (the sky dome and everything else go through inkWorld)
 scene.background = new THREE.Color(HORIZON);
 // sky dome: the gradient follows the real horizon whatever way the camera looks (a screen-space gradient showed a seam when looking down)
 const skyDome = (() => {
@@ -1136,7 +1314,7 @@ function dust(x, n, power = 1.6) {
   for (let i = 0; i < n; i++) spawnP(x + rr(-0.4, 0.4), GROUND_Y + 0.05, rr(-0.3, 0.3), rr(-1, 1) * power, rr(0.6, 1.6) * power * 0.6, rr(0.03, 0.07), rr(0.3, 0.6), '#e6cf9c', -4, 3);
 }
 // confetti from above the view: only on the big moments (super, K.O., the winner's joy)
-const CONF = ['#ffd23f', '#ff4f4f', '#36a3ff', '#ffffff', '#5fd38d'];
+const CONF = ['#f3eee3', '#d3381c', '#f3eee3', '#e8e0cf'];   // washi and vermilion paper only
 function confetti(x, n, spread = 3, col) {
   for (let i = 0; i < n; i++) spawnP(x + rr(-spread, spread), rr(3.6, 5.2), rr(-1, 1), rr(-0.5, 0.5), rr(-0.4, 0.6), rr(0.035, 0.06), rr(2.4, 3.4), col && i % 3 === 0 ? col : CONF[i % CONF.length], -1.8, 1.3);
 }
@@ -1175,6 +1353,47 @@ function ring(x, y, color, size, life = 0.22, z = 0.4, op = 0.85) {
 function glow(x, y, color, size, life = 0.3, op = 0.7) {
   const m = glowSprite(color, op); m.position.set(x, y, 0.4);
   addFx(m, life, (f, u) => { m.scale.setScalar(2 * size * (0.5 + 0.5 * Math.sqrt(u))); m.material.opacity = op * (1 - u); });
+}
+// ink: the one hit effect. A splash of sumi thrown the way the blow went, gone in about 0.3 s.
+// four splash shapes drawn once at load (a ragged blot, streaks thrown to +x, a few drops)
+const INK_TEX = (() => {
+  const out = [];
+  for (let v = 0; v < 4; v++) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fff';
+    const cx = 112, cy = 128, R = 46 + v * 3, N = 64, ph = [rr(0, 6), rr(0, 6), rr(0, 6)];
+    g.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * Math.PI * 2, f = Math.cos(a);
+      const r = R * (1 + 0.16 * Math.sin(a * 5 + ph[0]) + 0.1 * Math.sin(a * 11 + ph[1]) + 0.07 * Math.sin(a * 17 + ph[2])) * (1 + 0.35 * Math.max(0, f) ** 3);
+      i ? g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    g.fill();
+    for (let k = 0; k < 7 + v; k++) {   // streaks: thick at the blot, thin at the tip, thrown forward
+      const a = rr(-0.75, 0.75), L = rr(60, 118), w = rr(5, 11), x0 = cx + Math.cos(a) * R * 0.7, y0 = cy + Math.sin(a) * R * 0.7, x1 = cx + Math.cos(a) * (R + L), y1 = cy + Math.sin(a) * (R + L);
+      const nx = -Math.sin(a), ny = Math.cos(a);
+      g.beginPath(); g.moveTo(x0 + nx * w, y0 + ny * w); g.quadraticCurveTo((x0 + x1) / 2 + nx * w * 0.4, (y0 + y1) / 2 + ny * w * 0.4, x1, y1); g.quadraticCurveTo((x0 + x1) / 2 - nx * w * 0.4, (y0 + y1) / 2 - ny * w * 0.4, x0 - nx * w, y0 - ny * w); g.fill();
+      g.beginPath(); g.arc(x1 + Math.cos(a) * rr(6, 14), y1 + Math.sin(a) * rr(6, 14), rr(2.5, 6), 0, 7); g.fill();
+    }
+    for (let k = 0; k < 16; k++) {   // loose drops, mostly ahead
+      const a = rr(-1.2, 1.2) + (rnd() < 0.2 ? Math.PI : 0), d = rr(R * 1.2, 120);
+      g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rr(1.5, 5.5), 0, 7); g.fill();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; out.push(t);
+  }
+  return out;
+})();
+const INK = '#161412', SHU = '#d3381c', USU = '#8c877f';
+function inkSplash(x, y, dir, size = 1, big = false, color = INK) {
+  if (color === INK && STAGE.rule === 'night') color = '#f3eee3';
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: INK_TEX[Math.floor(rnd() * INK_TEX.length)], color, transparent: true, opacity: 1, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  m.renderOrder = 1; m.material.depthTest = true; m.position.set(x + dir * 0.35, y + 0.05, -0.55);
+  m.material.rotation = (dir < 0 ? Math.PI : 0) + rr(-0.45, 0.45) * (dir < 0 ? -1 : 1) + rr(-0.15, 0.15);
+  const S = 1.05 * size * (big ? 1.3 : 1);
+  addFx(m, big ? 0.36 : 0.28, (f, u) => {
+    const e = 1 - (1 - Math.min(1, u * 4)) ** 3;   // thrown open in the first quarter, then it just fades
+    m.scale.setScalar(S * (0.45 + 0.55 * e)); m.material.opacity = u < 0.35 ? 1 : 1 - (u - 0.35) / 0.65;
+  });
+  for (let i = 0; i < (big ? 10 : 5); i++) spawnP(x, y, 0.6, dir * rr(1.5, 5.5) * size, rr(-1, 3.5) * size, rr(0.025, 0.05), rr(0.2, 0.38), color, -12, 2);
 }
 function updateFx(dt) {
   for (let i = fxList.length - 1; i >= 0; i--) {
@@ -1545,7 +1764,7 @@ async function loadModel(id) {
   const gltf = await new Promise((res, rej) => loader.parse(b64buf('glb_' + id), '', res, rej));
   const mats = [], bones = {};
   gltf.scene.traverse(o => {
-    if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); if (!/glow/i.test(o.material.name)) mats.push(o.material); }
+    if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); o.material.userData.fish = true; if (!/glow/i.test(o.material.name)) mats.push(o.material); }
     if (o.isBone) bones[o.name] = o;
   });
   const mixer = new THREE.AnimationMixer(gltf.scene), acts = {};
@@ -1577,7 +1796,7 @@ function cloneSkinned(src) {
 function instModel(id) {
   const base = MODELS[id], sc = cloneSkinned(base.scene), mats = [], bones = {};
   sc.traverse(o => {
-    if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); if (!/glow/i.test(o.material.name)) mats.push(o.material); }
+    if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); o.material.userData.fish = true; if (!/glow/i.test(o.material.name)) mats.push(o.material); }
     if (o.isBone) bones[o.name] = o;
   });
   const mixer = new THREE.AnimationMixer(sc), acts = {};
@@ -1664,7 +1883,7 @@ function resetFighter(F) {
   play(F.M, 'Idle', 1, 0, true);
   syncRoot(F);
 }
-function disposeFighter(F) { if (!F) return; F.turn.remove(F.M.scene); scene.remove(F.root); scene.remove(F.shadow); }
+function disposeFighter(F) { if (!F) return; F.turn.remove(F.M.scene); scene.remove(F.root); scene.remove(F.shadow); if (F.arc) scene.remove(F.arc); }
 
 function boneXY(F, name) {
   const b = F.M.bones[name]; if (!b) return { x: F.root.position.x, y: F.root.position.y };
@@ -1693,9 +1912,12 @@ function feed(F, I) {
   const d = I.v < 0 ? (fwd < 0 ? 1 : fwd > 0 ? 3 : 2) : I.v > 0 ? (fwd < 0 ? 7 : fwd > 0 ? 9 : 8) : (fwd < 0 ? 4 : fwd > 0 ? 6 : 5);
   const prev = F.hist[F.hist.length - 1];
   F.hist.push(d); if (F.hist.length > 40) F.hist.shift();
+  if ((d === 4 || d === 1) && prev !== 4 && prev !== 1) F.backT = F.t;
   if (d === 6 && prev !== 6) { if (F.t - F.tap6 < 14) { F.dashReq = 1; F.dashT = F.t; } F.tap6 = F.t; }
   if (d === 4 && prev !== 4) { if (F.t - F.tap4 < 14) { F.dashReq = -1; F.dashT = F.t; } F.tap4 = F.t; }
   if (I.dash) { F.dashReq = I.dash; F.dashT = F.t; }
+  if (I.g && !F.inG) F.gPressT = F.t;
+  F.inG = !!I.g;
   F.upEdge = I.v > 0 && F.inV <= 0;
   F.inH = I.h; F.inV = I.v; F.down = I.v < 0;
 }
@@ -1721,7 +1943,7 @@ function stepFighter(F, O, I) {
     case 'jump': if (!tryAct(F, O, null)) airExtra(F); break;
     case 'land': F.vx = 0; if (--F.st <= 0) toNeutral(F, O); break;
     case 'dash':
-      if (F.dashDir > 0) { const u = F.st / F.dashLen; F.vx = F.facing * F.def.dashV * (0.3 + 0.7 * u); if (F.dashLen - F.st > 7 && tryAct(F, O, null)) break; }
+      if (F.dashDir > 0) { const u = F.st / F.dashLen; F.vx = F.facing * F.def.dashV * MOVE_K * (0.3 + 0.7 * u); if (F.dashLen - F.st > 7 && tryAct(F, O, null)) break; }
       if (--F.st <= 0 && !F.air) toNeutral(F, O);
       break;
     case 'move': stepMove(F, O); break;
@@ -1739,6 +1961,11 @@ function stepFighter(F, O, I) {
 function groundNeutral(F, O) {
   faceTo(F, O);
   if (tryAct(F, O, null)) return;
+  if (F.inG) {
+    F.state = 'guard'; F.crouching = F.inV < 0; F.vx = 0;
+    if (F.M.curName !== 'Block') play(F.M, 'Block', 1.4, 0.06);
+    return;
+  }
   if (F.inV > 0) { startJump(F); return; }
   if (F.dashReq && F.t - F.dashT <= 2) { startDash(F, F.dashReq); F.dashReq = 0; return; }
   const crouch = F.inV < 0, fwd = F.inH * F.facing;
@@ -1750,8 +1977,8 @@ function groundNeutral(F, O) {
   if (crouch) { F.state = 'crouch'; F.crouching = true; F.vx = 0; loopAnim(F.M, 'Crouch', 1, 0.1); return; }
   F.crouching = false;
   if (fwd !== 0) {
-    F.state = 'walk'; F.vx = fwd * (fwd > 0 ? F.def.walkF : F.def.walkB) * F.facing * spdMul(F);
-    loopAnim(F.M, F.def.walk, fwd > 0 ? F.def.walkRate : -F.def.walkRate * 0.85, 0.12); return;
+    F.state = 'walk'; F.vx = fwd * (fwd > 0 ? F.def.walkF : F.def.walkB) * MOVE_K * F.facing * spdMul(F);
+    loopAnim(F.M, F.def.walk, (fwd > 0 ? F.def.walkRate : -F.def.walkRate * 0.85) * MOVE_K, 0.12); return;
   }
   F.state = 'idle'; F.vx = 0; loopAnim(F.M, 'Idle', 1, 0.14);
 }
@@ -1778,7 +2005,7 @@ function airExtra(F) {
 }
 function trackVx(F, O, vy, vx0, max) { const t = 2 * vy / G, d = (O.x - F.x) * F.facing - 0.5; return clamp(d / t, Math.min(vx0, 0.5), max); }
 function startJump(F) {
-  F.state = 'jump'; F.air = true; F.vy = F.def.jumpV * (F.mudT > 0 ? 0.85 : 1); F.vx = F.inH * F.def.jumpX * spdMul(F); F.crouching = false; F.airAtk = false; F.jumpSerial++; F.airJ = 0;
+  F.state = 'jump'; F.air = true; F.vy = F.def.jumpV * (F.mudT > 0 ? 0.85 : 1); F.vx = F.inH * F.def.jumpX * MOVE_K * spdMul(F); F.crouching = false; F.airAtk = false; F.jumpSerial++; F.airJ = 0;
   play(F.M, 'Jump', 1, 0.06); dust(F.x, 5, 1.2);
 }
 function startDash(F, d) {
@@ -1867,8 +2094,10 @@ function physics(F, O) {
     if (F.over && F.y <= SEA_Y + 0.3) { splashDown(F); return; }
     if (F.y <= floor && F.vy <= 0) { F.y = floor; F.air = false; F.vy = 0; F.vx = 0; onLand(F, O); }
   } else {
+    if (STAGE.rule === 'ice' && F.state !== 'down') { F.ivx = (F.ivx || 0) + (F.vx - (F.ivx || 0)) * 0.07; F.vx = F.ivx; }   // 氷：止まれない、すぐには動けない
+    else F.ivx = F.vx;
     F.x += (F.vx + F.kx) * DT;
-    F.kx = Math.sign(F.kx) * Math.max(0, Math.abs(F.kx) - 9 * DT);
+    F.kx = Math.sign(F.kx) * Math.max(0, Math.abs(F.kx) - (STAGE.rule === 'ice' ? 2.5 : 9) * DT);
     if (F.state !== 'down' && F.state !== 'getup' && F.state !== 'lose') F.y = F.gy();
   }
   if (!edgeCheck(F, O)) F.x = clamp(F.x, -WALL, WALL);
@@ -1949,9 +2178,33 @@ function checkHits() {
   for (const [A, D, c, kind] of res) { A.hitDone.add(c.i); applyHit(A, D, c.h, c.x, c.y, A.x, kind); }  // both land on a trade
   if (game.mode === 'ko' && F1.hp <= 0 && F2.hp <= 0) game.winner = null;
 }
+// ---------------------------------------------------------------- guard: an ink arc in front of the fish while it guards; a vermilion burst on a just guard
+const ARC_GEO = new THREE.RingGeometry(0.86, 1, 48, 1, -1.05, 2.1);
+function guardArc(F) {
+  if (!F.arc) {
+    F.arc = new THREE.Mesh(ARC_GEO, new THREE.MeshBasicMaterial({ color: '#161412', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); F.arc.material.userData.noInk = true;
+    F.arc.renderOrder = 5; scene.add(F.arc);
+  }
+  const on = F.state === 'guard' || F.state === 'block', R = hurtRect(F);
+  F.shieldK = Math.max(0, (F.shieldK || 0) - DT * 5);
+  const want = on ? 0.55 + 0.4 * F.shieldK : 0;
+  F.arc.material.opacity += (want - F.arc.material.opacity) * 0.35;
+  F.arc.visible = F.arc.material.opacity > 0.01;
+  if (!F.arc.visible) return;
+  const h = R.y1 - R.y0, r = Math.max(0.45, h * 0.62) * (1 + 0.12 * F.shieldK);
+  F.arc.position.set(F.facing > 0 ? R.x1 - r * 0.55 : R.x0 + r * 0.55, (R.y0 + R.y1) / 2, 0.6);
+  F.arc.scale.set(r, r, 1); F.arc.rotation.z = F.facing > 0 ? 0 : Math.PI;
+  F.arc.material.color.set(F.justT > 0 ? '#d3381c' : '#161412');
+  if (F.justT > 0) F.justT--;
+}
+function justFx(D, hx, hy) {
+  inkSplash(hx, hy, Math.sign(hx - D.x) || D.facing, 1.2, true, SHU);
+  stop = Math.max(stop, 14); floatText(D, 'ジャストガード');
+}
 function canBlock(D, h, srcX) {
   if (h.unblock || D.air) return false;
   if (!['idle', 'walk', 'crouch', 'guard', 'block'].includes(D.state)) return false;
+  if (D.inG) return true;   // the guard button: high, mid and low alike
   const away = -(Math.sign(srcX - D.x) || D.facing);
   if (D.inH === 0 || Math.sign(D.inH) !== away) return false;
   if (h.lvl === 'low' && !D.down) return false;
@@ -1966,21 +2219,24 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
   const dir = Math.sign(D.x - srcX) || A.facing;
   if (!proj && kind !== 'su' && D.state === 'move' && inWin(D.mf, D.move.counterF)) {
     faceTo(D, A); D.yaw = D.facing * Math.PI / 2; startMove(D, A, D.move.counterTo || 'CT'); D.inv = 12;
-    stop = Math.max(stop, 12); D.shakeT = 12; D.flash = 6; AU.se('parry'); ring(hx, hy, '#ffffff', 1.3, 0.25); burst(hx, hy, 12, 3.4, '#ffffff', 0, [0.03, 0.06], [0.15, 0.3]);
+    stop = Math.max(stop, 12); D.shakeT = 12; D.flash = 6; AU.se('parry'); inkSplash(hx, hy, -dir, 1.1, false, SHU); floatText(D, 'カウンター');
     return;
   }
   if (D.state === 'move' && D.armorLeft > 0 && inWin(D.mf, D.move.armorF) && kind !== 'su') {
     D.armorLeft--; AU.se('hitL'); damage(A, D, Math.round(h.dmg * 0.5)); stop = Math.max(stop, 8); D.shakeT = 8; D.flash = 6;
-    ring(hx, hy, '#ffffff', 1.1); burst(hx, hy, 8, 3, '#ffffff'); A.hitConfirm = true; return;
+    inkSplash(hx, hy, dir, 0.8, false, USU); A.hitConfirm = true; return;
   }
   if (canBlock(D, h, srcX)) {
-    D.state = 'block'; D.st = h.bstun; D.move = null; D.crouching = D.down; D.vx = 0;
-    play(D.M, 'Block', 1.6, 0.03); AU.se('block', 0.04);
-    if (kind !== 'n') damage(A, D, Math.round(h.dmg * 0.15));
+    const just = D.t - (D.gPressT ?? -99) <= 8 || D.t - (D.backT ?? -99) <= 6;   // guard pressed just before the hit
+    D.state = 'block'; D.st = just ? 2 : h.bstun; D.move = null; D.crouching = D.down; D.vx = 0;
+    play(D.M, 'Block', 1.6, 0.03); AU.se(just ? 'parry' : 'block', 0.04);
+    if (just) { gain(D, 8); D.flash = 6; D.justT = 24; justFx(D, hx, hy); }
+    else if (kind !== 'n') damage(A, D, Math.round(h.dmg * 0.15));
+    D.shieldK = 1;
     pushback(A, D, dir, h.push * 0.9, proj);
     stop = Math.max(stop, Math.max(4, h.hs - 2)); D.shakeT = stop;
     gain(A, h.dmg * 0.05); gain(D, h.dmg * 0.04);
-    burst(hx, hy, 8, 2.6, '#cfeaff', 0, [0.03, 0.06], [0.15, 0.3]); ring(hx, hy, '#bfe6ff', 0.8, 0.18);
+    if (!just) inkSplash(hx, hy, -dir, 0.55, false, USU);
     A.hitConfirm = true;
     if (DEBUG && dbg.onHit) dbg.onHit(A, D, h, true);
     return;
@@ -2021,10 +2277,10 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
   cheer(A === F1 ? 1 : -1, big || h.kd ? 0.14 : 0.06 + 0.02 * Math.min(4, D.combo));
   if (big || D.combo >= 3) AU.roar(Math.min(1, 0.3 + D.combo * 0.08 + (big ? 0.2 : 0)));
   AU.se(big || h.kd ? 'hitH' : 'hitL', 0.03);
-  burst(hx, hy, big ? 16 : 10, big ? 4.2 : 3.2, '#ffffff', 0, [0.03, 0.07], [0.15, 0.32]);
-  burst(hx, hy, big ? 8 : 4, 2.4, h.elec ? '#ffe45c' : h.poison ? '#9b5cff' : '#ffd36b', 0, [0.03, 0.06], [0.2, 0.4]);
-  ring(hx, hy, h.elec ? '#ffe45c' : '#ffffff', big ? 1.3 : 0.9, 0.2);
-  if (h.hs >= 10) shakeCam(big ? 0.14 : 0.08);
+  inkSplash(hx, hy, dir, kind === 'su' ? 2.2 : big || h.kd ? 1.7 : h.dmg >= 50 ? 1.3 : 1.0, big || kind === 'su');
+  if (h.elec || h.poison) burst(hx, hy, 8, 3, h.elec ? '#ffe45c' : '#9b5cff', 0, [0.03, 0.06], [0.2, 0.4]);   // the colour says what the hit left behind
+  if (h.hs >= 10 || h.kd) shakeCam(big ? 0.2 : 0.1);
+  if (big || kind === 'su') { $('dim').classList.add('hit'); clearTimeout(applyHit.dt); applyHit.dt = setTimeout(() => $('dim').classList.remove('hit'), 70); }
   if (DEBUG && dbg.onHit) dbg.onHit(A, D, h, false);
 }
 function damage(A, D, n) {
@@ -2036,7 +2292,7 @@ function damage(A, D, n) {
     game.mode = 'ko'; game.t = 0; game.winner = D === F1 ? F2 : F1;
     if (game.winner.hp <= 0) game.winner = null;
     stop = Math.max(stop, 28); slow = 80; announce('K.O.', 'ko', 140);
-    if (game.winner) { cheer(game.winner === F1 ? 1 : -1, 1); AU.roar(1); confetti(camera.position.x, 90, 5); }
+    if (game.winner) { cheer(game.winner === F1 ? 1 : -1, 1); AU.roar(1); }
   } else if (game.mode === 'ko') game.winner = null;
   if (D.state !== 'air') {   // poison / chip KO: fall over
     if (D.heldBy) { D.heldBy.holding = null; D.heldBy = null; }
@@ -2197,12 +2453,12 @@ function clearProjs() { for (const P of projs) { scene.remove(P.mesh); if (P.hal
 
 // ---------------------------------------------------------------- super flash
 function superFlash(F, m) {
-  stop = Math.max(stop, 34); superT = 34; superBy = F; AU.se('super'); cheer(F === F1 ? 1 : -1, 0.45); AU.roar(0.75); confetti(F.x, 30, 3);
+  stop = Math.max(stop, 34); superT = 34; superBy = F; AU.se('super'); cheer(F === F1 ? 1 : -1, 0.45); AU.roar(0.75);
   $('dim').classList.add('on');
   const el = $('superName'); el.innerHTML = '<span class="lbl">超必殺</span>' + m.name;
   el.style.left = F.side ? 'auto' : 'var(--gap)'; el.style.right = F.side ? 'var(--gap)' : 'auto';
   el.classList.add('show');
-  const c = F.root.position; glow(c.x, c.y, F.def.color, 1.6, 0.45, 0.45); ring(c.x, c.y, '#ffffff', 2.0, 0.4);
+  const c = F.root.position; glow(c.x, c.y, F.def.color, 1.6, 0.45, 0.45);
 }
 
 // ================================================================== CPU
@@ -2599,11 +2855,11 @@ const AU = (() => {
 })();
 
 // ================================================================== input
-const KEYMAP = { KeyQ: 'camL', KeyE: 'camR', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I', KeyF: 'J', KeyG: 'K', KeyH: 'L', KeyT: 'I' };
+const KEYMAP = { KeyQ: 'camL', KeyE: 'camR', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I', KeyF: 'J', KeyG: 'K', KeyH: 'L', KeyT: 'I', KeyR: 'guard', KeyU: 'guard' };
 const keys = new Set(), pressQ = [], raw = new Set();
 // ふたりで対戦：1P は WASD と F G H T、2P は 矢印と J K L I
-const P1MAP = { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', KeyF: 'J', KeyG: 'K', KeyH: 'L', KeyT: 'I' };
-const P2MAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I' };
+const P1MAP = { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', KeyF: 'J', KeyG: 'K', KeyH: 'L', KeyT: 'I', KeyR: 'guard' };
+const P2MAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I', KeyU: 'guard' };
 const keys2 = new Set(), pressQ2 = [];
 const vsFight = () => game.vs2 && ['intro', 'fight', 'ko', 'timeup'].includes(game.mode);
 function vsDown(code) { const a = P1MAP[code], b = P2MAP[code]; if (a) { keys.add(a); if ('JKLI'.includes(a)) pressQ.push(a); } if (b) { keys2.add(b); if ('JKLI'.includes(b)) pressQ2.push(b); } return !!(a || b); }
@@ -2674,8 +2930,8 @@ function padUp(code) { const k = KEYMAP[code]; if (k) keys.delete(k); raw.delete
 const PADS = [{ held: new Set(), lat: new Set(), cat: '' }, { held: new Set(), lat: new Set(), cat: '' }];
 function pollPad2(dt, list) {
   for (let n = 0; n < 2; n++) {
-    const gp = list[n], S = PADS[n], MAPn = n ? { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', J: 'KeyJ', K: 'KeyK', Lk: 'KeyL', I: 'KeyI', ok: 'Enter' }
-      : { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', J: 'KeyF', K: 'KeyG', Lk: 'KeyH', I: 'KeyT', ok: game.mode === 'select' ? 'KeyF' : 'Enter' };
+    const gp = list[n], S = PADS[n], MAPn = n ? { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', J: 'KeyJ', K: 'KeyK', Lk: 'KeyL', I: 'KeyI', G: 'KeyU', ok: 'Enter' }
+      : { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', J: 'KeyF', K: 'KeyG', Lk: 'KeyH', I: 'KeyT', G: 'KeyR', ok: game.mode === 'select' ? 'KeyF' : 'Enter' };
     const want = new Set();
     if (gp) {
       const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) < 0.18 ? 0 : v; };
@@ -2685,7 +2941,7 @@ function pollPad2(dt, list) {
       const B = i => b(i) && !S.lat.has(i), lx = ax(0), ly = ax(1);
       if (B(BT.LT) || lx < -0.5) want.add(MAPn.L); if (B(BT.RT) || lx > 0.5) want.add(MAPn.R);
       if (B(BT.UP) || ly < -0.5 || (cat === 'fight' && B(BT.X))) want.add(MAPn.U); if (B(BT.DN) || ly > 0.5) want.add(MAPn.D);
-      if (cat === 'fight') { if (B(BT.SQ) || B(BT.L1)) want.add(MAPn.J); if (B(BT.TR) || B(BT.L1)) want.add(MAPn.K); if (B(BT.O)) want.add(MAPn.Lk); if (B(BT.R1)) want.add(MAPn.I); }
+      if (cat === 'fight') { if (B(BT.SQ) || B(BT.L1)) want.add(MAPn.J); if (B(BT.TR) || B(BT.L1)) want.add(MAPn.K); if (B(BT.O)) want.add(MAPn.Lk); if (B(BT.R1)) want.add(MAPn.I); if (B(BT.L2) || B(BT.R2)) want.add(MAPn.G); }
       else { if (B(BT.O)) want.add(MAPn.ok); if (B(BT.X)) want.add('Escape'); }
       if (B(BT.OPT)) want.add('Escape');
     }
@@ -2712,7 +2968,7 @@ function pollPad(dt) {
     if (game.mode === 'pause') { if (B(BT.TR)) want.add('KeyQ'); if (B(BT.SQ)) want.add('KeyS'); }
   } else if (cat === 'fight') {
     if (L) want.add('KeyA'); if (R) want.add('KeyD'); if (U || B(BT.X)) want.add('KeyW'); if (D) want.add('KeyS');
-    if (B(BT.SQ) || B(BT.L1)) want.add('KeyJ'); if (B(BT.TR) || B(BT.L1)) want.add('KeyK'); if (B(BT.O)) want.add('KeyL'); if (B(BT.R1)) want.add('KeyI');
+    if (B(BT.SQ) || B(BT.L1)) want.add('KeyJ'); if (B(BT.TR) || B(BT.L1)) want.add('KeyK'); if (B(BT.O)) want.add('KeyL'); if (B(BT.R1)) want.add('KeyI'); if (B(BT.L2) || B(BT.R2)) want.add('KeyR');
     if (B(BT.OPT)) want.add('Escape');
   } else {
     if (L) want.add('KeyA'); if (R) want.add('KeyD'); if (U) want.add('KeyW'); if (D) want.add('KeyS');
@@ -2747,11 +3003,11 @@ document.querySelectorAll('kbd').forEach(padLabel);
 function setHelp() { $('help').classList.toggle('hidden', !!game.vs2); $('help2').classList.toggle('hidden', !game.vs2); }
 function playerInput2() {
   const p = {}; for (const k of pressQ2) p[k] = true; pressQ2.length = 0;
-  return { h: (keys2.has('right') ? 1 : 0) - (keys2.has('left') ? 1 : 0), v: (keys2.has('up') ? 1 : 0) - (keys2.has('down') ? 1 : 0), pressed: p };
+  return { h: (keys2.has('right') ? 1 : 0) - (keys2.has('left') ? 1 : 0), v: (keys2.has('up') ? 1 : 0) - (keys2.has('down') ? 1 : 0), g: keys2.has('guard'), pressed: p };
 }
 function playerInput() {
   const p = {}; for (const k of pressQ) p[k] = true; pressQ.length = 0;
-  return { h: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), v: (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0), pressed: p };
+  return { h: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), v: (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0), g: keys.has('guard'), pressed: p };
 }
 const EMPTY = () => ({ h: 0, v: 0, pressed: {} });
 
@@ -2762,7 +3018,9 @@ let annT = 0, superNameT = 0;
 const ANN_SE = { 'ファイト': 'go', 'スタート': 'go', 'K.O.': 'ko', 'よーい': 'ready', 'そこまで': 'whistle', 'いけすがいっぱい': 'whistle', 'タイムアップ': 'whistle', '引き分け': 'whistle' };
 function announce(text, cls, frames) {
   AU.se(ANN_SE[text] || (/^第|ラウンド/.test(text) ? 'ready' : 'move'));
-  const el = $('announce'); $('annT').textContent = text; el.className = '';
+  const ko = text === 'K.O.';
+  const el = $('announce'); $('annT').textContent = ko ? '一本' : text; el.className = '';
+  if (ko) { INKU.value = 1.12; setTimeout(() => { INKU.value = 1; }, 950); }
   void el.offsetWidth; el.className = 'show ' + (cls || (text === 'ファイト' || text === 'スタート' ? 'go' : '')); annT = frames;
 }
 function tick() {
@@ -2772,6 +3030,7 @@ function tick() {
   if (game.mode === 'select') { if (preview.M) animStep(preview.M, DT); return; }
   if (game.mode === 'fish') { fishTick(); return; }
   if (game.mode === 'title' || game.mode === 'haul') { stepShadows(); return; }
+  if (game.mode === 'story' || !F1 || !F2) return;   // the story's paper cards: nothing on deck moves
   if (superT > 0 && --superT === 0) { $('dim').classList.remove('on'); superNameT = 26; }
   if (superNameT > 0 && --superNameT === 0) $('superName').classList.remove('show');
   if (stop > 0) { stop--; for (const F of [F1, F2]) if (F.flash > 0) F.flash--; if (stop === 0) { F1.shakeT = F2.shakeT = 0; } return; }
@@ -2781,10 +3040,10 @@ function tick() {
   const I2 = live ? (game.vs2 ? playerInput2() : DEBUG && dbg.noAI ? EMPTY() : aiInput(F2, F1)) : (pressQ2.length = 0, EMPTY());
   stepFighter(F1, F2, I1); stepFighter(F2, F1, I2);
   separate(F1, F2); bound(F1, F2);
-  for (const F of [F1, F2]) { syncRoot(F); animStep(F.M, DT); F.root.updateMatrixWorld(true); }
+  for (const F of [F1, F2]) { syncRoot(F); animStep(F.M, DT); F.root.updateMatrixWorld(true); guardArc(F); }
   if (live) checkHits();
   stepProjs();
-  stepWaves(); stepPuddles();
+  stepWaves(); stepPuddles(); stageStep();
   roundLogic();
 }
 function roundLogic() {
@@ -2800,7 +3059,7 @@ function roundLogic() {
     if (W && game.t > 56 && W.state !== 'win' && !W.air && !W.holding && !['held', 'thrown', 'burrow', 'down', 'getup', 'air', 'lose'].includes(W.state)) {
       if (W.move && W.move.key === 'SU' && W.id === 'eel') showBeam(false);
       W.state = 'win'; W.move = null; W.crouching = false; W.vx = 0; W.winT = 0; play(W.M, 'Win', 1, 0.2, true);   // the winner's joy
-      confetti(W.x, 70, 2.4, W.def.color); AU.claps(2.4); AU.roar(0.6);
+      confetti(W.x, 70, 2.4); AU.claps(2.4); AU.roar(0.6);
     }
     if (W && W.state === 'win' && ++W.winT % 46 === 20 && W.winT < 150 && !W.air) { W.air = true; W.vy = 4.4; }   // little hops
     if (game.t === 220) endRound();
@@ -2817,7 +3076,8 @@ function endRound() {
   if (TEAM.on) { teamAfterBout(); return; }
   const W = game.winner;
   if (W) W.rounds++; else { F1.rounds++; F2.rounds++; }
-  if (F1.rounds >= WIN_ROUNDS || F2.rounds >= WIN_ROUNDS) { showResult(); return; }
+  const need = game.story ? 1 : WIN_ROUNDS;
+  if (F1.rounds >= need || F2.rounds >= need) { showResult(); return; }
   game.round++; startRound();
 }
 function startRound() {
@@ -2827,18 +3087,20 @@ function startRound() {
   stop = 0; slow = 0; superT = 0; $('dim').classList.remove('on'); $('superName').classList.remove('show');
   hud.c.forEach(c => c.classList.remove('show')); hud.cT[0] = hud.cT[1] = 0; HYPE.v = 0.2; endFeast();
   game.mode = 'intro'; game.t = 0; game.timer = ROUND_TIME; game.timerF = 0; game.winner = null;
+  for (const id of ['help', 'help2']) $(id).classList.toggle('gone', game.round > 1 && !TEAM.on);   // the keys are read once; after that the space is the fish's
   const final = !TEAM.on && F1.rounds === WIN_ROUNDS - 1 && F2.rounds === WIN_ROUNDS - 1;
-  const call = TEAM.on ? '第' + game.round + '戦' : final ? 'ファイナルラウンド' : 'ラウンド ' + game.round;
+  const call = game.story ? STORY[game.story.stage].act : TEAM.on ? '第' + game.round + '戦' : final ? 'ファイナルラウンド' : 'ラウンド ' + game.round;
   if (game.vsNext) { game.vsNext = false; showVs(); game.t = -100; game.annNext = call; }
   else announce(call, '', 66);
   snapCam();
 }
 function showVs() {
   const side = (F, l) => {
-    const u = F.unit, sub = u ? '<span class="lbl">' + u.kg + ' kg・' + CLS[u.cls].tag + '</span>' : '';
-    return '<div class="vsP ' + (l ? 'l' : 'r') + '"><img alt="" src="' + THUMBS[F.id] + '"><span class="tag">' + (game.vs2 ? (l ? '1P' : '2P') : l ? 'あなた' : 'CPU') + '</span><b>' + F.def.name + '</b>' + sub + '</div>';
+    const u = F.unit, sub = u ? '<span class="lbl">' + u.kg + ' kg・' + CLS[u.cls].tag + '</span>' : '<span class="lbl">' + F.def.type + '</span>';
+    const who = game.vs2 ? (l ? '1P' : '2P') : l ? 'あなた' : game.story && game.story.boss ? '今夜の本命' : 'CPU';
+    return '<div class="vsS ' + (l ? 'l' : 'r') + '"><img alt="" src="' + (IMGS.gyo[F.id] || THUMBS[F.id]) + '"><span class="tag">' + who + '</span><b>' + F.def.name + '</b>' + sub + '</div>';
   };
-  const el = $('vs'); el.innerHTML = side(F1, 1) + side(F2, 0) + '<div class="vsX">VS</div>';
+  const el = $('vs'); el.innerHTML = side(F1, 1) + side(F2, 0) + '<div class="vsSeal">対</div>';
   el.className = ''; AU.se('super');
 }
 function showResult() {
@@ -2849,6 +3111,7 @@ function showResult() {
   $('resFeast').innerHTML = '';
   if (w && F1 && F2) { const L = w === 1 ? F2 : F1; startFeast(L, w === 1 ? 1 : -1); $('resFeast').innerHTML = 'まけた<b>' + L.def.name + '</b>は おさしみに'; $('result').classList.add('side'); }
   $('resStats').innerHTML = ''; $('bAgain').innerHTML = '<kbd>Enter</kbd>もう一度'; $('bSel').innerHTML = '<kbd>Esc</kbd>キャラ選択';
+  if (game.story) storyResult(w);
   $('hud').classList.add('hidden'); $('result').classList.add('show');
 }
 function fadeThen(fn, instant) {
@@ -2861,6 +3124,7 @@ function startMatch(p, c, instant) {
     detachPreview();
     disposeFighter(F1); disposeFighter(F2);
     F1 = makeFighter(0, p); F2 = makeFighter(1, c); game.cpu = c;
+    if (game.story && game.story.boss) { F2.def.hp = Math.round(F2.def.hp * 1.3); F2.def.atk = (F2.def.atk || 1) * 1.15; F2.hp = F2.def.hp; }   // 今夜の本命
     $('select').classList.add('hidden'); $('result').classList.remove('show'); $('hud').classList.remove('hidden');
     $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name; $('tg1').textContent = game.vs2 ? '1P' : 'あなた'; $('tg2').textContent = game.vs2 ? '2P' : 'CPU'; setHelp();
     TEAM.on = false; $('r1').innerHTML = $('r2').innerHTML = '<i></i><i></i>';
@@ -2885,11 +3149,11 @@ function pause(on) {
 }
 function uiKey(code) {
   const m = game.mode, ok = code === 'Enter' || code === 'Space' || code === 'KeyJ';
+  if (game.story && (m === 'story' || m === 'result')) { storyKey(code, ok); return; }
   if (m === 'title') {
     const o = game.tOpt;
-    if (code === 'ArrowUp' || code === 'KeyW') setTitleOpt(o === 0 ? 3 : o >= 3 ? 2 : o - 1);
-    else if (code === 'ArrowDown' || code === 'KeyS') setTitleOpt(o >= 3 ? 0 : o + 1);
-    else if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(code) && o >= 3) setTitleOpt(o === 3 ? 4 : 3);
+    if (code === 'ArrowUp' || code === 'KeyW') setTitleOpt(o - 1);
+    else if (code === 'ArrowDown' || code === 'KeyS') setTitleOpt(o + 1);
     else if (ok) titleGo();
   } else if (m === 'settings') {
     const r = game.sRow;
@@ -2942,7 +3206,7 @@ function buildSelect() {
   all.forEach((e, i) => {
     if (dex && (i === 0 || SPECIES[e.id].map !== SPECIES[all[i - 1].id].map)) { const h = document.createElement('div'); h.className = 'secH card'; h.textContent = MAPS[SPECIES[e.id].map].name; r.appendChild(h); }
     const d = document.createElement('div'), lock = game.selMode !== 'team' && !unlocked(e.id); d.className = 'pick card' + (e.hpMax && e.hp <= 0 ? ' out' : '') + (lock ? ' lock' : '');
-    d.innerHTML = '<img alt="" src="' + THUMBS[e.id] + '"><span>' + (lock ? '？？？' : CHARS[e.id].name) + '</span>' +
+    d.innerHTML = '<img alt="" src="' + (IMGS.gyo[e.id] || THUMBS[e.id]) + '"><span>' + (lock ? '？？？' : CHARS[e.id].name) + '</span>' +
       (e.hpMax ? '<span class="kg">' + e.kg + ' kg</span><span class="php"><i style="transform:scaleX(' + (e.hp / e.hpMax).toFixed(3) + ')"></i></span>' +
         '<span class="php pmt"><i style="transform:scaleX(' + ((e.meter || 0) / 100).toFixed(3) + ')"></i></span>' : '');
     d.onclick = () => { if (game.mode !== 'select') return; if (game.pick === i) decide(); else setSel(i); };
@@ -3002,7 +3266,7 @@ function setSel(i) {
   const M = MODELS[id]; preview.M = M; preview.turn.add(M.scene); silhouette(M, lock);
   const fit = Math.min(1, 2.5 / ((M.box.max.z - M.box.min.z) * d.scale));   // 大きな魚も左右のカードにかからない大きさに
   preview.root.scale.setScalar(d.scale * fit);
-  preview.root.position.set(SEL_X, d.hover * fit + 0.15, 0);
+  preview.root.position.set(SEL_X, d.hover * fit + 0.04, 0);
   preview.turn.rotation.set(0, Math.PI / 2 - 0.55, 0);
   preview.shadow.visible = true; preview.shadow.userData.size = d.shadow * fit * 1.05; placeShadow(preview.shadow, SEL_X, 0.15);
   play(M, 'Idle', 1, 0, true);
@@ -3034,9 +3298,209 @@ function decide() {
   const p = IDS[game.pick];
   if (!unlocked(p)) { AU.se('miss'); return; }
   if (game.vs2) return;
+  if (game.story && !game.story.me) { storyPick(p); return; }
   const others = IDS.filter(i => i !== p && unlocked(i));   // the CPU also fields only fish you know
   game.mode = 'loading';
   startMatch(p, others.length ? others[Math.floor(rnd() * others.length)] : p);
+}
+
+// ================================================================== v7 ストーリー「さしみにされたくない」
+// 釣られて甲板にいる魚が、ほかの5種を倒して海へ帰る。5幕とも同じ甲板で、甲板の状態だけが変わる（氷・大しけ・夜・まな板）。
+// 幕の前に和紙の紙芝居を1枚。負けるとおさしみになり、その幕からやり直せる。最後の幕だけ相手は「今夜の本命」（体力と力が上がる）。
+const STORY = [
+  { act: '第一幕', name: 'いけすの前', rule: null, lv: 0, dish: '刺身盛り',
+    text: '釣り上げられた。\nここは、漁船の甲板。\n今夜、{me}は さしみになる。\n——予定だった。\nいけすの前に、\n{op}が立ちはだかる。' },
+  { act: '第二幕', name: '氷の甲板', rule: 'ice', lv: 0.5, dish: '姿造り',
+    text: 'クーラーボックスが倒れた。\n甲板は、氷の海。\n足もとが すべる。踏んばれない。\nそれでも {me}は 止まらない。\n待っていたのは、{op}。' },
+  { act: '第三幕', name: '大しけ', rule: 'storm', lv: 1, dish: 'なめろう',
+    text: '空が割れ、船が傾く。\n波が来るたび、甲板は坂になる。\n落ちれば、海。\nいや、落ちたら また釣られるだけだ。\n{op}は、海を背にして 動かない。' },
+  { act: '第四幕', name: '夜の甲板', rule: 'night', lv: 1.4, dish: '炙り',
+    text: '日が沈み、集魚灯がともる。\n光に集まるのは、魚のさだめ。\nだが今夜の {me}は、\nさだめに さからう。\n闇の向こうに、{op}。' },
+  { act: '最終幕', name: 'まな板の上', rule: 'board', lv: 2, dish: '活け造り', boss: true,
+    text: 'ついに、まな板にのせられた。\n頭の上で、包丁が光る。\n今夜の本命は、{op}。\n勝てば海。\n負ければ、さしみ。' }];
+const STORY_END = '網が、空を切った。\n{me}は 甲板を蹴り、\n海へ 跳んだ。\n今夜の献立から、\n一品 消えた。';
+const FISHER_SAYS = ['うまい。', 'いい身だ。', '脂がのってる。', '酒がすすむ。', 'また釣ろう。'];
+
+function startStory() {
+  game.story = { me: null, order: [], stage: 0, deaths: 0, t0: 0, won: false };
+  game.vs2 = false; game.mode = 'loading';
+  fadeThen(() => { hideAllScreens(); setWorld('raft'); TEAM.on = false; game.selMode = 'free'; game.pick = 0; enterSelect(); $('brandS').textContent = 'ストーリー　魚をえらぶ'; });
+}
+function storyPick(p) {
+  const S = game.story, rest = IDS.filter(i => i !== p);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
+  S.me = p; S.order = rest; S.stage = 0; S.deaths = 0; S.t0 = performance.now();
+  game.mode = 'loading'; fadeThen(() => storyCard(0));
+}
+const storyFill = (t, S, i) => t.replaceAll('{me}', CHARS[S.me].name).replaceAll('{op}', i < STORY.length ? CHARS[S.order[i]].name : '');
+function storyCard(i) {
+  const S = game.story; S.stage = i; S.boss = !!(STORY[i] && STORY[i].boss);
+  hideAllScreens(); detachPreview(); disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; endFeast();
+  const end = i >= STORY.length, st = STORY[i], who = end ? S.me : S.order[i];
+  const lines = storyFill(end ? STORY_END : st.text, S, i).split('\n').map(l => '<span>' + l + '</span>').join('');
+  const sec = Math.round((performance.now() - S.t0) / 1000);
+  const el = $('story');
+  el.innerHTML = '<img class="sGyo' + (end ? ' me' : '') + '" alt="" src="' + IMGS.gyo[who] + '">'
+    + '<div class="sText"><div class="sAct"><i class="seal">' + (end ? '終幕' : st.act) + '</i><b>' + (end ? '海へ' : st.name) + '</b></div><p>' + lines + '</p></div>'
+    + (end ? '<div class="sStats"><span>さしみにされた回数</span><b>' + S.deaths + '回</b><span>かかった時間</span><b>' + Math.floor(sec / 60) + '分' + String(sec % 60).padStart(2, '0') + '秒</b></div>' : '')
+    + '<div class="sHint lbl"><span><kbd>Enter</kbd>' + (end ? 'タイトルへ' : 'たたかう') + '</span>' + (end ? '' : '<span><kbd>Esc</kbd>やめる</span>') + '</div>';
+  el.classList.remove('hidden'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  game.mode = 'story'; game.storyCard = true; AU.se(end ? 'win' : 'ready');
+  if (end) saveStoryClear(S, sec);
+}
+function storyGo() {
+  const S = game.story; document.body.classList.add('story');
+  if (S.stage >= STORY.length) { document.body.classList.remove('story'); game.story = null; game.storyCard = false; game.mode = 'loading'; toTitle(); return; }
+  game.storyCard = false; $('story').classList.add('hidden');
+  setWorld('raft'); setStage(STORY[S.stage].rule);
+  const lv = STORY[S.stage].lv, a = AI_LV[Math.floor(lv)], b = AI_LV[Math.min(2, Math.ceil(lv))], u = lv - Math.floor(lv);
+  for (const k of Object.keys(a)) AIC[k] = Array.isArray(a[k]) ? a[k].map((v, j) => v + (b[k][j] - v) * u) : a[k] + (b[k] - a[k]) * u;
+  game.mode = 'loading'; startMatch(S.me, S.order[S.stage]);
+}
+function storyEndAI() { Object.assign(AIC, AI_LV[SET.cpu] || AI_LV[1]); }
+function storyResult(w) {   // after the bout: the next act, or a plate of sashimi
+  const S = game.story, st = STORY[S.stage];
+  S.won = w === 1;
+  if (S.won) {
+    const op = CHARS[S.order[S.stage]].name;
+    $('resBig').textContent = op + 'を たおした'; $('resBig').className = 'big win';
+    $('resSub').textContent = game.release === F2 ? op + 'は 海に落ち、タモですくわれて いけすへ。' : st.boss ? '包丁より先に、まな板を降りた。' : CHARS[S.me].name + 'は、まだ さしみじゃない。';
+    $('resFeast').innerHTML = '';
+    $('bAgain').innerHTML = '<kbd>Enter</kbd>' + (S.stage + 1 >= STORY.length ? '海へ' : 'つぎの幕へ'); $('bSel').innerHTML = '<kbd>Esc</kbd>タイトル';
+  } else {
+    S.deaths++;
+    $('resBig').textContent = CHARS[S.me].name + 'は ' + st.dish + 'に'; $('resBig').className = 'big lose';
+    $('resSub').innerHTML = '釣り人「' + FISHER_SAYS[(S.deaths - 1) % FISHER_SAYS.length] + '」<br>さしみにされた回数 ' + S.deaths + '回';
+    $('resFeast').innerHTML = '';
+    $('bAgain').innerHTML = '<kbd>Enter</kbd>' + st.act + 'から やり直す'; $('bSel').innerHTML = '<kbd>Esc</kbd>タイトル';
+  }
+}
+function storyQuit() { document.body.classList.remove('story'); game.story = null; game.storyCard = false; storyEndAI(); setStage(null); game.mode = 'loading'; toTitle(); }
+function storyKey(code, ok) {
+  const S = game.story;
+  if (game.mode === 'story') { if (ok) storyGo(); else if (code === 'Escape' && S.stage < STORY.length) storyQuit(); return; }
+  if (game.mode === 'result') {
+    if (ok) { $('result').classList.remove('show'); setStage(null); game.mode = 'loading'; fadeThen(() => storyCard(S.won ? S.stage + 1 : S.stage)); }
+    else if (code === 'Escape') storyQuit();
+  }
+}
+function saveStoryClear(S, sec) {
+  try {
+    const k = 'fishking.story', r = JSON.parse(localStorage.getItem(k) || '{}'), o = r[S.me] || {};
+    r[S.me] = { clears: (o.clears || 0) + 1, best: o.best ? Math.min(o.best, sec) : sec, fewest: o.fewest === undefined ? S.deaths : Math.min(o.fewest, S.deaths) };
+    localStorage.setItem(k, JSON.stringify(r));
+  } catch (e) { }
+  storyEndAI(); setStage(null);
+}
+
+// ---------------------------------------------------------------- the deck's state for each act
+const STAGE = { rule: null, knife: null, lights: null, board: null, ice: null };
+const HEMI = scene.children.find(o => o.isHemisphereLight);
+function setStage(rule) {
+  STAGE.rule = rule;
+  const night = rule === 'night';
+  skyDome.material.color.set(night ? '#1b2440' : '#ffffff');
+  scene.background.set(night ? '#0e1426' : HORIZON); scene.fog.color.set(night ? '#0e1426' : HORIZON);
+  if (HEMI) HEMI.intensity = night ? 0.5 : 1.5;
+  document.body.classList.toggle('night', night); renderer.toneMappingExposure = night ? 0.7 : 1;
+  if (oceanMat) { oceanMat.envMapIntensity = night ? 0.12 : 1.1; oceanMat.color.set(night ? '#05141c' : '#0b3d55'); }
+  for (const c of clouds) c.g.visible = false;
+  sun.intensity = night ? 0.45 : 2.4; sun.color.set(night ? '#9fb6ff' : '#fff3dc');
+  if (night && !STAGE.lights) {   // 集魚灯：甲板の上に吊るした白い灯の列
+    const g = new THREE.Group(), bulb = new THREE.MeshBasicMaterial({ color: '#fff6d8', toneMapped: false }); bulb.userData.noInk = true; const _b = bulb, geo = new THREE.SphereGeometry(0.11, 14, 10);
+    for (let i = -3; i <= 3; i++) { const m = new THREE.Mesh(geo, bulb); m.position.set(i * 2.4, GROUND_Y + 3.1, -2.6); g.add(m); const h = glowSprite('#ffe6b0', 0.55); h.material.userData.noInk = true; h.scale.setScalar(1.4); h.position.copy(m.position); g.add(h); }
+    for (const x of [-5, 0, 5]) { const L = new THREE.PointLight('#ffe9b8', 30, 14, 1.6); L.position.set(x, GROUND_Y + 3.2, 0.2); g.add(L); }
+    const cable = new THREE.Mesh(new THREE.BoxGeometry(2.4 * 6 + 1, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: '#0b0d14' })); cable.position.set(0, GROUND_Y + 3.22, -2.6); g.add(cable);
+    for (let i = -3; i <= 3; i++) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.02), cable.material); w.position.set(i * 2.4, GROUND_Y + 3.17, -2.6); g.add(w); }
+    STAGE.lights = g; raftG.add(g);
+  }
+  if (STAGE.lights) STAGE.lights.visible = night;
+  if (rule === 'board' && !STAGE.board) {   // まな板（甲板にぴったり）と包丁
+    const wood = new THREE.MeshStandardMaterial({ color: '#ecd9b4', roughness: 0.8 }); wood.userData.noInk = true;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(2 * RAFT_WALL - 2.4, 0.16, 2.6), wood); b.position.set(0, RAFT_TOP - 0.075, 0.05); b.receiveShadow = true; raftG.add(b); STAGE.board = b;
+    // 出刃包丁: a flat blade, straight spine, the edge curving to the point (point down), a wooden handle on top
+    const k = new THREE.Group(), sh2 = new THREE.Shape();
+    sh2.moveTo(0, 0); sh2.quadraticCurveTo(0.5, 0.3, 0.5, 1.0); sh2.lineTo(0.5, 1.55); sh2.lineTo(0, 1.55); sh2.lineTo(0, 0);
+    const bg = new THREE.ExtrudeGeometry(sh2, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1, curveSegments: 16 }); bg.translate(-0.25, 0, -0.017);
+    const blade = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: '#4a5054', metalness: 0.7, roughness: 0.35 })); k.add(blade);
+    const edgeS = new THREE.Shape(); edgeS.moveTo(0, 0); edgeS.quadraticCurveTo(0.5, 0.3, 0.5, 1.0); edgeS.lineTo(0.5, 1.12); edgeS.lineTo(0.42, 1.12); edgeS.lineTo(0.42, 1.0); edgeS.quadraticCurveTo(0.42, 0.38, 0, 0.06); edgeS.lineTo(0, 0);
+    const eg = new THREE.ShapeGeometry(edgeS, 16); eg.translate(-0.25, 0, 0.032);
+    k.add(new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: '#e9edef' })));
+    const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 16), new THREE.MeshStandardMaterial({ color: '#1b1a18', roughness: 0.4 })); ferrule.position.set(-0.13, 1.61, 0); k.add(ferrule);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.8, 16), new THREE.MeshStandardMaterial({ color: '#cdb48c', roughness: 0.7 })); handle.position.set(-0.13, 2.07, 0); k.add(handle);
+    k.scale.setScalar(0.8); k.visible = false; scene.add(k);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, color: '#d3381c', transparent: true, opacity: 0, depthWrite: false })); sh.material.userData.noInk = true; sh.rotation.x = -Math.PI / 2; sh.renderOrder = 4; scene.add(sh);
+    STAGE.knife = { g: k, sh, t: 0, x: 0, next: 5, ph: 'wait', hit: false };
+  }
+  if (STAGE.board) { STAGE.board.visible = rule === 'board'; STAGE.knife.g.visible = false; STAGE.knife.sh.material.opacity = 0; Object.assign(STAGE.knife, { ph: 'wait', next: 4.5, hit: false }); }
+  if (rule === 'ice' && !STAGE.ice) {   // 散らばった氷と、濡れて光る甲板
+    const g = new THREE.Group(), m = new THREE.MeshPhysicalMaterial({ color: '#d4eefa', roughness: 0.05, transmission: 0.35, thickness: 0.2, transparent: true, opacity: 0.8, clearcoat: 1 }); m.userData.noInk = true;
+    for (let i = 0; i < 22; i++) { const z = rr(-1.7, -0.9), s = rr(0.06, 0.1); const c = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.8, s), m); c.position.set((rnd() < 0.5 ? -1 : 1) * rr(RAFT_WALL - 2.6, RAFT_WALL - 0.4), RAFT_TOP + s * 0.4, z); c.rotation.set(0, rr(0, 3), 0); g.add(c); }
+    const sheen = new THREE.Mesh(new THREE.PlaneGeometry(2 * RAFT_WALL - 0.6, 3.0), new THREE.MeshPhysicalMaterial({ color: '#a6d6ee', roughness: 0.03, transparent: true, opacity: 0.6, clearcoat: 1, envMapIntensity: 1.5, depthWrite: false })); sheen.material.userData.noInk = true;
+    sheen.rotation.x = -Math.PI / 2; sheen.position.set(0, RAFT_TOP + 0.008, -0.2); sheen.renderOrder = 2; g.add(sheen);
+    STAGE.ice = g; raftG.add(g);
+  }
+  if (STAGE.ice) STAGE.ice.visible = rule === 'ice';
+  inkWorld();
+}
+function stageStep() {   // every tick of a bout
+  if (!STAGE.rule || !F1) return;
+  if (STAGE.rule === 'storm' && game.mode === 'fight' && RAFT.next > 9) RAFT.next = rr(6, 9);   // 大しけ：波がひっきりなしに来る
+  if (STAGE.rule === 'board' && STAGE.knife) {
+    const K = STAGE.knife;
+    if (game.mode !== 'fight' && K.ph === 'wait') return;
+    if (K.ph === 'wait') { if ((K.next -= DT) <= 0) { K.ph = 'warn'; K.t = 1.0; K.x = clamp((rnd() < 0.6 ? F1.x : F2.x) + rr(-0.6, 0.6), -WALL + 1, WALL - 1); AU.se('ready'); } }
+    else if (K.ph === 'warn') {
+      K.t -= DT; const u = 1 - K.t;
+      K.sh.position.set(K.x, RAFT_TOP + 0.02, 0.05); K.sh.scale.set(2.6 - u * 1.2, 1.6, 1); K.sh.material.opacity = 0.2 + 0.6 * u;
+      K.g.visible = true; K.g.position.set(K.x + Math.sin(u * 40) * 0.02 * u, GROUND_Y + 1.05 - u * 0.2, 0);   // it hangs over the deck, shaking a little more as it comes
+      if (K.t <= 0) { K.ph = 'fall'; K.t = 0; }
+    } else if (K.ph === 'fall') {
+      K.t += DT; K.g.position.y = Math.max(GROUND_Y - 0.3, K.g.position.y - 40 * DT);
+      if (K.g.position.y <= GROUND_Y - 0.3 && !K.hit) {
+        K.hit = true; shakeCam(0.35); AU.se('hitH'); stop = Math.max(stop, 6);
+        burst(K.x, GROUND_Y + 0.1, 18, 4, '#e7d3ad', -10, [0.03, 0.06], [0.3, 0.6]);
+        for (const F of [F1, F2]) if (!F.air && !F.over && Math.abs(F.x - K.x) < 0.95 && !['held', 'thrown', 'sunk'].includes(F.state)) {
+          damage(null, F, 140); F.move = null; F.state = 'air'; F.air = true; F.belly = true; F.vy = 6; F.vx = Math.sign(F.x - K.x || 1) * 3; F.lastDir = Math.sign(F.vx);
+          play(F.M, 'Down', 1, 0.05); F.flash = 6; inkSplash(F.x, F.root.position.y + 0.3, Math.sign(F.vx), 1.6, true); floatText(F, '包丁');
+        }
+      }
+      if (K.hit) K.sh.material.opacity *= 0.85;
+      if (K.t > 0.7) { K.ph = 'wait'; K.next = rr(4.5, 7); K.hit = false; K.g.visible = false; K.sh.material.opacity = 0; }
+    }
+  }
+}
+
+
+// ---------------------------------------------------------------- 墨の世界: everything on stage but the fish is printed in sumi on washi.
+// The last step of each world material's shader takes the pixel's lightness and lays it on a sumi→washi ramp, keeping a little of its own colour.
+// Only the fish (and the effects) keep full colour, so the real fish are the one coloured thing on screen.
+const INKU = { value: 1 };
+function inkify(m) {
+  if (!m || m.userData.ink || m.userData.fish || m.userData.noInk || m.isShaderMaterial || m.isSpriteMaterial || m.isPointsMaterial || m.blending === THREE.AdditiveBlending) return;
+  m.userData.ink = true;
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uInk = INKU;
+    sh.fragmentShader = 'uniform float uInk;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `{
+      float l = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 SUMI = vec3(0.086, 0.078, 0.071), USU = vec3(0.55, 0.53, 0.5), WASHI = vec3(0.953, 0.933, 0.89);
+      vec3 g = mix(mix(SUMI, USU, smoothstep(0.12, 0.3, l)), WASHI, smoothstep(0.58, 0.86, l));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, g, clamp(uInk * 0.9, 0.0, 1.0)); }
+      #include <dithering_fragment>`);
+  };
+  m.customProgramCacheKey = () => key() + '|ink';
+  m.needsUpdate = true;
+}
+function inkWorld() {
+  for (const c of clouds) c.g.visible = false;   // a cartoon cloud has no place on washi
+  const skip = new Set([F1 && F1.root, F2 && F2.root, preview.root, particles].filter(Boolean));
+  (function walk(o) {
+    if (skip.has(o)) return;
+    if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) inkify(m);
+    for (const c of o.children) walk(c);
+  })(scene);
 }
 
 // ================================================================== fishing: 60 s on a boat, the catch becomes the team
@@ -4166,7 +4630,8 @@ const FLESH = {
   piranha: '#f0cfc0', flyfish: '#ecb9a8', puffer: '#f3efe7', lionfish: '#f4e4d8', eel: '#e9c6a4', catfish: '#f1ddcf', angler: '#f2e6dc', shark: '#efd5c9', marlin: '#e46f78', mola: '#f6f1e8' };
 const FEAST = { on: false, g: null, A: null, C: null, slices: [], hand: null, t: 0, x: 0, z: 1.9, ph: 'walk', i: 0, bt: 0, took: false, px: 0, pz: 0 };
 function makeSashimi(id) {
-  const g = new THREE.Group(), fl = FLESH[id] || '#f1ddcf', skin = CHARS[id].color, Y = 0.56;
+  const SKIN = { tuna: '#2b3440', puffer: '#8a7351', eel: '#3a3026', mola: '#7d858c', archer: '#b9b4a3', angler: '#5b4a3c' };   // the real skin, not the character colour
+  const g = new THREE.Group(), fl = FLESH[id] || '#f1ddcf', skin = SKIN[id] || CHARS[id].color, Y = 0.56;
   const crate = solid(new THREE.BoxGeometry(0.9, 0.5, 0.5), '#a67645'); crate.position.y = 0.25; g.add(crate);
   const top = solid(new THREE.BoxGeometry(0.96, 0.06, 0.56), '#8d6238'); top.position.y = 0.53; g.add(top);
   const plate = solid(new THREE.CylinderGeometry(0.33, 0.27, 0.05, 24).scale(1, 1, 0.78), '#2f4a6b'); plate.position.y = Y + 0.025; g.add(plate);
@@ -4181,13 +4646,14 @@ function makeSashimi(id) {
     sl.position.set(-0.18 + i * 0.058, Y + 0.085, 0.03 + Math.abs(i - 3) * 0.01); sl.rotation.set(0, (i - 3) * 0.06, 0.55);
     g.add(sl); slices.push(sl);
   }
+  g.traverse(o => { if (o.isMesh && o !== crate && o !== top) { o.material = o.material.clone(); o.material.userData = { fish: true }; } });
   return { g, slices };
 }
 function startFeast(L, side) {
   endFeast();
   const f = FANS[WORLD === 'boat' ? 'boat' : 'beach'].find(q => q.s === side), S = makeSashimi(L.id), x = clamp(L.x, -WALL + 2.2, WALL - 2.2);
   Object.assign(FEAST, { on: true, g: S.g, slices: S.slices, A: f.A, C: f.C, t: 0, x, z: 1.9, ph: 'walk', i: 0, bt: 0, took: false, px: f.C.x, pz: WORLD === 'boat' ? -1.5 : -2.7 });
-  S.g.position.set(x, GROUND_Y, FEAST.z); S.g.scale.setScalar(0.01); scene.add(S.g);
+  S.g.position.set(x, GROUND_Y, FEAST.z); S.g.scale.setScalar(0.01); scene.add(S.g); inkWorld();
   const hs = S.slices[0].clone(); hs.visible = false; hs.rotation.set(0.3, 0, 0); f.A.g.add(hs); f.A.item = { o: hs, s: -1 }; FEAST.hand = hs;   // a slice on its way to the mouth
   const c = L.root.position; burst(c.x, c.y + 0.3, 26, 3, '#ffffff', 0, [0.05, 0.1], [0.3, 0.6]); ring(c.x, c.y + 0.3, '#ffffff', 1.6, 0.3);   // the loser goes in a puff
   L.root.visible = false;
@@ -4449,9 +4915,10 @@ function setWorld(w) {   // 'bank' is the beach stage dressed as a riverside
     bobber.visible = fishLine.visible = aimRing.visible = aimDot.visible = bobber2.visible = line2.visible = false;
   } else seaG.position.set(0, 0, 0);
   if (preview.shadow) preview.shadow.visible = false;
+  inkWorld();
 }
 function hideAllScreens() {
-  for (const id of ['title', 'select', 'hud', 'fhud', 'vs']) $(id).classList.add('hidden');
+  for (const id of ['title', 'select', 'hud', 'fhud', 'vs', 'story']) $(id).classList.add('hidden');
   for (const id of ['result', 'pause', 'haul']) $(id).classList.remove('show');
   $('reveal').classList.remove('show'); $('fMsg').classList.remove('show');
   $('announce').classList.remove('show'); $('dim').classList.remove('on'); $('superName').classList.remove('show');
@@ -4466,17 +4933,18 @@ function enterTitle() {
 }
 function toTitle() { fadeThen(enterTitle); }
 function setTitleOpt(i) {
-  i = (i + 5) % 5; if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = i;
+  i = (i + 6) % 6; if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = i;
   document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt));
   if (MAP !== 'sea') applyMap('sea');
 }
 function titleGo() {
-  if (game.tOpt === 2) { game.vs2 = false; game.mode = 'loading'; applyMap('sea'); startFishing(); }
-  else if (game.tOpt < 2) { game.vs2 = game.tOpt === 0; game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('raft'); TEAM.on = false; game.selMode = 'free'; game.pick = 0; game.pick2 = 3; game.done = [null, null]; enterSelect(); }); }
-  else if (game.tOpt === 3) openRecords();
+  if (game.tOpt === 0) { startStory(); return; }
+  if (game.tOpt === 3) { game.vs2 = false; game.story = null; game.mode = 'loading'; applyMap('sea'); startFishing(); }
+  else if (game.tOpt < 3) { game.story = null; game.vs2 = game.tOpt === 1; game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('raft'); TEAM.on = false; game.selMode = 'free'; game.pick = 0; game.pick2 = 3; game.done = [null, null]; enterSelect(); }); }
+  else if (game.tOpt === 4) openRecords();
   else openSettings();
 }
-$('tVer').textContent = 'ver ' + VERSION;
+$('tVer').textContent = 'ver ' + VERSION; $('tGyo').src = IMGS.gyo.tuna;
 
 // ---------------------------------------------------------------- settings screen
 const SET_ROWS = [
@@ -4533,16 +5001,24 @@ $('bPSet').onclick = () => { if (game.mode === 'pause') openSettings(); };
 function openRecords() {
   game.setFrom = 'title'; game.mode = 'records'; $('title').classList.add('hidden');
   const ids = IDS.filter(id => SPECIES[id]); let tot = 0, kinds = 0;
-  $('recGrid').innerHTML = ['sea', 'river'].map(m => {
+  let SR = {}; try { SR = JSON.parse(localStorage.getItem('fishking.story') || '{}'); } catch (e) { }
+  const mmss = t => Math.floor(t / 60) + '分' + String(t % 60).padStart(2, '0') + '秒';
+  const story = '<div class="secH">ストーリー　' + IDS.filter(id => SR[id]).length + ' / ' + IDS.length + '</div>' + IDS.map(id => {
+    const r = SR[id];
+    return r ? '<div class="rc"><img alt="" src="' + IMGS.gyo[id] + '">' + CHARS[id].name + '<span>' + mmss(r.best) + '・さしみ ' + r.fewest + ' 回</span></div>'
+      : '<div class="rc no"><img alt="" src="' + IMGS.gyo[id] + '">' + CHARS[id].name + '<span>まだ</span></div>';
+  }).join('');
+  $('recGrid').innerHTML = story + ['sea', 'river'].map(m => {
     const list = ids.filter(id => SPECIES[id].map === m);
-    return '<div class="secH">' + MAPS[m].name + '　' + list.filter(id => REC[id] && REC[id].n).length + ' / ' + list.length + '</div>' + list.map(id => {
+    if (!list.length) return '';
+    return '<div class="secH">釣り・' + MAPS[m].name + '　' + list.filter(id => REC[id] && REC[id].n).length + ' / ' + list.length + '</div>' + list.map(id => {
       const r = REC[id];
-      if (!r || !r.n) return '<div class="rc no"><img alt="" src="' + THUMBS[id] + '">？？？<span>—</span></div>';
+      if (!r || !r.n) return '<div class="rc no"><img alt="" src="' + (IMGS.gyo[id] || THUMBS[id]) + '">？？？<span>—</span></div>';
       tot += r.n; kinds++;
-      return '<div class="rc"><img alt="" src="' + THUMBS[id] + '">' + CHARS[id].name + '<span>さいだい ' + r.best + ' kg・' + r.n + 'ひき</span></div>';
+      return '<div class="rc"><img alt="" src="' + (IMGS.gyo[id] || THUMBS[id]) + '">' + CHARS[id].name + '<span>さいだい ' + r.best + ' kg・' + r.n + 'ひき</span></div>';
     }).join('');
   }).join('');
-  $('recSum').textContent = 'しゅるい ' + kinds + ' / ' + ids.length + '　・　ぜんぶで ' + tot + 'ひき';
+  $('recSum').textContent = 'ストーリー ' + IDS.filter(id => SR[id]).length + ' / ' + IDS.length + '　・　釣った魚 ' + kinds + ' / ' + ids.length + 'しゅるい　ぜんぶで ' + tot + 'ひき';
   $('records').classList.add('show'); AU.se('ok');
 }
 function closeRecords() { $('records').classList.remove('show'); game.mode = 'title'; $('title').classList.remove('hidden'); }
@@ -4566,7 +5042,7 @@ function updateHud(dt) {
     hud.m[i].classList.toggle('full', F.meter >= 100);
     if (!TEAM.on) [...hud.r[i].children].forEach((p, k) => p.classList.toggle('on', k < F.rounds));
     const D = i ? F1 : F2, c = hud.c[i];
-    if (D.combo >= 2) { c.innerHTML = '<b>' + D.combo + '</b>ヒット'; c.classList.add('show'); hud.cT[i] = 0.6; }
+    if (D.combo >= 2) { c.innerHTML = '<b>' + D.combo + '</b>連撃'; c.classList.add('show'); hud.cT[i] = 0.6; }
     else if ((hud.cT[i] -= dt) <= 0) c.classList.remove('show');
   });
   $('timer').textContent = Math.max(0, game.timer); $('timer').classList.toggle('low', game.timer <= 10 && game.mode === 'fight');
@@ -4585,16 +5061,16 @@ function camTarget() {
   if (FEAST.on && FEAST.t > 0.3) { const cx = FEAST.x - 1.15; return { x: cx, y: GROUND_Y + 2.1, z: FEAST.z + 5.7, look: GROUND_Y + 0.85, lx: cx, lz: FEAST.z - 0.3 }; }
   if (!F1 || game.mode === 'select' || game.mode === 'loading' && !F1) return { x: 0.2, y: 1.75, z: 6.6, look: 1.2 };
   const mid = (F1.x + F2.x) / 2, sep = Math.abs(F1.x - F2.x);
-  let z = clamp(8.4 + sep * 0.62, 10.2, 13.6);
+  let z = clamp(7.0 + sep * 0.6, 8.6, 12.2);
   // stop the camera so the stage edge sits just inside the screen edge (whatever the window shape)
   const halfW = z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, lim = Math.max(0, WALL + 1.8 - halfW);
   let x = clamp(mid, -lim, lim);
   const air = Math.max(0, F1.y - F1.gy(), F2.y - F2.gy());
-  let y = 2.0 + air * 0.3;
+  let y = 1.7 + air * 0.3;
   if (superT > 0 && superBy) { x = lerp(x, superBy.x, 0.5); z -= 1.4; y -= 0.2; }
   const W = game.winner;
-  if ((game.mode === 'ko' || game.mode === 'timeup') && W && W.state === 'win') { x = lerp(x, W.x, 0.6); z = Math.max(8.2, z - 2.4); y -= 0.25; }   // close in on the winner
-  return { x, y, z, look: y - 0.75 };
+  if ((game.mode === 'ko' || game.mode === 'timeup') && W && W.state === 'win') { x = lerp(x, W.x, 0.6); z = Math.max(7.2, z - 2.4); y -= 0.2; }   // close in on the winner
+  return { x, y, z, look: y - 0.42 };
 }
 let perfT = 0;
 // lyrics on screen while a song with words plays (setting 歌詞: オン)
@@ -4641,7 +5117,7 @@ function render(dt) {
   skyDome.position.copy(camera.position);
   for (const A of ANGLERS) syncAngler(A, dt);
   aimSun();
-  renderer.render(scene, camera);
+  if (game.mode !== 'title' && !(game.mode === 'story' && game.storyCard)) renderer.render(scene, camera);   // the title and the story cards cover the whole screen
   if (F1 && !$('hud').classList.contains('hidden')) updateHud(dt);
   if (DEBUG && dbg.boxes && F1) drawBoxes();
 }

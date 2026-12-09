@@ -69,6 +69,13 @@ for f in FISH:
     subs.append(("__GLB_%s__" % f.upper(), "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
     subs.append(("__THUMB_%s__" % f.upper(), "data:image/png;base64," + b64file(os.path.join(thumb_dir, f + ".png"))))
 
+for k in sorted(set(re.findall(r"__IMG_([A-Z0-9_]+)__", html))):   # v7: other pictures (gyotaku prints, washi paper) from the thumb folder
+    for ext, mime in (("webp", "image/webp"), ("png", "image/png"), ("jpg", "image/jpeg")):
+        fp = os.path.join(thumb_dir, k.lower() + "." + ext)
+        if os.path.exists(fp):
+            subs.append(("__IMG_%s__" % k, "data:%s;base64,%s" % (mime, b64file(fp)))); break
+    else:
+        raise SystemExit("missing picture: " + k)
 for c in re.findall(r"__CHAR_([A-Z]+)__", html):   # people (the anglers): glb only, no thumbnail
     g = b64file(os.path.join(glb_dir, c.lower() + ".glb"))
     subs.append(("__CHAR_%s__" % c, "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
@@ -82,7 +89,7 @@ for f in (PROPS if "__PROP_" in html else []):   # the stage props are built in 
     subs.append(("__PROP_%s__" % f.upper(), "\n".join(g[i:i + 4096] for i in range(0, len(g), 4096))))
 
 for key, val in subs:
-    assert html.count(key) == 1, key
+    assert html.count(key) == 1 or key.startswith("__IMG_"), key
     html = html.replace(key, val)
 if debug:
     html = html.replace('<script type="module">', '<script>window.__DEBUG = true;</script>\n<script type="module">', 1)

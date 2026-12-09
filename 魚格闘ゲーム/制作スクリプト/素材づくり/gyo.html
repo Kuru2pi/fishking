@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script></head><body>
+<script type="module">
+// gyotaku source passes: exact side view (head right), orthographic. pass 1 = view-space normals, pass 2 = albedo (unlit texture)
+import * as THREE from 'three';
+import {GLTFLoader} from './three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search), W = 1200, H = 700;
+const R = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); R.setPixelRatio(1); R.setSize(W, H); R.setClearColor(0, 0);
+R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
+const sc = new THREE.Scene();
+const g = await new GLTFLoader().loadAsync('cand/' + q.get('f')); const o = g.scene; sc.add(o);
+const A = g.animations.find(a => a.name === (q.get('clip') || 'Idle')); if (A) { const mx = new THREE.AnimationMixer(o); mx.clipAction(A).play(); mx.setTime(+(q.get('t') || 0) * A.duration); }
+o.updateMatrixWorld(true);
+const b = new THREE.Box3().setFromObject(o, true), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+const half = Math.max(s.z / 2 / (W / H), s.y / 2) * 1.08;
+const cam = new THREE.OrthographicCamera(-half * W / H, half * W / H, half, -half, 0.01, 100);
+cam.position.set(c.x - 10, c.y, c.z); cam.lookAt(c);
+const orig = new Map(); o.traverse(m => { if (m.isMesh) orig.set(m, m.material); });
+const out = {};
+o.traverse(m => { if (m.isMesh) m.material = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); });
+R.render(sc, cam); out.n = R.domElement.toDataURL('image/png');
+o.traverse(m => { if (m.isMesh) { const om = orig.get(m); m.material = new THREE.MeshBasicMaterial({ map: om.map || null, color: om.map ? 0xffffff : om.color, side: THREE.DoubleSide }); } });
+R.render(sc, cam); out.a = R.domElement.toDataURL('image/png');
+window.__out = JSON.stringify(out); window.__done = true;
+</script></body></html>

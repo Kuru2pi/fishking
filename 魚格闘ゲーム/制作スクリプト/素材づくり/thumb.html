@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script></head><body>
+<script type="module">
+// select-screen thumbnail: Idle pose, head to the right, slight 3/4, transparent background, same sky light as the game
+import * as THREE from 'three';
+import {GLTFLoader} from './three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search), W = 480, H = 320;
+const R = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true}); R.setPixelRatio(2); R.setSize(W, H); R.setClearColor(0, 0);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
+const pm = new THREE.PMREMGenerator(R);
+const sc0 = new THREE.Scene(); const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'varying vec3 vP; void main(){ float y=vP.y; vec3 c = y>0.0 ? mix(vec3(0.86,0.9,0.93), vec3(0.35,0.55,0.85), pow(y,0.6)) : mix(vec3(0.6,0.62,0.6), vec3(0.2,0.2,0.2), pow(-y,0.5)); gl_FragColor=vec4(c,1.0);}' });
+sc0.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), mat));
+const sc = new THREE.Scene(); sc.environment = pm.fromScene(sc0, 0).texture;
+const sun = new THREE.DirectionalLight('#fff4e0', 1.5); sun.position.set(-3, 4, 3); sc.add(sun);
+const g = await new GLTFLoader().loadAsync('cand/' + q.get('f')); const o = g.scene; sc.add(o);
+const A = g.animations.find(a => a.name === (q.get('clip') || 'Idle')); if (A) { const mx = new THREE.AnimationMixer(o); mx.clipAction(A).play(); mx.setTime(0); }
+o.updateMatrixWorld(true);
+const b = new THREE.Box3().setFromObject(o, true), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+const yaw = +(q.get('yaw') || 0.5), cam = new THREE.PerspectiveCamera(22, W / H, 0.01, 100);
+const d = new THREE.Vector3(-Math.cos(yaw), 0.22, Math.sin(yaw)).normalize();
+// fit: grow the distance until the box's corners all land inside 86 % of the frame
+let r = 1; for (let it = 0; it < 60; it++) { cam.position.copy(c).addScaledVector(d, r); cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  let ok = true; for (let i = 0; i < 8; i++) { const p = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); if (Math.abs(p.x) > 0.86 || Math.abs(p.y) > 0.86) ok = false; }
+  if (ok) break; r *= 1.08; }
+R.render(sc, cam);
+window.__png = R.domElement.toDataURL('image/png'); window.__done = true;
+</script></body></html>
