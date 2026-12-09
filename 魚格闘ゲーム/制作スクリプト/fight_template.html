@@ -46,6 +46,10 @@
   .hp div { position: absolute; inset: 0; transform-origin: left center; }
   #p2 .hp div { transform-origin: right center; }
   .hp .trail { background: var(--trail); }
+  .hp .dry { transform-origin: right center; transform: scaleX(0); background: repeating-linear-gradient(-45deg, #2a3550 0 5px, #1c2540 5px 10px); }
+  .ftxt { position: fixed; z-index: 30; transform: translate(-50%, -50%); font: 700 22px/1 var(--font, 'Zen Kaku Gothic New'), sans-serif; color: #fff; letter-spacing: .04em;
+    text-shadow: 0 2px 0 rgba(10,20,40,.55); pointer-events: none; animation: ftxt 1.1s ease-out forwards; }
+  @keyframes ftxt { 0% { opacity: 0; transform: translate(-50%, -30%); } 15% { opacity: 1; transform: translate(-50%, -60%); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -90%); } }
   .hp .fill { background: linear-gradient(#ffe68a, #ffc81f 55%, #f2a900); transition: filter .2s; }
   .hp.low .fill { background: linear-gradient(#ffc56e, #ff9a1f 55%, #ec7a00); }
   .hp.poison .fill { background: linear-gradient(#d2b3ff, #a06bff 55%, #7d45e6); }
@@ -153,6 +157,10 @@
   .pick.on span:nth-of-type(1) { color: var(--y); }
   #selHint { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); white-space: nowrap; padding: 10px 30px; color: #fff; clip-path: var(--para); }
   #selHint span + span { margin-left: 16px; }
+  #help2 .pl { font-weight: 700; padding: 1px 6px; border-radius: 2px; color: #0d1830; } #help2 .pl.p1 { background: #ffd23f; } #help2 .pl.p2 { background: #4fb3ff; }
+  #help2 .gap { width: 22px; display: inline-block; }
+  #help2 { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); padding: 10px 26px; display: flex; gap: 12px; font-size: 12px; align-items: center; white-space: nowrap; color: #fff; clip-path: var(--para); }
+  #help2 kbd { margin-right: 2px; }
 
   /* ---------- overlays ---------- */
   .overlay { position: fixed; inset: 0; display: none; place-items: center; background: rgba(5, 10, 22, .42); }
@@ -270,10 +278,19 @@
   #roster.many .pick img { width: 80px; height: 38px; }
   /* フリー対戦：30 種を海・川に分けて 5 列。名前は右のカードに大きく出すので、ここは絵だけ */
   #lcol.dex { width: 344px; }
-  #roster.dex { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #roster.dex { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #roster.dex .secH { display: none; }
+  .pick { position: relative; }
+  .pick.p1, .pick.p2 { background: var(--panel-hi); }
+  .pick.p1 { box-shadow: inset 0 0 0 2px #ffd23f; } .pick.p2 { box-shadow: inset 0 0 0 2px #4fb3ff; } .pick.p1.p2 { box-shadow: inset 0 0 0 2px #ffd23f, inset 0 0 0 4px #4fb3ff; }
+  .pick.p1::before, .pick.p2::after { position: absolute; top: 3px; font: 700 10px/1 var(--fn, sans-serif); padding: 2px 4px; border-radius: 2px; color: #0d1830; }
+  .pick.p1::before { content: '1P'; left: 3px; background: #ffd23f; } .pick.p2::after { content: '2P'; right: 3px; background: #4fb3ff; }
+  .pick.d1::before { content: '1P けってい'; } .pick.d2::after { content: '2P けってい'; }
+  #selHint .pl { font-weight: 700; padding: 1px 6px; border-radius: 2px; color: #0d1830; margin-right: -8px; }
+  #selHint .pl.p1 { background: #ffd23f; } #selHint .pl.p2 { background: #4fb3ff; }
   #roster.dex .pick { width: auto; padding: 5px 2px 6px; }
-  #roster.dex .pick span { display: none; }
-  #roster.dex .pick img { width: 58px; height: 36px; }
+  #roster.dex .pick img { width: 92px; height: 54px; }
+  #roster.dex .pick span { display: block; }
   .secH { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--sub); letter-spacing: .08em; }
   #roster .secH { justify-self: start; padding: 4px 16px 5px; color: #fff; }
   #recGrid .secH { padding-top: 6px; }
@@ -332,13 +349,13 @@
 <body>
 <div id="hud" class="hidden">
   <div id="p1" class="side">
-    <div class="hpf"><div class="hp" id="h1"><div class="trail"></div><div class="fill"></div></div></div>
-    <div class="row"><div class="who"><span class="name" id="n1"></span><span class="tag">あなた</span></div><span class="pips" id="r1"><i></i><i></i></span></div>
+    <div class="hpf"><div class="hp" id="h1"><div class="trail"></div><div class="fill"></div><div class="dry"></div></div></div>
+    <div class="row"><div class="who"><span class="name" id="n1"></span><span class="tag" id="tg1">あなた</span></div><span class="pips" id="r1"><i></i><i></i></span></div>
   </div>
   <div id="timer">60</div>
   <div id="p2" class="side">
-    <div class="hpf"><div class="hp" id="h2"><div class="trail"></div><div class="fill"></div></div></div>
-    <div class="row"><div class="who"><span class="name" id="n2"></span><span class="tag">CPU</span></div><span class="pips" id="r2"><i></i><i></i></span></div>
+    <div class="hpf"><div class="hp" id="h2"><div class="trail"></div><div class="fill"></div><div class="dry"></div></div></div>
+    <div class="row"><div class="who"><span class="name" id="n2"></span><span class="tag" id="tg2">CPU</span></div><span class="pips" id="r2"><i></i><i></i></span></div>
   </div>
   <div id="c1" class="combo"></div>
   <div id="c2" class="combo"></div>
@@ -355,6 +372,7 @@
     <span><kbd>J</kbd><kbd>K</kbd>投げ</span>
     <span><kbd>Esc</kbd>ポーズ</span>
   </div>
+  <div id="help2" class="card hidden"><span class="pl p1">1P</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移動</span><span><kbd>F</kbd>弱</span><span><kbd>G</kbd>強</span><span><kbd>H</kbd>必殺</span><span><kbd>T</kbd>超必殺</span><span class="gap"></span><span class="pl p2">2P</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>移動</span><span><kbd>J</kbd>弱</span><span><kbd>K</kbd>強</span><span><kbd>L</kbd>必殺</span><span><kbd>I</kbd>超必殺</span></div>
 </div>
 <div id="lyr" class="card hidden"></div>
 <div id="dim"></div>
@@ -382,11 +400,11 @@
 <div id="title" class="hidden">
   <div id="tCard" class="card">
     <div class="logo">フィシュキング</div>
-    <div class="lbl tsub">釣った魚で、たたかう。</div>
+    <div class="lbl tsub">魚が、甲板で、なぐり合う。</div>
     <div id="tMenu">
-      <div class="opt on">海であそぶ<span class="lbl">60秒釣って、その魚たちで勝ちぬき戦</span></div>
-      <div class="opt">川であそぶ<span class="lbl">川の魚だけが釣れる</span></div>
-      <div class="opt">フリー対戦<span class="lbl">釣ったことのある魚で1対1</span></div>
+      <div class="opt on">ふたりで対戦<span class="lbl">甲板で1対1。海に落としたら勝ち</span></div>
+      <div class="opt">ひとりで対戦<span class="lbl">CPUと1対1</span></div>
+      <div class="opt">釣ってたたかう<span class="lbl">60秒釣って、その魚たちで勝ちぬき戦</span></div>
       <div class="opt mini">きろく</div>
       <div class="opt mini">せってい</div>
     </div>
@@ -450,36 +468,12 @@
 <script id="vox_title" type="application/octet-stream">__VOX_TITLE__</script>
 <script id="vox_sea" type="application/octet-stream">__VOX_SEA__</script>
 <script id="vox_battle" type="application/octet-stream">__VOX_BATTLE__</script>
-<script id="glb_puffer" type="application/octet-stream">__GLB_PUFFER__</script>
-<script id="glb_shark" type="application/octet-stream">__GLB_SHARK__</script>
-<script id="glb_marlin" type="application/octet-stream">__GLB_MARLIN__</script>
-<script id="glb_eel" type="application/octet-stream">__GLB_EEL__</script>
-<script id="glb_angler" type="application/octet-stream">__GLB_ANGLER__</script>
-<script id="glb_piranha" type="application/octet-stream">__GLB_PIRANHA__</script>
-<script id="glb_flyfish" type="application/octet-stream">__GLB_FLYFISH__</script>
-<script id="glb_mola" type="application/octet-stream">__GLB_MOLA__</script>
-<script id="glb_lionfish" type="application/octet-stream">__GLB_LIONFISH__</script>
-<script id="glb_catfish" type="application/octet-stream">__GLB_CATFISH__</script>
-<script id="glb_clown" type="application/octet-stream">__GLB_CLOWN__</script>
-<script id="glb_aji" type="application/octet-stream">__GLB_AJI__</script>
-<script id="glb_kawahagi" type="application/octet-stream">__GLB_KAWAHAGI__</script>
-<script id="glb_madai" type="application/octet-stream">__GLB_MADAI__</script>
-<script id="glb_ishidai" type="application/octet-stream">__GLB_ISHIDAI__</script>
-<script id="glb_buri" type="application/octet-stream">__GLB_BURI__</script>
-<script id="glb_hata" type="application/octet-stream">__GLB_HATA__</script>
 <script id="glb_tuna" type="application/octet-stream">__GLB_TUNA__</script>
-<script id="glb_shiira" type="application/octet-stream">__GLB_SHIIRA__</script>
-<script id="glb_napoleon" type="application/octet-stream">__GLB_NAPOLEON__</script>
-<script id="glb_ayu" type="application/octet-stream">__GLB_AYU__</script>
-<script id="glb_yamame" type="application/octet-stream">__GLB_YAMAME__</script>
-<script id="glb_oikawa" type="application/octet-stream">__GLB_OIKAWA__</script>
-<script id="glb_trout" type="application/octet-stream">__GLB_TROUT__</script>
-<script id="glb_bass" type="application/octet-stream">__GLB_BASS__</script>
-<script id="glb_koi" type="application/octet-stream">__GLB_KOI__</script>
-<script id="glb_snakehead" type="application/octet-stream">__GLB_SNAKEHEAD__</script>
-<script id="glb_arapaima" type="application/octet-stream">__GLB_ARAPAIMA__</script>
-<script id="glb_sturgeon" type="application/octet-stream">__GLB_STURGEON__</script>
-<script id="glb_gar" type="application/octet-stream">__GLB_GAR__</script>
+<script id="glb_puffer" type="application/octet-stream">__GLB_PUFFER__</script>
+<script id="glb_eel" type="application/octet-stream">__GLB_EEL__</script>
+<script id="glb_mola" type="application/octet-stream">__GLB_MOLA__</script>
+<script id="glb_archer" type="application/octet-stream">__GLB_ARCHER__</script>
+<script id="glb_angler" type="application/octet-stream">__GLB_ANGLER__</script>
 <script id="glb_fisher" type="application/octet-stream">__CHAR_FISHER__</script>
 <script type="module">
 import * as THREE from 'three';
@@ -494,12 +488,12 @@ const GROUND_Y = 0, MAX_SEP = 8.4, G = 26, JUGGLE_MAX = 3, DT = 1 / 60;
 let WALL = 9, WORLD = 'sea';   // the boat deck is a little narrower than the beach
 const ROUND_TIME = 60, WIN_ROUNDS = 2, START_X = 2.4, BATTLE_MODES = ['intro', 'fight', 'ko', 'timeup'];
 // settings, kept in this browser
-const VERSION = '5.4';
+const VERSION = '6.0';
 const SET = { music: 7, se: 8, voice: 5, crowd: 6, cpu: 1, speed: 1, shake: 1, lyr: 0, all: 0, sv: 2 };
 try { const o = JSON.parse(localStorage.getItem('fk_settings') || '{}'); if ((o.sv || 1) < 2) { delete o.voice; o.sv = 2; } Object.assign(SET, o); } catch (e) { /* storage may be off */ }   // sv 2: the songs are sung now, so the old "very quiet" voice level is reset
 const saveSet = () => { try { localStorage.setItem('fk_settings', JSON.stringify(SET)); } catch (e) { /* ignore */ } };
 const SPEEDS = [1, 1.25, 1.5], battleSpeed = () => SPEEDS[SET.speed] || 1.25;
-const unlocked = id => !!SET.all || !!(REC[id] && REC[id].n > 0);   // free play: caught at least once (or the debug switch)
+const unlocked = id => IDS.includes(id);   // v6：6種は最初から全部えらべる
 // best catch per species
 const REC = (() => { try { return JSON.parse(localStorage.getItem('fk_records') || '{}'); } catch (e) { return {}; } })();
 function addRecord(u) {
@@ -508,10 +502,9 @@ function addRecord(u) {
   try { localStorage.setItem('fk_records', JSON.stringify(REC)); } catch (e) { /* ignore */ }
   return first ? 'はじめて釣った' : best ? 'きろく更新' : '';
 }
-const IDS = ['puffer', 'shark', 'marlin', 'eel', 'angler', 'piranha', 'flyfish', 'mola', 'lionfish', 'catfish',
-  'clown', 'aji', 'kawahagi', 'madai', 'ishidai', 'buri', 'hata', 'tuna', 'shiira', 'napoleon', 'ayu', 'yamame', 'oikawa', 'trout', 'bass', 'koi', 'snakehead', 'arapaima', 'sturgeon', 'gar'];
-const THUMBS = { puffer: '__THUMB_PUFFER__', shark: '__THUMB_SHARK__', marlin: '__THUMB_MARLIN__', eel: '__THUMB_EEL__', angler: '__THUMB_ANGLER__', piranha: '__THUMB_PIRANHA__', flyfish: '__THUMB_FLYFISH__', mola: '__THUMB_MOLA__', lionfish: '__THUMB_LIONFISH__', catfish: '__THUMB_CATFISH__',
-  clown: '__THUMB_CLOWN__', aji: '__THUMB_AJI__', kawahagi: '__THUMB_KAWAHAGI__', madai: '__THUMB_MADAI__', ishidai: '__THUMB_ISHIDAI__', buri: '__THUMB_BURI__', hata: '__THUMB_HATA__', tuna: '__THUMB_TUNA__', shiira: '__THUMB_SHIIRA__', napoleon: '__THUMB_NAPOLEON__', ayu: '__THUMB_AYU__', yamame: '__THUMB_YAMAME__', oikawa: '__THUMB_OIKAWA__', trout: '__THUMB_TROUT__', bass: '__THUMB_BASS__', koi: '__THUMB_KOI__', snakehead: '__THUMB_SNAKEHEAD__', arapaima: '__THUMB_ARAPAIMA__', sturgeon: '__THUMB_STURGEON__', gar: '__THUMB_GAR__' };
+// v6：6種だけ（キャラを広げるより、1種ずつの「らしさ」を磨く）。ほかの魚の技のデータは「土台」として残す
+const IDS = ['tuna', 'puffer', 'eel', 'mola', 'archer', 'angler'];
+const THUMBS = { tuna: '__THUMB_TUNA__', puffer: '__THUMB_PUFFER__', eel: '__THUMB_EEL__', mola: '__THUMB_MOLA__', archer: '__THUMB_ARCHER__', angler: '__THUMB_ANGLER__' };
 
 let seed = (Date.now() & 0xffff) | 1;
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -776,26 +769,8 @@ const CHARS = {
 // 体の形は fishkit.py。技は「土台の魚」の技をそのまま借り、必殺技を 1 つだけ別の魚から借りることがある（from）。
 // 大きさ（scale）と当たりの箱（hurt）は、読み込んだ模型の寸法から決める（L = 画面での体長）
 const KIT = {
-  clown:    { base: 'lionfish', L: 1.05, name: 'クマノミ', color: '#ef7a22', type: 'カウンタータイプ', stats: [2, 3, 3], desc: 'イソギンチャクのように構えて、\n受けた攻撃をはね返す。', sn: { S1: 'ヒレの舞', S2: 'イソギンチャク返し', SU: 'クマノミ乱舞' } },
-  aji:      { base: 'piranha', L: 1.3, name: 'アジ', color: '#7f9ea3', type: 'ラッシュタイプ', stats: [2, 5, 2], desc: '小さくて速い。\n群れで休まず攻めたてる。', sn: { S1: '群れアタック', S2: 'とびはね', SU: 'アジの大群' } },
-  kawahagi: { base: 'piranha', L: 1.1, name: 'カワハギ', color: '#a8916a', type: 'カウンタータイプ', stats: [2, 4, 2], desc: 'エサ取り名人。\n攻撃をかわして、すかさず返す。', from: { S2: 'lionfish' }, sn: { S1: 'おちょぼかみ', S2: 'かわし返し', SU: 'エサどろぼう' } },
-  madai:    { base: 'shark', L: 1.75, name: 'マダイ', color: '#e2667a', type: 'パワータイプ', stats: [4, 3, 3], desc: '魚の王さま。\n重いかみつきと突進で押しきる。', sn: { S1: 'めでたいタックル', S2: 'かみつき投げ', SU: '大漁ラッシュ' } },
-  ishidai:  { base: 'shark', L: 1.65, name: 'イシダイ', color: '#3a3a40', type: 'パワータイプ', stats: [4, 3, 3], desc: 'サザエもかみくだくアゴ。\nとびかかって上からかみつく。', from: { S2: 'piranha' }, sn: { S1: 'しまもようタックル', S2: 'サザエくだき', SU: '石割りラッシュ' } },
-  buri:     { base: 'marlin', L: 1.85, name: 'ブリ', color: '#3d7f9e', type: 'スピードタイプ', stats: [3, 5, 3], desc: '出世魚。\n速い突進で一気に間合いをつめる。', sn: { S1: '出世ダッシュ', S2: 'ライジングブリ', SU: 'ブリおこし' } },
-  hata:     { base: 'shark', L: 1.75, name: 'ハタ', color: '#8a5a3c', type: 'パワータイプ', stats: [5, 2, 3], desc: '岩かげのぬし。\n大きな体で上からのしかかる。', from: { S2: 'mola:S1' }, sn: { S1: '岩かげタックル', S2: 'ずっしりプレス', SU: 'まるのみラッシュ' } },
   tuna:     { base: 'marlin', L: 2.9, name: 'マグロ', color: '#2d3f73', type: 'スピードタイプ', stats: [4, 5, 3], desc: '海の弾丸。\n止まらない突進で押しまくる。', from: { S1: 'shark' }, sn: { S1: 'マグロ特急', S2: 'ライジングマグロ', SU: '大回遊' } },
-  shiira:   { base: 'marlin', L: 2.7, name: 'シイラ', color: '#d6c13a', type: 'スカイタイプ', stats: [3, 5, 3], desc: '水面を跳ねるハンター。\n高く跳んで上から襲う。', from: { S2: 'piranha' }, sn: { S1: '水面ダッシュ', S2: 'ジャンプアタック', SU: '金色の連撃' } },
-  napoleon: { base: 'mola', L: 2.6, name: 'ナポレオンフィッシュ', color: '#3fa79a', type: 'タンクタイプ', stats: [5, 1, 3], desc: '大きなコブ頭のぬし。\nどっしり構えて体当たり。', from: { S2: 'shark:S1' }, sn: { S1: 'コブ頭プレス', S2: 'ナポレオン突進', SU: 'ぬしの大回転' } },
-  ayu:      { base: 'flyfish', L: 1.3, name: 'アユ', color: '#a3a067', type: 'スカイタイプ', stats: [2, 4, 4], desc: '清流をのぼる。\n空中でもう一度ジャンプできる。', sn: { S1: 'なわばり風', S2: '清流のぼり', AS: '急流ダイブ', SU: '天然遡上' } },
-  yamame:   { base: 'piranha', L: 1.3, name: 'ヤマメ', color: '#8a7f62', type: 'ラッシュタイプ', stats: [3, 5, 2], desc: '渓流の女王。\nすばやく何度もかみつく。', sn: { S1: '渓流ラッシュ', S2: 'とびつき', SU: 'ヤマメの群れ' } },
-  oikawa:   { base: 'lionfish', L: 1.2, name: 'オイカワ', color: '#d9644e', type: 'カウンタータイプ', stats: [2, 4, 3], desc: '婚姻色のヒレで舞う。\n構えて受けた攻撃をはね返す。', sn: { S1: '婚姻色の舞', S2: 'カウンター', SU: '虹色乱舞' } },
-  trout:    { base: 'marlin', L: 1.7, name: 'ニジマス', color: '#d9798a', type: 'スピードタイプ', stats: [3, 5, 3], desc: '虹色の体。\n足が速く、突進で切りこむ。', sn: { S1: 'レインボーダッシュ', S2: '虹のぼり', SU: '虹色連撃' } },
-  bass:     { base: 'shark', L: 1.7, name: 'ブラックバス', color: '#5d7a3a', type: 'パワータイプ', stats: [4, 3, 3], desc: '大きな口でなんでものみこむ。\nかみついて振り回す。', sn: { S1: 'バスタックル', S2: 'まるのみ投げ', SU: 'ビッグマウスラッシュ' } },
-  koi:      { base: 'mola', L: 1.8, name: 'コイ', color: '#e05a3a', type: 'タンクタイプ', stats: [4, 2, 3], desc: 'がまん強い。\n滝をのぼる勢いで突き上げる。', from: { S2: 'marlin' }, sn: { S1: 'コイのぼりプレス', S2: '滝のぼり', SU: '登竜門' } },
-  snakehead:{ base: 'piranha', L: 1.85, name: 'ライギョ', color: '#5a5a3e', type: 'ラッシュタイプ', stats: [4, 4, 2], desc: '池のギャング。\nかみついたら離さない。', from: { S2: 'shark' }, sn: { S1: 'ライギョラッシュ', S2: 'かみつき振り回し', SU: '池のギャング' } },
-  arapaima: { base: 'shark', L: 3.0, name: 'ピラルク', color: '#b5463a', type: 'パワータイプ', stats: [5, 2, 3], desc: '大昔からいる巨大魚。\n赤い尾で重い一撃。', sn: { S1: 'アマゾンタックル', S2: 'まるのみ投げ', SU: '古代魚ラッシュ' } },
-  sturgeon: { base: 'catfish', L: 2.9, name: 'チョウザメ', color: '#8a96a0', type: '地震タイプ', stats: [4, 2, 4], desc: '川底をゆらして足元をねらう。\n泥が当たると動きがにぶる。', sn: { S1: '川底ならし', S2: '泥はね', SU: '古代の地震' } },
-  gar:      { base: 'marlin', L: 3.0, name: 'アリゲーターガー', color: '#6f7d4a', type: 'スピードタイプ', stats: [4, 4, 5], desc: 'ワニのような長い口。\n遠くからかみつく。', beak: 1, from: { S1: 'piranha' }, sn: { S1: 'ワニぐちラッシュ', S2: 'ライジングガー', SU: 'ワニぐち千本' } },
+  archer:   { base: 'flyfish', L: 1.25, name: 'テッポウウオ', color: '#b9a24a', type: '狙撃タイプ', stats: [2, 3, 5], desc: '口から水を飛ばして撃ち落とす。\n空中の相手に当てると必ず落ちる。', sn: { S1: '水鉄砲', S2: '水まき', SU: '一斉射撃' } },
 };
 {
   const dup = v => Array.isArray(v) ? v.map(dup) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dup(x)])) : v;
@@ -825,9 +800,11 @@ const KIT = {
 }
 // 第3弾の魚は模型の寸法から大きさと当たりの箱を決める（模型は頭が +z、上が +y、根元の骨が原点）
 // 技の届く距離や当たりの大きさは土台の魚のもの。体長の比 q を SIZE に入れて、unitDef でまとめて伸び縮みさせる
+// v6：土台の魚の模型は読みこまないので、寸法だけ残す（v5.4 の模型で測った値）
+const BASEBOX = { marlin: { min: { x: -0.3011, y: -0.38, z: -0.935 }, max: { x: 0.3011, y: 0.525, z: 1.2 } }, flyfish: { min: { x: -0.547, y: -0.31, z: -0.8 }, max: { x: 0.547, y: 0.26, z: 0.505 } } };
 function fitKit(id, def, box) {
   const sc = def.kit.L / (box.max.z - box.min.z), top = box.max.y * sc, bot = -box.min.y * sc;
-  const B = CHARS[def.kit.base], bb = MODELS[def.kit.base].box, q = def.kit.L / ((bb.max.z - bb.min.z) * B.scale * (SIZE[def.kit.base] || 1));
+  const B = CHARS[def.kit.base], bb = MODELS[def.kit.base] ? MODELS[def.kit.base].box : BASEBOX[def.kit.base], q = def.kit.L / ((bb.max.z - bb.min.z) * B.scale * (SIZE[def.kit.base] || 1));
   def.scale = sc;
   // 細い魚でも当たりの箱は低くしすぎない（低すぎると相手の攻撃が頭の上を通りぬける）
   const r = Math.sqrt(def.kit.L), y1 = Math.max(top * 0.85, 0.3 * r), y0 = Math.max(bot * 0.9, 0.25 * r);
@@ -836,6 +813,30 @@ function fitKit(id, def, box) {
   for (const k of ['scale', 'hover', 'lie', 'shadow', 'crouch']) def[k] /= q;
   for (const k in def.hurt) def.hurt[k] /= q;
   def.push = B.push * (SIZE[def.kit.base] || 1); SIZE[id] = q;
+}
+// ---- v6：魚ならではの仕組み
+{
+  const A = CHARS.archer; delete A.airJumps; delete A.glide; delete A.moves.AS;
+  A.ai = { pref: [3.4, 6.0], aa: 'S1', aaR: 4, ender: 'S1', zoner: 1 };
+  A.desc = '口から水を飛ばして撃ち落とす。\n空中の相手に当てると必ず落ちる。';
+  A.moves.S1 = { name: '水鉄砲', clip: 'Spit', spd: 1, kind: 'sp', fire: { c: 8, type: 'water' }, extra: 4, range: 9 };
+  A.moves.S2 = { name: '水まき', clip: 'Splash', spd: 1, kind: 'sp', range: 2.6, splash: { c: 9 } };
+  A.moves.SU = { name: '一斉射撃', clip: 'Barrage', spd: 1, kind: 'su', inv: [0, 10], range: 9, fires: [10, 14, 18, 22, 26, 30, 34, 38, 42, 46], fireType: 'water2' };
+  const Pf = CHARS.puffer; Pf.moves.S2.name = 'ふくらむ'; Pf.moves.S2.puff = 300;
+  Pf.desc = '毒の弾を吹く。\nふくらむと大きく重くなり、さわった相手にトゲが刺さる。';
+  const E = CHARS.eel; E.moves.S2.conduct = 1;
+  E.desc = '電気の弾で離れて戦う。\n相手が水たまりにいると、放電がどこまでも届く。';
+  const Mo = CHARS.mola; Mo.faint = 1; Mo.hp = 1300;
+  Mo.desc = '体力がいちばん多いが、\n続けて強く打たれると気を失う。';
+  Mo.moves.S2.wet = 0.15;
+  Mo.moves.SU.name = '卵3億個'; Mo.moves.SU.eggs = 1;
+  const T = CHARS.tuna; T.momentum = 1;
+  T.desc = '止まると弱る。\n前に泳ぎ続けるほど速く、強くなる。';
+  const An = CHARS.angler; delete An.moves.EM; delete An.ai.burrow; An.ai.grappler = 1;
+  An.desc = '光で目をくらませ、\n近くの相手を丸のみにする。';
+  An.moves.S2 = { name: '丸のみ', clip: 'Heavy', spd: 0.9, kind: 'sp', range: 1.9, mv: [[6, 10, 3.2]],
+                  grab: { c: [8, 13], bone: 'mouth_tip', ox: 0.15, oy: 0, r: 0.7, to: 'GQ' } };
+  An.moves.GQ = { clip: 'Throw', spd: 0.55, kind: 'sp', swallow: 1, hold: { bone: 'mouth_tip', ox: 0.1, oy: 0 }, ticks: [6, 11, 16], tickDmg: 22, release: { c: 22, dmg: 90, lx: 4.6, ly: 7.5 }, extra: 12 };
 }
 for (const [k, d] of Object.entries(CHARS)) d.id = k;
 const CANCEL = { L: ['L', 'H', 'cL', 'cH', 'S1', 'S2', 'SU'], cL: ['cL', 'L', 'S1', 'S2', 'SU'], H: ['S1', 'S2', 'SU'] };
@@ -1296,7 +1297,244 @@ function landHit(F, O, L, kind) {
   if (game.mode === 'fight' && O && !O.air && hittable(O, F) && Math.abs(O.x - F.x) < L.r) applyHit(F, O, L.hit, O.x, O.root.position.y, F.x, kind);
 }
 
-// ================================================================== models + animation blending
+// ================================================================== v6：舞台＝海の上の作業船の甲板（四方が海。端から落ちたらリリース）
+const raftG = new THREE.Group(); raftG.visible = false; scene.add(raftG);
+const oceanG = new THREE.Group(); oceanG.visible = false; scene.add(oceanG);
+const RAFT_TOP = GROUND_Y, RAFT_WALL = 8;
+let SKY_ENV = null, raftBuilt = false, oceanMat = null;
+function makeSkyEnv() {
+  const pm = new THREE.PMREMGenerator(renderer), sc = new THREE.Scene();
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vP; void main(){ float y = vP.y;
+      vec3 zen = vec3(0.30,0.55,0.88), hor = vec3(0.86,0.93,0.97), sea = vec3(0.05,0.18,0.26);
+      vec3 c = y > 0.0 ? mix(hor, zen, pow(y, 0.55)) : mix(hor * 0.75, sea, pow(-y, 0.35));
+      vec3 sd = normalize(vec3(0.55, 0.7, 0.3)); float d = max(dot(vP, sd), 0.0);
+      c += vec3(7.0,6.5,5.6) * pow(d, 900.0) + vec3(0.5,0.45,0.35) * pow(d, 14.0);
+      gl_FragColor = vec4(c, 1.0); }` });
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), mat));
+  const t = pm.fromScene(sc, 0).texture; pm.dispose(); return t;
+}
+// the sea: Gerstner swell on the GPU, sky reflections from the env map
+const WAVES = [[0.9, 0.06, 0.12, 1.3], [-0.4, 1, 0.07, 0.9], [0.3, -0.7, 0.05, 0.55], [1, 0.55, 0.03, 0.33]];   // dir x, dir z, amplitude, wavelength scale
+function makeOcean() {
+  const geo = new THREE.PlaneGeometry(260, 160, 260, 160); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshPhysicalMaterial({ color: '#0b3d55', roughness: 0.1, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.08, envMap: SKY_ENV, envMapIntensity: 1.1 });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uT = { value: 0 }; mat.userData.sh = sh;
+    const W = WAVES.map(w => `wave(vec2(${w[0].toFixed(2)},${w[1].toFixed(2)}), ${w[2].toFixed(3)}, ${(w[3] * 6.0).toFixed(2)}, p, P, T, B);`).join('\n');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      uniform float uT; varying float vFoam;
+      void wave(vec2 d, float a, float L, vec3 p0, inout vec3 P, inout vec3 T, inout vec3 B) {
+        d = normalize(d); float k = 6.2832 / L, c = sqrt(9.8 / k), f = k * (dot(d, p0.xz) - c * uT), q = 0.55 / (k * a * 4.0 + 0.001);
+        P.x += d.x * q * a * cos(f); P.y += a * sin(f); P.z += d.y * q * a * cos(f);
+        T += vec3(-d.x * d.x * q * k * a * sin(f), d.x * k * a * cos(f), -d.x * d.y * q * k * a * sin(f));
+        B += vec3(-d.x * d.y * q * k * a * sin(f), d.y * k * a * cos(f), -d.y * d.y * q * k * a * sin(f));
+      }`).replace('#include <beginnormal_vertex>', `vec3 p = (modelMatrix * vec4(position, 1.0)).xyz, P = position, T = vec3(1.0,0.0,0.0), B = vec3(0.0,0.0,1.0);
+      ${W}
+      vec3 objectNormal = normalize(cross(B, T)); vFoam = clamp((P.y - 0.08) * 6.0, 0.0, 1.0);
+      #ifdef USE_TANGENT
+      vec3 objectTangent = vec3( tangent.xyz );
+      #endif`).replace('#include <begin_vertex>', 'vec3 transformed = P;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFoam;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75,0.86,0.9), vFoam * 0.35);');
+  };
+  oceanMat = mat;
+  const m = new THREE.Mesh(geo, mat); m.position.y = SEA_Y; m.userData.noShadow = true; m.frustumCulled = false; oceanG.add(m);
+  // white water hugging the hull
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  for (let i = 0; i < 26; i++) { x.globalAlpha = 0.045; x.fillStyle = '#ffffff'; const r = 8 + i * 1.6; x.beginPath(); x.roundRect(r * 0.9 + 6, r * 0.6 + 4, 512 - 2 * (r * 0.9 + 6), 128 - 2 * (r * 0.6 + 4), 40); x.fill(); }
+  const ft = new THREE.CanvasTexture(c); ft.colorSpace = THREE.SRGBColorSpace;
+  const foam = new THREE.Mesh(new THREE.PlaneGeometry(2 * RAFT_WALL + 3.6, 5.4), new THREE.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, opacity: 0.9 }));
+  foam.rotation.x = -Math.PI / 2; foam.position.set(0, SEA_Y + 0.07, -0.2); foam.renderOrder = 2; oceanG.add(foam);
+}
+function buildRaft() {
+  if (raftBuilt) return; raftBuilt = true;
+  SKY_ENV = SKY_ENV || makeSkyEnv();
+  const W = RAFT_WALL + 0.45, z0 = -1.95, z1 = 1.45, D = z1 - z0;
+  const std = (color, rough = 0.7, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: rough, metalness: 0, envMap: SKY_ENV, envMapIntensity: 0.6 }, o));
+  // deck: wet-looking planks
+  const t = plankTex(); t.repeat.set(2 * W / PLANK.L, D / (PLANK.W * PLANK.N));
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(2 * W, 0.14, D), [std('#a8855c', 0.8), std('#a8855c', 0.8), std('#ffffff', 0.55, { map: t, envMapIntensity: 0.8 }), std('#6b4a2c'), std('#7a5634', 0.8), std('#7a5634', 0.8)]);
+  deck.position.set(0, RAFT_TOP - 0.07, (z0 + z1) / 2); raftG.add(deck);
+  // hull: white topsides, a blue band, red bottom paint at the waterline
+  const hullH = RAFT_TOP - 0.14 - (SEA_Y - 0.5);
+  const band = (y0, y1, color, inset = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.08 - inset, y1 - y0, D + 0.08 - inset), std(color, 0.45, { envMapIntensity: 0.9 })); m.position.set(0, (y0 + y1) / 2, (z0 + z1) / 2); raftG.add(m); };
+  const yTop = RAFT_TOP - 0.14, yB = SEA_Y - 0.5;
+  band(yTop - 0.06, yTop + 0.02, '#1d3f73');
+  band(SEA_Y + 0.12, yTop - 0.06, '#eef0ee');
+  band(SEA_Y + 0.05, SEA_Y + 0.12, '#1d3f73', 0.01);
+  band(yB, SEA_Y + 0.05, '#8c2f28', 0.02);
+  void hullH;
+  // far bulwark with a cap rail; the near side stays open so the feet show
+  const bw = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.08, 0.5, 0.1), std('#eef0ee', 0.5)); bw.position.set(0, RAFT_TOP + 0.25, z0 - 0.01); raftG.add(bw);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.16, 0.06, 0.18), std('#1d3f73', 0.5)); cap.position.set(0, RAFT_TOP + 0.52, z0 - 0.01); raftG.add(cap);
+  // a few working things against the bulwark: cooler, fish crates, coiled rope, buoys
+  const cool = makeCooler(); cool.position.set(-5.6, RAFT_TOP, z0 + 0.45); cool.rotation.y = 0.08; raftG.add(cool);
+  const crate = (x, z, r, col) => { const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.26, 0.48), std(col, 0.6)); b.position.y = 0.13; g.add(b);
+    const ins = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.02, 0.4), std('#1b2630', 0.9)); ins.position.y = 0.255; g.add(ins);
+    g.position.set(x, RAFT_TOP, z); g.rotation.y = r; raftG.add(g); return g; };
+  crate(3.6, z0 + 0.4, -0.05, '#2f7fc4'); const c2 = crate(3.62, z0 + 0.4, 0.03, '#2f7fc4'); c2.position.y = RAFT_TOP + 0.26;
+  crate(4.5, z0 + 0.42, 0.06, '#e0a22a');
+  const rope = new THREE.Group(); for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.3 - i * 0.012, 0.03, 8, 40), std('#c8b37c', 0.9)); r.rotation.x = Math.PI / 2; r.position.y = 0.03 + i * 0.05; rope.add(r); }
+  rope.position.set(-1.2, RAFT_TOP, z0 + 0.42); raftG.add(rope);
+  for (const [x, y] of [[-3.3, 0.7], [-2.75, 0.62], [6.4, 0.72]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), std('#f0652a', 0.35, { envMapIntensity: 1 })); b.position.set(x, RAFT_TOP + y, z0 - 0.12); raftG.add(b); }
+  // low lips at both open ends: the edge of the world
+  for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, D), std('#5c3d22', 0.8)); l.position.set(sx * (W - 0.05), RAFT_TOP + 0.035, (z0 + z1) / 2); raftG.add(l); }
+  shadowAll(raftG);
+  makeOcean();
+}
+function raftRender() {
+  if (oceanMat && oceanMat.userData.sh) oceanMat.userData.sh.uniforms.uT.value = perfT;
+  // the hull rides the swell a little; fighters keep to the deck because the bob is only in the hull's own group
+  raftG.position.y = Math.sin(perfT * 1.1) * 0.015;
+}
+
+// ================================================================== v6：いかだの上の決まり（リリース・ビチビチ・大波・鮮度・水たまり）
+const SEA_Y = GROUND_Y - 0.55;                 // the water around the raft
+const RAFT = { tilt: 0, tan: 0, waveT: 0, next: 18, dir: 1, warn: 0 };
+const PUDDLES = [];
+const jetGeo = (() => { const g = new THREE.SphereGeometry(0.2, 14, 10); g.scale(2.1, 0.75, 0.75); return g; })();
+const jetMat = new THREE.MeshPhysicalMaterial({ color: '#cfeeff', roughness: 0.05, transmission: 0.0, transparent: true, opacity: 0.75, clearcoat: 1, emissive: '#5aa8d6', emissiveIntensity: 0.25 });
+const puddleGeo = new THREE.CircleGeometry(0.5, 32);
+const onRaft = () => WORLD === 'raft';
+function makePuddle(x, w, life, slick, owner) {
+  if (!onRaft() && WORLD !== 'boat' && WORLD !== 'beach') return;
+  x = clamp(x, -WALL + 0.3, WALL - 0.3);
+  const near = PUDDLES.find(p => Math.abs(p.x - x) < (p.w + w) * 0.35);
+  if (near) { near.w = Math.min(2.6, Math.max(near.w, w) + 0.25); near.life = Math.max(near.life, life * 60); near.slick = near.slick || slick; if (slick) near.owner = owner; return; }
+  const mat = new THREE.MeshPhysicalMaterial({ color: '#4a86a8', roughness: 0.04, metalness: 0, transparent: true, opacity: 0, clearcoat: 1, envMapIntensity: 1.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  if (SKY_ENV) mat.envMap = SKY_ENV;
+  const m = new THREE.Mesh(puddleGeo, mat); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.userData.noShadow = true; m.receiveShadow = false;
+  stageRoot().add(m);
+  PUDDLES.push({ x, w, life: life * 60, life0: life * 60, slick: !!slick, owner, m });
+}
+function stageRoot() { return onRaft() ? raftG : scene; }
+function stepPuddles() {
+  for (let i = PUDDLES.length - 1; i >= 0; i--) {
+    const p = PUDDLES[i]; p.life--;
+    const a = Math.min(1, p.life / 40, (p.life0 - p.life) / 8);
+    p.m.material.opacity = 0.55 * a; p.m.scale.set(p.w, 0.9, 1);
+    if (onRaft()) p.m.position.set(p.x - raftG.position.x, RAFT_TOP + 0.012, 0.2); else p.m.position.set(p.x, GROUND_Y + 0.012, 0.2);
+    if (p.life <= 0) { p.m.parent && p.m.parent.remove(p.m); p.m.material.dispose(); PUDDLES.splice(i, 1); }
+  }
+}
+function clearPuddles() { for (const p of PUDDLES) { p.m.parent && p.m.parent.remove(p.m); p.m.material.dispose(); } PUDDLES.length = 0; }
+const puddleAt = F => F.air ? null : PUDDLES.find(p => Math.abs(F.x - p.x) < p.w * 0.5 && p.life > 20);
+const inPuddle = F => !!puddleAt(F);
+function floatText(F, t) {
+  const el = document.createElement('div'); el.className = 'ftxt'; el.textContent = t; document.body.appendChild(el);
+  const c = F.root.position.clone(); c.y += 1.3; c.project(camera);
+  el.style.left = ((c.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - c.y) / 2 * innerHeight) + 'px';
+  setTimeout(() => el.remove(), 1100);
+}
+// --- release: a fish knocked over the raft edge falls into the sea and loses the round
+function edgeCheck(F, O) {
+  if (F.over) return true;
+  if (!onRaft() || Math.abs(F.x) <= WALL) return false;
+  const out = Math.sign(F.x), v = F.vx + F.kx;
+  const weak = F.hp <= F.def.hp * 0.5 || F.ko;
+  if ((F.state === 'air' || F.state === 'down') && weak && F.puffT <= 0 && Math.sign(v || out) === out && (game.mode === 'fight' || game.mode === 'ko')) { goOverboard(F, O); return true; }
+  return false;
+}
+function goOverboard(F, O) {
+  F.over = true; F.air = true; F.state = 'air'; F.belly = true; F.move = null;
+  F.vx = Math.sign(F.x) * Math.max(2.5, Math.abs(F.vx) * 0.8); F.vy = Math.max(F.vy, 4.5); F.shadow.visible = false;
+  if (F.heldBy) { F.heldBy.holding = null; F.heldBy = null; }
+  if (game.mode === 'fight') {
+    game.mode = 'ko'; game.t = 0; game.winner = O; game.release = F;
+    slow = 70; announce('リリース', 'ko', 150); cheer(O === F1 ? 1 : -1, 1); AU.roar(1);
+  }
+}
+function splashDown(F) {
+  if (F.state === 'sunk') return;
+  F.state = 'sunk'; F.air = false; F.vx = F.vy = F.kx = 0;
+  const x = F.root.position.x;
+  burst(x, SEA_Y + 0.2, 34, 6, '#e8f6ff', -10, [0.04, 0.09], [0.4, 0.9]); burst(x, SEA_Y + 0.1, 16, 3, '#9fd3f0', -8, [0.05, 0.1], [0.5, 1.0]);
+  ring(x, SEA_Y + 0.1, '#ffffff', 1.8, 0.4); AU.se('splash'); shakeCam(0.1);
+  setTimeout(() => { if (F.state === 'sunk') F.root.visible = false; }, 220);
+}
+// --- flop: a downed fish hops and slides on the planks (on the raft it can slide over the edge)
+function flop(F) {
+  if (F.ko && F.hp <= 0 && !onRaft()) return;
+  F.flopT = (F.flopT || 0) + 1;
+  const k = F.flopT % 13;
+  if (k === 0) { F.kx += (F.lastDir || (rnd() < 0.5 ? -1 : 1)) * rr(0.4, 1.0) * (onRaft() ? 1 : 0.4); AU.se('twitch', 0.15); spawnP(F.x, GROUND_Y + 0.05, 0.2, rr(-1, 1), 2, 0.03, 0.3, '#cfe8f5', -8, 3); }
+  F.flopY = Math.abs(Math.sin(F.flopT / 13 * Math.PI)) * 0.12;
+}
+// --- big waves: about every 20 s the raft tilts, both fish slide to the low side, water is left on the planks
+function stepWaves() {
+  if (!onRaft()) { RAFT.tilt = damp(RAFT.tilt, 0, 4, DT); RAFT.tan = Math.tan(RAFT.tilt); return; }
+  if (game.mode === 'fight') {
+    RAFT.next -= DT;
+    if (RAFT.next <= 1.1 && RAFT.warn === 0) { RAFT.warn = 1; RAFT.dir = rnd() < 0.5 ? -1 : 1; AU.se('ready'); }
+    if (RAFT.next <= 0) { RAFT.waveT = 2.4; RAFT.next = rr(16, 23); RAFT.warn = 0; }
+  }
+  let want = 0;
+  if (RAFT.waveT > 0) {
+    RAFT.waveT -= DT; const u = 1 - RAFT.waveT / 2.4;
+    want = RAFT.dir * 0.11 * Math.sin(Math.min(1, u * 1.4) * Math.PI);
+    if (Math.abs(RAFT.waveT - 1.4) < DT * 0.6) { const x = rr(-WALL + 1, WALL - 1); makePuddle(x, rr(1.3, 2.0), 10, false); makePuddle(-x * 0.6, rr(0.8, 1.3), 8, false); spray(); }
+    if (game.mode === 'fight') for (const F of [F1, F2]) if (F && !F.air && !['held', 'thrown', 'sunk'].includes(F.state)) F.x -= Math.sin(RAFT.tilt) * 9 * DT * (F.puffT > 0 ? 0.4 : 1);
+  }
+  const sw = RAFT.warn ? 0.012 * Math.sin(perfT * 9) : 0;
+  RAFT.tilt = damp(RAFT.tilt, want + sw, 5, DT); RAFT.tan = Math.tan(RAFT.tilt);
+  raftG.rotation.z = RAFT.tilt;
+}
+function spray() {
+  const side = -RAFT.dir * (WALL + 0.5);
+  for (let i = 0; i < 40; i++) spawnP(side + rr(-0.4, 0.4), GROUND_Y + rr(0, 0.6), rr(-0.6, 0.6), -Math.sign(side) * rr(2, 7), rr(3, 7), rr(0.04, 0.08), rr(0.6, 1.1), i % 3 ? '#e8f6ff' : '#9fd3f0', -14, 0.6);
+  AU.se('hitL');
+}
+// --- per fish, every frame
+function v6Step(F, O) {
+  const live = game.mode === 'fight';
+  if (F.puffT > 0) F.puffT--;
+  // tuna: keeps strong only while it keeps swimming forward
+  if (F.def.momentum) {
+    const fwd = (F.vx || 0) * F.facing > 0.5 || F.state === 'dash' || (F.state === 'move' && F.vx * F.facing > 1);
+    F.mom = clamp(F.mom + (fwd ? 0.55 : F.state === 'idle' || F.state === 'crouch' || F.state === 'guard' ? -0.7 : -0.15) * DT, 0, 1);
+    if (F.mom > 0.55 && F.t % 3 === 0 && !F.air) { const c = F.root.position; spawnP(c.x - F.facing * 0.9, c.y + rr(-0.2, 0.25), rr(-0.3, 0.3), -F.facing * 3, 0, rr(0.015, 0.025), 0.25, '#ffffff', 0, 4); }
+  }
+  F.still = F.state === 'idle' || F.state === 'crouch' ? F.still + 1 : 0;
+  // freshness: out of water the top of the health bar dries away; a puddle brings it back
+  if (onRaft() && live && !F.over) {
+    const pud = puddleAt(F);
+    if (pud) { F.dry = Math.max(0, F.dry - 0.05 * DT); if (F.t % 10 === 0) spawnP(F.x + rr(-0.3, 0.3), GROUND_Y + 0.05, 0.2, 0, 1.4, 0.025, 0.3, '#d9f1ff', -4, 3);
+      // the sprinkler's wet planks: the other fish slips and falls
+      if (pud.slick && pud.owner !== F && (F.state === 'walk' || F.state === 'dash') && F.puffT <= 0) { pud.slick = false; slip(F); } }
+    else F.dry = Math.min(0.4, F.dry + 0.004 * DT * (F.def.momentum && F.still > 70 ? 2.5 : 1));
+    const cap = Math.round(F.def.hp * (1 - F.dry)); if (F.hp > cap) F.hp = cap;
+  }
+}
+function slip(F) {
+  F.move = null; F.state = 'air'; F.air = true; F.belly = true; F.vy = 4.2; F.vx = F.facing * 1.5; F.lastDir = F.facing;
+  damage(null, F, 30); play(F.M, 'Down', 1, 0.05); floatText(F, 'すべった'); AU.se('hitL');
+  burst(F.x, GROUND_Y + 0.1, 12, 2.4, '#d9f1ff', -8, [0.02, 0.05], [0.25, 0.5]);
+}
+function spikeBack(A, D, dir) {
+  damage(D, A, 30); A.kx = -dir * 4; A.flash = 4;
+  const c = A.root.position; burst(c.x + dir * 0.3, c.y, 10, 3, '#f3ead2', 0, [0.03, 0.05], [0.15, 0.3]); floatText(A, 'トゲ！');
+}
+function waterSplash(F) {
+  const x = F.x + F.facing * 1.6;
+  for (let i = 0; i < 26; i++) spawnP(F.x + F.facing * 0.5, F.root.position.y + 0.2, rr(-0.3, 0.3), F.facing * rr(2, 5), rr(2, 5), rr(0.03, 0.06), rr(0.4, 0.8), '#e3f4ff', -14, 0.6);
+  makePuddle(x, 1.8, 7, true, F); AU.se('hitL');
+}
+// electric fish: when the other fish stands in water, the discharge runs through it from anywhere
+function conduct(F, O) {
+  F.condDone = true;
+  const x0 = F.x, x1 = O.x, n = Math.ceil(Math.abs(x1 - x0) / 0.25);
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); spawnP(x, GROUND_Y + 0.08 + rr(0, 0.12), 0.25, 0, rr(0, 1.5), rr(0.03, 0.05), 0.35, i % 2 ? '#ffe45c' : '#ffffff', 0, 3); }
+  applyHit(F, O, Hh({ dmg: 70, stun: 26, bstun: 10, push: 0.6, hs: 10, elec: 1 }), O.x, O.root.position.y, F.x, 'sp', true);
+}
+// mola super: 300 million eggs pour out of it
+function eggStep(F, O, f) {
+  if (f < 10 || f > 70 || f % 1) return;
+  const c = boneXY(F, F.def.mouth);
+  for (let i = 0; i < 4; i++) spawnP(c.x + F.facing * 0.3, c.y + rr(-0.4, 0.4), rr(-0.5, 0.5), F.facing * rr(3, 9), rr(-1.5, 3), rr(0.025, 0.045), rr(0.6, 1.2), i % 2 ? '#f7c28a' : '#f4d6ae', -6, 0.5);
+}
+
 const MODELS = {};
 const loader = new GLTFLoader();
 function b64buf(id) {
@@ -1373,7 +1611,8 @@ function prepMoves(def, M) {
     m.hits = (m.hits || []).map(h => Object.assign(h, { f: [g(h.c[0]), g(h.c[1])] }));
     m.mvF = (m.mv || []).map(([a0, a1, v]) => [g(a0), g(a1), v]);
     for (const k of ['inv', 'armor', 'pinv', 'pull', 'heal', 'counter']) if (m[k]) m[k + 'F'] = [g(m[k][0]), g(m[k][1])];
-    for (const k of ['fire', 'jump', 'release', 'dive', 'buff']) if (m[k]) m[k].f = g(m[k].c);
+    for (const k of ['fire', 'jump', 'release', 'dive', 'buff', 'splash']) if (m[k]) m[k].f = g(m[k].c);
+    if (m.fires) m.firesF = m.fires.map(g);
     if (m.shock) m.shock.fs = m.shock.c.map(g);
     for (const k of ['grab', 'hypno']) if (m[k]) m[k].f = [g(m[k].c[0]), g(m[k].c[1])];
     if (m.ticks) m.ticksF = m.ticks.map(g);
@@ -1419,9 +1658,9 @@ function resetFighter(F) {
     combo: 0, juggle: 0, poison: 0, flash: 0, elecT: 0, shakeT: 0, inv: 0, armorLeft: 0, holding: null, heldBy: null, grabbed: false,
     buf: { J: 0, K: 0, L: 0, I: 0 }, pt: { J: -99, K: -99, L: -99, I: -99 }, hist: [], tap6: -99, tap4: -99, dashReq: 0, dashT: -99,
     inH: 0, inV: 0, down: false, crouching: false, belly: false, ko: false, techWin: 0, airAtk: false, dizzy: 0, ai: {},
-    upEdge: false, airJ: 0, buffT: 0, mudT: 0 });
+    upEdge: false, airJ: 0, buffT: 0, mudT: 0, faintN: 0, belly: false, dry: 0, mom: 0, puffT: 0, puffS: 1, gulp: 0, over: false, still: 0, flopT: 0 });
   F.y = F.gy(); F.yaw = F.facing * Math.PI / 2;
-  F.root.visible = true;
+  F.root.visible = true; if (F.shadow) F.shadow.visible = true;
   play(F.M, 'Idle', 1, 0, true);
   syncRoot(F);
 }
@@ -1436,8 +1675,8 @@ function hitCenter(F, h) {
   return { x: p.x + h.ox * F.facing, y: p.y + h.oy };
 }
 function hurtRect(F) {
-  const h = F.def.hurt, a = boneXY(F, 'root'), px = a.x, py = a.y, y1 = py + (F.crouching ? h.cy1 : h.y1);
-  return F.facing > 0 ? { x0: px + h.x0, x1: px + h.x1, y0: py + h.y0, y1 } : { x0: px - h.x1, x1: px - h.x0, y0: py + h.y0, y1 };
+  const h = F.def.hurt, a = boneXY(F, 'root'), px = a.x, py = a.y, k = F.puffS || 1, y1 = py + (F.crouching ? h.cy1 : h.y1) * k;
+  return F.facing > 0 ? { x0: px + h.x0 * k, x1: px + h.x1 * k, y0: py + h.y0 * k, y1 } : { x0: px - h.x1 * k, x1: px - h.x0 * k, y0: py + h.y0 * k, y1 };
 }
 const circleRect = (cx, cy, r, R) => { const qx = clamp(cx, R.x0, R.x1), qy = clamp(cy, R.y0, R.y1); return (cx - qx) ** 2 + (cy - qy) ** 2 <= r * r; };
 const rectRect = (A, B) => A.x0 <= B.x1 && A.x1 >= B.x0 && A.y0 <= B.y1 && A.y1 >= B.y0;
@@ -1475,6 +1714,7 @@ function stepFighter(F, O, I) {
   if (F.flash > 0) F.flash--;
   if (F.elecT > 0) F.elecT--;
   if (F.buffT > 0) F.buffT--;
+  v6Step(F, O);
   if (F.mudT > 0) { F.mudT--; if (F.mudT % 12 === 0) { const c = F.root.position; spawnP(c.x + rr(-0.4, 0.4), c.y - 0.1, 0.3, 0, -0.5, rr(0.03, 0.05), 0.5, '#7a5a3a', -6, 1); } }
   switch (F.state) {
     case 'idle': case 'walk': case 'crouch': case 'guard': groundNeutral(F, O); break;
@@ -1486,9 +1726,9 @@ function stepFighter(F, O, I) {
       break;
     case 'move': stepMove(F, O); break;
     case 'hit': F.vx = 0; if (F.dizzy > 0 && F.t % 6 === 0) { const c = F.root.position; spawnP(c.x + rr(-0.4, 0.4), c.y + 0.6 * F.def.scale * 0.5 + 0.3, 0.3, 0, 0.6, 0.04, 0.4, '#fff1a8', 0, 1); }
-      if (--F.st <= 0) { F.dizzy = 0; toNeutral(F, O); } break;
+      if (--F.st <= 0) { F.dizzy = 0; F.belly = false; toNeutral(F, O); } break;
     case 'block': F.vx = 0; if (--F.st <= 0) toNeutral(F, O); break;
-    case 'down': F.vx = 0; if (!F.ko && --F.st <= 0) { F.state = 'getup'; F.st = 32; F.belly = false; play(F.M, 'GetUp', 1, 0.1); } break;
+    case 'down': F.vx = 0; flop(F); if (!F.ko && --F.st <= 0) { F.state = 'getup'; F.st = 32; F.belly = false; play(F.M, 'GetUp', 1, 0.1); } break;
     case 'getup': F.vx = 0; F.y = lerp(F.ly(), F.gy(), 1 - F.st / 32); if (--F.st <= 0) { F.y = F.gy(); toNeutral(F, O); F.inv = 3; } break;
     case 'burrow': stepBurrow(F, O); break;
     case 'thrown': if (F.techWin > 0 && F.buf.J > 0 && F.buf.K > 0) throwTech(F.heldBy, F); break;
@@ -1523,7 +1763,7 @@ function toNeutral(F, O) {
   if (O) faceTo(F, O);
   loopAnim(F.M, F.down ? 'Crouch' : 'Idle', 1, 0.12);
 }
-const spdMul = F => (F.buffT > 0 ? 1.3 : 1) * (F.mudT > 0 ? 0.6 : 1);
+const spdMul = F => (F.buffT > 0 ? 1.3 : 1) * (F.mudT > 0 ? 0.6 : 1) * (F.puffT > 0 ? 0.6 : 1) * (1 + 0.35 * (F.mom || 0));
 function airExtra(F) {
   const d = F.def;
   if (d.airJumps && F.upEdge && F.airJ < d.airJumps && !F.airAtk) {
@@ -1584,7 +1824,7 @@ function startMove(F, O, key) {
   const m = F.def.moves[key];
   if (F.move && F.move.key === 'L' && key === 'L') F.chain++; else if (!F.move) F.chain = 1;
   F.state = 'move'; F.move = m; F.mf = 0; F.hitDone = new Set(); F.hitConfirm = false; F.serial = ++serialN;
-  F.crouching = !!m.crouch; F.armorLeft = m.armor ? 1 : 0; F.grabbed = false;
+  F.crouching = !!m.crouch; F.armorLeft = m.armor ? 1 : 0; F.grabbed = false; F.condDone = false;
   if (m.air) F.airAtk = true; else if (!F.air) F.vx = 0;
   if (m.kind === 'su') { F.meter = 0; superFlash(F, m); }
   else if (m.kind === 'sp') gain(F, 2);
@@ -1600,6 +1840,12 @@ function stepMove(F, O) {
   if (m.healF && inWin(f, m.healF)) F.hp = Math.min(F.def.hp, F.hp + m.heal[2] / (m.healF[1] - m.healF[0] + 1));
   if (m.shock) { const i = m.shock.fs.indexOf(f); if (i >= 0) groundShock(F, O, m.shock, i); }
   if (m.fire && f === m.fire.f) fire(F, m.fire.type);
+  if (m.firesF && m.firesF.includes(f)) fire(F, m.fireType);
+  if (m.splash && f === m.splash.f) waterSplash(F);
+  if (m.puff && f === 4) { F.puffT = m.puff; AU.se('super'); }
+  if (m.wet && f === 4) F.dry = Math.max(0, F.dry - m.wet);
+  if (m.eggs) eggStep(F, O, f);
+  if (m.conduct && !F.condDone && m.hits.some(h => inWin(f, h.f)) && inPuddle(O) && hittable(O, F)) conduct(F, O);
   if (m.grab && !F.grabbed && inWin(f, m.grab.f)) tryGrab(F, O, m);
   if (m.hypno && !F.holding && inWin(f, m.hypno.f)) tryHypno(F, O, m);
   if (F.holding) stepHold(F, m);
@@ -1614,17 +1860,18 @@ function stepMove(F, O) {
   }
 }
 function physics(F, O) {
-  if (F.state === 'held' || F.state === 'thrown' || F.state === 'burrow') return;
+  if (F.state === 'held' || F.state === 'thrown' || F.state === 'burrow' || F.state === 'sunk') return;
   if (F.air) {
     F.vy -= G * DT; F.x += (F.vx + F.kx) * DT; F.y += F.vy * DT; F.kx *= 0.95;
-    const floor = F.state === 'air' ? F.ly() : F.gy();
+    const floor = F.over ? SEA_Y : F.state === 'air' ? F.ly() : F.gy();
+    if (F.over && F.y <= SEA_Y + 0.3) { splashDown(F); return; }
     if (F.y <= floor && F.vy <= 0) { F.y = floor; F.air = false; F.vy = 0; F.vx = 0; onLand(F, O); }
   } else {
     F.x += (F.vx + F.kx) * DT;
     F.kx = Math.sign(F.kx) * Math.max(0, Math.abs(F.kx) - 9 * DT);
     if (F.state !== 'down' && F.state !== 'getup' && F.state !== 'lose') F.y = F.gy();
   }
-  F.x = clamp(F.x, -WALL, WALL);
+  if (!edgeCheck(F, O)) F.x = clamp(F.x, -WALL, WALL);
 }
 function onLand(F, O) {
   if (F.state === 'air') { F.state = F.ko ? 'lose' : 'down'; F.st = 34; F.kx *= 0.3; dust(F.x, 14, 2.4); return; }
@@ -1652,7 +1899,9 @@ function bound(A, B) {
 }
 function syncRoot(F) {
   F.cOff = damp(F.cOff, F.crouching ? F.def.crouch : 0, 22, DT);
-  F.root.position.set(F.x, F.y - F.cOff, 0);
+  F.root.position.set(F.x, F.y - F.cOff + (F.flopY && F.state === 'down' ? F.flopY : 0) + (F.over || F.state === 'held' ? 0 : F.x * RAFT.tan), 0);
+  F.puffS = damp(F.puffS || 1, F.puffT > 0 ? 1.45 : 1, 10, DT); const gs = damp(F.root.userData.g || 1, F.gulp ? 1.18 : 1, 12, DT); F.root.userData.g = gs;
+  F.root.scale.set(F.def.scale * F.puffS * gs, F.def.scale * F.puffS * gs, F.def.scale * F.puffS);
   F.yaw = damp(F.yaw, F.facing * Math.PI / 2, 26, DT); F.turn.rotation.y = F.yaw;
   F.rollA = damp(F.rollA, F.belly ? Math.PI : 0, 9, DT); F.roll.rotation.x = F.rollA;
 }
@@ -1741,15 +1990,16 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
   const sc = D.combo <= 2 ? 1 : Math.max(kind === 'su' ? 0.5 : 0.35, 1 - (D.combo - 2) * 0.12);
   if (D.state === 'move' && D.move.key === 'SU' && D.id === 'eel') showBeam(false);
   D.move = null; D.hitDone = new Set(); D.holding = null;
-  damage(A, D, Math.round(h.dmg * sc * (A.buffT > 0 ? 1.25 : 1) * (A.def.atk || 1)));
+  damage(A, D, Math.round(h.dmg * sc * (A.buffT > 0 ? 1.25 : 1) * (A.def.atk || 1) * (1 + 0.25 * (A.mom || 0))));
   if (h.poison) D.poison = Math.max(D.poison, h.poison);
   if (h.mud) D.mudT = Math.max(D.mudT, h.mud);
+  if (h.water && D.air) { h = Object.assign({}, h, { kd: 1, lx: 1.2, ly: 2.5 }); }
   if (h.kd || D.air || D.hp <= 0) {
     D.juggle = (fresh ? 0 : D.juggle) + 1;
     D.state = 'air'; D.air = true; D.belly = true; D.crouching = false;
     D.vy = h.kd ? h.ly : Math.max(3.4, D.vy * 0.3 + 3);
     if (D.hp <= 0) D.vy = Math.max(D.vy, 7.5);
-    D.vx = dir * (h.kd ? h.lx : 1.4); D.kx = 0;
+    D.vx = dir * (h.kd ? h.lx : 1.4); D.kx = 0; D.lastDir = dir;
     play(D.M, 'Down', 1, 0.05);
   } else {
     D.state = 'hit'; D.st = h.stun + (h.elec ? 8 : 0) + (h.dizzy || 0); D.dizzy = h.dizzy || 0;
@@ -1758,6 +2008,12 @@ function applyHit(A, D, h, hx, hy, srcX, kind, proj = false) {
     pushback(A, D, dir, h.push, proj);
   }
   if (h.elec) D.elecT = 28;
+  if (h.water) { D.dry = Math.max(0, D.dry - 0.03); makePuddle(D.x, 1.0, 6, false); }
+  if (D.puffT > 0) { D.vx *= 0.35; if (!proj && kind !== 'su' && A.hp > 0) spikeBack(A, D, dir); }
+  if (D.def.faint && D.hp > 0 && (h.dmg >= 50 || h.kd)) {
+    D.faintN = D.t - (D.faintT || -999) < 150 ? (D.faintN || 0) + 1 : 1; D.faintT = D.t;
+    if (D.faintN >= 3 && D.state === 'hit') { D.faintN = 0; D.st += 80; D.dizzy = 80; D.belly = true; floatText(D, 'きぜつ'); }
+  }
   stop = Math.max(stop, h.hs); D.shakeT = h.hs; D.flash = 4;
   A.hitConfirm = true;
   gain(A, kind === 'su' ? 0 : h.dmg * 0.12); gain(D, h.dmg * 0.06);
@@ -1791,7 +2047,7 @@ function damage(A, D, n) {
 // ---------------------------------------------------------------- throws, grabs, holds
 const NO_THROW = ['hit', 'block', 'down', 'getup', 'air', 'held', 'thrown', 'burrow', 'lose', 'win'];
 function throwOk(F, O) {
-  if (F.air || O.air || O.inv > 0 || NO_THROW.includes(O.state)) return false;
+  if (F.air || O.air || O.inv > 0 || O.puffT > 0 || NO_THROW.includes(O.state)) return false;
   if (O.state === 'move' && inWin(O.mf, O.move.invF)) return false;
   return Math.abs(O.x - F.x) <= F.def.push + O.def.push + 0.5;
 }
@@ -1806,7 +2062,7 @@ function throwTech(A, D) {
   stop = Math.max(stop, 6);
 }
 function tryGrab(F, O, m) {
-  if (O.air || O.inv > 0 || NO_THROW.includes(O.state) || (O.state === 'move' && inWin(O.mf, O.move.invF))) return;
+  if (O.air || O.inv > 0 || O.puffT > 0 || NO_THROW.includes(O.state) || (O.state === 'move' && inWin(O.mf, O.move.invF))) return;
   const c = hitCenter(F, m.grab);
   if (!circleRect(c.x, c.y, m.grab.r, hurtRect(O))) return;
   F.grabbed = true;
@@ -1834,6 +2090,7 @@ function stepHold(A, m) {
     tx = lerp(D.holdFrom.x, tx, e); ty = lerp(D.holdFrom.y, ty, e);
   }
   D.x = clamp(tx, -WALL, WALL); D.y = ty;
+  if (m.swallow && D.root.visible) { D.root.visible = false; D.shadow.visible = false; A.gulp = 1; AU.se('hitH'); }
   if (m.ticksF && m.ticksF.includes(A.mf)) {
     D.combo++; damage(A, D, m.tickDmg); stop = Math.max(stop, 4); D.shakeT = 4; D.flash = 2;
     const c = D.root.position; burst(c.x, c.y, 6, 2.4, '#ffffff', 0, [0.03, 0.06], [0.12, 0.25]);
@@ -1842,6 +2099,7 @@ function stepHold(A, m) {
 }
 function releaseHold(A, D, rel) {
   A.holding = null; D.heldBy = null;
+  if (!D.root.visible && !D.over) { D.root.visible = true; D.shadow.visible = true; A.gulp = 0; const c = boneXY(A, A.def.mouth); burst(c.x, c.y, 14, 3.4, '#d9ecf2', 0, [0.03, 0.06], [0.2, 0.4]); }
   if (!rel) { if (D.state === 'held' || D.state === 'thrown') { D.state = 'air'; D.air = true; D.belly = true; D.vy = 2; D.vx = 0; D.juggle = JUGGLE_MAX; play(D.M, 'Down', 1, 0.05); } return; }
   D.combo = (D.combo || 0) + 1;
   D.state = 'air'; D.air = true; D.belly = true; D.vy = rel.ly; D.vx = A.facing * rel.lx; D.juggle = JUGGLE_MAX - 1;
@@ -1879,6 +2137,12 @@ function fire(F, type) {
     P = { type, owner: F, x: F.x + s * 0.7, y: GROUND_Y + 0.12, vx: 6.2 * s, vy: 0, g: 0, r: 0.34, mesh: new THREE.Mesh(quakeGeo, quakeMat), low: 1,
       hit: Hh({ dmg: 72, stun: 17, bstun: 12, push: 1.8, hs: 8, lvl: 'low' }) };
     P.mesh.position.y = GROUND_Y;
+  } else if (type === 'water' || type === 'water2') {
+    const big = type === 'water';
+    P = { type, owner: F, x: p0.x + s * 0.2, y: p0.y + 0.04, vx: (big ? 12 : 14) * s, vy: big ? 0.8 : 0.3, g: big ? 2.2 : 1.2, r: big ? 0.22 : 0.17,
+      mesh: new THREE.Mesh(jetGeo, jetMat), hit: Hh({ dmg: big ? 52 : 24, stun: big ? 16 : 20, bstun: 10, push: big ? 1.4 : 0.5, hs: big ? 7 : 3, water: 1 }) };
+    P.mesh.scale.setScalar(big ? 1 : 0.75); if (s < 0) P.mesh.rotation.y = Math.PI; P.life0 = 80;
+    burst(P.x, P.y, 6, 1.6, '#d9f1ff', 0, [0.02, 0.04], [0.15, 0.3]);
   } else if (type === 'wind') {
     P = { type, owner: F, x: p0.x + s * 0.3, y: p0.y + 0.05, vx: 9 * s, vy: 0, g: 0, r: 0.34, mesh: new THREE.Mesh(windGeo, addMat('#e9f7ff', 0.8)), mat: 1,
       hit: Hh({ dmg: 66, stun: 18, bstun: 11, push: 1.8, hs: 7 }) };
@@ -1897,6 +2161,7 @@ function stepProjs() {
   for (const P of projs) {
     P.vy -= P.g * DT; P.x += P.vx * DT; P.y += P.vy * DT; P.life--;
     if (P.type === 'quake' && P.life % 2 === 0) dust(P.x, 2, 1.4);
+    if ((P.type === 'water' || P.type === 'water2') && P.life % 2 === 0) spawnP(P.x - Math.sign(P.vx) * 0.25, P.y + rr(-0.05, 0.05), 0.1, -Math.sign(P.vx) * 1.2, rr(-0.4, 0.2), rr(0.02, 0.035), 0.25, '#e3f4ff', -4, 2);
     if (P.type === 'wind' && P.life % 3 === 0) spawnP(P.x - Math.sign(P.vx) * 0.3, P.y + rr(-0.3, 0.3), 0.2, -Math.sign(P.vx) * 2, 0, rr(0.02, 0.03), 0.2, '#ffffff', 0, 5);
     if (P.type === 'spark' && P.life % 2 === 0) spawnP(P.x - Math.sign(P.vx) * 0.2, P.y + rr(-0.15, 0.15), 0.2, -Math.sign(P.vx) * 1.5, rr(-1, 1), rr(0.02, 0.04), 0.2, '#ffe45c', 0, 4);
   }
@@ -1917,13 +2182,14 @@ function stepProjs() {
       P.dead = true; burst(P.x, GROUND_Y + 0.1, 12, 2, '#9b5cff', -6, [0.03, 0.06], [0.3, 0.6]);
       if (game.mode === 'fight' && Math.abs(D.x - P.x) < 0.75 && !D.air && hittable(D, P.owner)) applyHit(P.owner, D, Hh({ dmg: 20, stun: 12, bstun: 8, push: 1, hs: 5, poison: 180 }), P.x, GROUND_Y + 0.3, P.x, 'sp', true);
     }
+    if ((P.type === 'water' || P.type === 'water2') && P.y <= GROUND_Y + 0.1) { P.dead = true; burst(P.x, GROUND_Y + 0.08, 10, 1.8, '#d9f1ff', -6, [0.02, 0.05], [0.25, 0.5]); makePuddle(P.x, P.type === 'water' ? 1.1 : 0.7, 7, false); continue; }
     if (P.type === 'mud' && P.y <= GROUND_Y + 0.12) { P.dead = true; burst(P.x, GROUND_Y + 0.1, 12, 2, '#7a5a3a', -6, [0.03, 0.06], [0.3, 0.6]); }
     if (Math.abs(P.x - cam.x) > 13 || P.life <= 0) P.dead = true;
   }
   for (let i = projs.length - 1; i >= 0; i--) {
     const P = projs[i];
     if (P.dead) { scene.remove(P.mesh); if (P.halo) P.halo.material.dispose(); if (P.mat) P.mesh.material.dispose(); projs.splice(i, 1); }
-    else { P.mesh.position.set(P.x, P.type === 'quake' ? GROUND_Y : P.y, 0.1); if (P.halo) P.halo.scale.setScalar(0.3 + (P.life % 4 < 2 ? 0.06 : 0)); else if (P.spin) P.mesh.rotation.z += 0.2;
+    else { P.mesh.position.set(P.x, P.type === 'quake' ? GROUND_Y : P.y, 0.1); if (P.type === 'water' || P.type === 'water2') P.mesh.rotation.z = Math.atan2(P.vy, Math.abs(P.vx)) * Math.sign(P.vx); if (P.halo) P.halo.scale.setScalar(0.3 + (P.life % 4 < 2 ? 0.06 : 0)); else if (P.spin) P.mesh.rotation.z += 0.2;
       if (P.type === 'quake') P.mesh.scale.y = 0.8 + 0.3 * Math.abs(Math.sin(P.life * 0.5)); }
   }
 }
@@ -2333,8 +2599,15 @@ const AU = (() => {
 })();
 
 // ================================================================== input
-const KEYMAP = { KeyQ: 'camL', KeyE: 'camR', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I' };
+const KEYMAP = { KeyQ: 'camL', KeyE: 'camR', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I', KeyF: 'J', KeyG: 'K', KeyH: 'L', KeyT: 'I' };
 const keys = new Set(), pressQ = [], raw = new Set();
+// ふたりで対戦：1P は WASD と F G H T、2P は 矢印と J K L I
+const P1MAP = { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', KeyF: 'J', KeyG: 'K', KeyH: 'L', KeyT: 'I' };
+const P2MAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyI: 'I' };
+const keys2 = new Set(), pressQ2 = [];
+const vsFight = () => game.vs2 && ['intro', 'fight', 'ko', 'timeup'].includes(game.mode);
+function vsDown(code) { const a = P1MAP[code], b = P2MAP[code]; if (a) { keys.add(a); if ('JKLI'.includes(a)) pressQ.push(a); } if (b) { keys2.add(b); if ('JKLI'.includes(b)) pressQ2.push(b); } return !!(a || b); }
+function vsUp(code) { const a = P1MAP[code], b = P2MAP[code]; if (a) keys.delete(a); if (b) keys2.delete(b); }
 addEventListener('pointerdown', () => AU.unlock());
 const aimRay = new THREE.Raycaster(), aimPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), aimHit = new THREE.Vector3();
 // fishing with the mouse: move = aim, click = J, drag = turn, hold while a fish is on = reel
@@ -2378,11 +2651,12 @@ addEventListener('keydown', e => {
   AU.unlock();
   if (e.code === 'KeyM') { AU.toggle(); return; }
   if (['title', 'select', 'haul', 'result', 'pause', 'settings', 'records'].includes(game.mode)) { if (e.code === 'Enter') AU.se('ok'); else if (e.code === 'Escape') AU.se('back'); }
-  if (k) { keys.add(k); if ('JKLI'.includes(k)) pressQ.push(k); }
+  if (vsFight()) { if (vsDown(e.code)) { e.preventDefault(); return; } }
+  else if (k) { keys.add(k); if ('JKLI'.includes(k)) pressQ.push(k); }
   uiKey(e.code);
 });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); raw.delete(e.code); });
-addEventListener('blur', () => { keys.clear(); raw.clear(); });
+addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); vsUp(e.code); raw.delete(e.code); });
+addEventListener('blur', () => { keys.clear(); keys2.clear(); raw.clear(); });
 // ---------------------------------------------------------------- PS4 controller (Gamepad API, standard mapping)
 // ○ けってい / × もどる (日本の PS4 と同じ)。対戦：□ 弱 △ 強 ○ 必殺 R1 超必殺 L1 投げ × ジャンプ。釣り：○ 投げる・巻く、L スティック 歩く・向き、R スティック ねらう・引く、△ なぐる
 const BT = { X: 0, O: 1, SQ: 2, TR: 3, L1: 4, R1: 5, L2: 6, R2: 7, OPT: 9, UP: 12, DN: 13, LT: 14, RT: 15 };
@@ -2397,7 +2671,31 @@ function padDown(code) {   // as a key press
   uiKey(code);
 }
 function padUp(code) { const k = KEYMAP[code]; if (k) keys.delete(k); raw.delete(code); }
+const PADS = [{ held: new Set(), lat: new Set(), cat: '' }, { held: new Set(), lat: new Set(), cat: '' }];
+function pollPad2(dt, list) {
+  for (let n = 0; n < 2; n++) {
+    const gp = list[n], S = PADS[n], MAPn = n ? { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', J: 'KeyJ', K: 'KeyK', Lk: 'KeyL', I: 'KeyI', ok: 'Enter' }
+      : { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', J: 'KeyF', K: 'KeyG', Lk: 'KeyH', I: 'KeyT', ok: game.mode === 'select' ? 'KeyF' : 'Enter' };
+    const want = new Set();
+    if (gp) {
+      const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) < 0.18 ? 0 : v; };
+      if (gp.buttons.some(x => x.pressed)) padMode(true);
+      const cat = padCat(); if (cat !== S.cat) { const first = !S.cat; S.cat = cat; if (!first) S.lat = new Set(gp.buttons.map((x, i) => x.pressed ? i : -1).filter(i => i >= 0)); }
+      for (const i of [...S.lat]) if (!b(i)) S.lat.delete(i);
+      const B = i => b(i) && !S.lat.has(i), lx = ax(0), ly = ax(1);
+      if (B(BT.LT) || lx < -0.5) want.add(MAPn.L); if (B(BT.RT) || lx > 0.5) want.add(MAPn.R);
+      if (B(BT.UP) || ly < -0.5 || (cat === 'fight' && B(BT.X))) want.add(MAPn.U); if (B(BT.DN) || ly > 0.5) want.add(MAPn.D);
+      if (cat === 'fight') { if (B(BT.SQ) || B(BT.L1)) want.add(MAPn.J); if (B(BT.TR) || B(BT.L1)) want.add(MAPn.K); if (B(BT.O)) want.add(MAPn.Lk); if (B(BT.R1)) want.add(MAPn.I); }
+      else { if (B(BT.O)) want.add(MAPn.ok); if (B(BT.X)) want.add('Escape'); }
+      if (B(BT.OPT)) want.add('Escape');
+    }
+    for (const c of S.held) if (!want.has(c)) { vsUp(c); raw.delete(c); }
+    for (const c of want) if (!S.held.has(c)) { AU.unlock(); raw.add(c); if (!(vsFight() && vsDown(c))) uiKey(c); }
+    S.held = want;
+  }
+}
 function pollPad(dt) {
+  if (game.vs2 && game.mode !== 'fish') { pollPad2(dt, navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected) : []); return; }
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
   if (!gp) { if (PAD.held.size) { for (const c of PAD.held) if (c !== 'bonk') padUp(c); PAD.held.clear(); } PAD.aH = PAD.aV = 0; return; }
   const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) < 0.18 ? 0 : v; };
@@ -2446,6 +2744,11 @@ function padLabel(k) {
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.tagName === 'KBD' ? [n] : n.querySelectorAll('kbd')).forEach(padLabel); })
   .observe(document.body, { childList: true, subtree: true });
 document.querySelectorAll('kbd').forEach(padLabel);
+function setHelp() { $('help').classList.toggle('hidden', !!game.vs2); $('help2').classList.toggle('hidden', !game.vs2); }
+function playerInput2() {
+  const p = {}; for (const k of pressQ2) p[k] = true; pressQ2.length = 0;
+  return { h: (keys2.has('right') ? 1 : 0) - (keys2.has('left') ? 1 : 0), v: (keys2.has('up') ? 1 : 0) - (keys2.has('down') ? 1 : 0), pressed: p };
+}
 function playerInput() {
   const p = {}; for (const k of pressQ) p[k] = true; pressQ.length = 0;
   return { h: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), v: (keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0), pressed: p };
@@ -2475,12 +2778,13 @@ function tick() {
   if (slow > 0) { slow--; if (slow % 2) return; }
   const live = game.mode === 'fight';
   const I1 = live ? (DEBUG && dbg.auto ? aiInput(F1, F2) : playerInput()) : (pressQ.length = 0, EMPTY());
-  const I2 = live ? (DEBUG && dbg.noAI ? EMPTY() : aiInput(F2, F1)) : EMPTY();
+  const I2 = live ? (game.vs2 ? playerInput2() : DEBUG && dbg.noAI ? EMPTY() : aiInput(F2, F1)) : (pressQ2.length = 0, EMPTY());
   stepFighter(F1, F2, I1); stepFighter(F2, F1, I2);
   separate(F1, F2); bound(F1, F2);
   for (const F of [F1, F2]) { syncRoot(F); animStep(F.M, DT); F.root.updateMatrixWorld(true); }
   if (live) checkHits();
   stepProjs();
+  stepWaves(); stepPuddles();
   roundLogic();
 }
 function roundLogic() {
@@ -2517,7 +2821,7 @@ function endRound() {
   game.round++; startRound();
 }
 function startRound() {
-  clearProjs(); showBeam(false); fieldMesh.visible = false;
+  clearProjs(); showBeam(false); fieldMesh.visible = false; clearPuddles(); Object.assign(RAFT, { waveT: 0, next: rr(15, 19), warn: 0 }); game.release = null;
   resetFighter(F1); resetFighter(F2);
   for (const F of [F1, F2]) if (TEAM.on && F.unit) { F.hp = Math.max(1, Math.round(F.unit.hp)); F.meter = F.unit.meter || 0; }   // what is left carries into the next bout
   stop = 0; slow = 0; superT = 0; $('dim').classList.remove('on'); $('superName').classList.remove('show');
@@ -2532,7 +2836,7 @@ function startRound() {
 function showVs() {
   const side = (F, l) => {
     const u = F.unit, sub = u ? '<span class="lbl">' + u.kg + ' kg・' + CLS[u.cls].tag + '</span>' : '';
-    return '<div class="vsP ' + (l ? 'l' : 'r') + '"><img alt="" src="' + THUMBS[F.id] + '"><span class="tag">' + (l ? 'あなた' : 'CPU') + '</span><b>' + F.def.name + '</b>' + sub + '</div>';
+    return '<div class="vsP ' + (l ? 'l' : 'r') + '"><img alt="" src="' + THUMBS[F.id] + '"><span class="tag">' + (game.vs2 ? (l ? '1P' : '2P') : l ? 'あなた' : 'CPU') + '</span><b>' + F.def.name + '</b>' + sub + '</div>';
   };
   const el = $('vs'); el.innerHTML = side(F1, 1) + side(F2, 0) + '<div class="vsX">VS</div>';
   el.className = ''; AU.se('super');
@@ -2540,7 +2844,7 @@ function showVs() {
 function showResult() {
   game.mode = 'result';
   const w = F1.rounds > F2.rounds ? 1 : F2.rounds > F1.rounds ? 2 : 0;
-  $('resBig').textContent = w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け'; $('resBig').className = 'big' + (w === 1 ? ' win' : w === 2 ? ' lose' : '');
+  $('resBig').textContent = game.vs2 ? (w ? w + 'Pの勝ち' : '引き分け') : w === 1 ? 'あなたの勝ち' : w === 2 ? 'CPUの勝ち' : '引き分け'; $('resBig').className = 'big' + (w === 1 || (game.vs2 && w) ? ' win' : w === 2 ? ' lose' : '');
   $('resSub').textContent = F1.def.name + '　' + F1.rounds + ' - ' + F2.rounds + '　' + F2.def.name;
   $('resFeast').innerHTML = '';
   if (w && F1 && F2) { const L = w === 1 ? F2 : F1; startFeast(L, w === 1 ? 1 : -1); $('resFeast').innerHTML = 'まけた<b>' + L.def.name + '</b>は おさしみに'; $('result').classList.add('side'); }
@@ -2558,7 +2862,7 @@ function startMatch(p, c, instant) {
     disposeFighter(F1); disposeFighter(F2);
     F1 = makeFighter(0, p); F2 = makeFighter(1, c); game.cpu = c;
     $('select').classList.add('hidden'); $('result').classList.remove('show'); $('hud').classList.remove('hidden');
-    $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name;
+    $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name; $('tg1').textContent = game.vs2 ? '1P' : 'あなた'; $('tg2').textContent = game.vs2 ? '2P' : 'CPU'; setHelp();
     TEAM.on = false; $('r1').innerHTML = $('r2').innerHTML = '<i></i><i></i>';
     hudTrail[0] = hudTrail[1] = 1;
     game.round = 1; game.vsNext = true; startRound();
@@ -2596,11 +2900,17 @@ function uiKey(code) {
     else if (code === 'Escape' || code === 'Enter' || code === 'Space') closeSettings();
   } else if (m === 'records') {
     if (code === 'Escape' || ok) closeRecords();
+  } else if (m === 'select' && game.vs2) {
+    const P = { KeyA: [0, -1], KeyD: [0, 1], KeyW: [0, -3], KeyS: [0, 3], ArrowLeft: [1, -1], ArrowRight: [1, 1], ArrowUp: [1, -3], ArrowDown: [1, 3] }[code];
+    if (P) { if (!game.done[P[0]]) setSel2(P[0], P[1]); }
+    else if (code === 'KeyF' || code === 'Space') decide2(0);
+    else if (code === 'Enter' || code === 'KeyJ') decide2(1);
+    else if (code === 'Escape') { if (game.done[0] || game.done[1]) { game.done = [null, null]; setSel2(0, 0); } else { game.mode = 'loading'; toTitle(); } }
   } else if (m === 'select') {
     if (code === 'ArrowLeft' || code === 'KeyA') setSel(game.pick - 1);
     else if (code === 'ArrowRight' || code === 'KeyD') setSel(game.pick + 1);
-    else if (code === 'ArrowUp' || code === 'KeyW') setSel(game.pick - (game.selMode === 'team' ? 2 : 5));
-    else if (code === 'ArrowDown' || code === 'KeyS') setSel(game.pick + (game.selMode === 'team' ? 2 : 5));
+    else if (code === 'ArrowUp' || code === 'KeyW') setSel(game.pick - (game.selMode === 'team' ? 2 : 3));
+    else if (code === 'ArrowDown' || code === 'KeyS') setSel(game.pick + (game.selMode === 'team' ? 2 : 3));
     else if (ok) decide();
     else if (code === 'Escape' && game.selMode !== 'team') { game.mode = 'loading'; toTitle(); }
   } else if (m === 'haul') {
@@ -2652,11 +2962,13 @@ function enterSelect() {
     $('foeImg').src = THUMBS[f.id]; $('foeName').textContent = CHARS[f.id].name; $('foeKg').textContent = f.kg + ' kg・' + CLS[f.cls].tag;
     $('foeList').innerHTML = TEAM.cpu.map(u => '<i class="' + (u.hp <= 0 ? 'out' : u === f ? 'on' : '') + '"><img alt="" src="' + THUMBS[u.id] + '"></i>').join('');
   }
-  $('selHint').lastChild.innerHTML = '<kbd>Enter</kbd>' + (team ? 'これで出る' : 'けってい');
   $('select').classList.remove('hidden');
   preview.shadow = preview.shadow || makeShadow(1.6);
   preview.shadow.visible = true;
   setSel(game.pick);
+  document.body.classList.toggle('vs2', !!game.vs2);
+  if (game.vs2) { if (game.pick2 === game.pick) game.pick2 = (game.pick + 3) % IDS.length; markSel2(); }
+  else $('selHint').innerHTML = '<span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>えらぶ</span><span><kbd>Enter</kbd>' + (game.selMode === 'team' ? 'これで出る' : 'けってい') + '</span>';
 }
 function detachPreview() { if (preview.M) { silhouette(preview.M, false); preview.turn.remove(preview.M.scene); } preview.M = null; if (preview.shadow) preview.shadow.visible = false; }
 function silhouette(M, on) {   // a secret fish: dark shape only
@@ -2695,10 +3007,33 @@ function setSel(i) {
   preview.shadow.visible = true; preview.shadow.userData.size = d.shadow * fit * 1.05; placeShadow(preview.shadow, SEL_X, 0.15);
   play(M, 'Idle', 1, 0, true);
 }
+// ふたりで対戦：それぞれのカーソルを動かす（情報と模型は、最後に動かしたほうの魚）
+function setSel2(p, d) {
+  const n = IDS.length;
+  if (p) game.pick2 = (game.pick2 + d + n) % n; else game.pick = (game.pick + d + n) % n;
+  const at = p ? game.pick2 : game.pick, keep = game.pick;
+  setSel(at); if (p) game.pick = keep;
+  markSel2();
+}
+function markSel2() {
+  document.querySelectorAll('.pick').forEach((el, k) => {
+    el.classList.toggle('on', false);
+    el.classList.toggle('p1', k === game.pick); el.classList.toggle('p2', k === game.pick2);
+    el.classList.toggle('d1', game.done[0] !== null && k === game.pick); el.classList.toggle('d2', game.done[1] !== null && k === game.pick2);
+  });
+  $('selHint').innerHTML = '<span class="pl p1">1P</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>えらぶ <kbd>F</kbd>けってい</span>' +
+    '<span class="pl p2">2P</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>えらぶ <kbd>Enter</kbd>けってい</span>';
+}
+function decide2(p) {
+  if (game.done[p] !== null) return;
+  game.done[p] = IDS[p ? game.pick2 : game.pick]; AU.se('ok'); markSel2();
+  if (game.done[0] !== null && game.done[1] !== null) { game.mode = 'loading'; setTimeout(() => startMatch(game.done[0], game.done[1]), 350); }
+}
 function decide() {
   if (game.selMode === 'team') { if (TEAM.me[game.pick].hp <= 0) return; startBout(); return; }
   const p = IDS[game.pick];
   if (!unlocked(p)) { AU.se('miss'); return; }
+  if (game.vs2) return;
   const others = IDS.filter(i => i !== p && unlocked(i));   // the CPU also fields only fish you know
   game.mode = 'loading';
   startMatch(p, others.length ? others[Math.floor(rnd() * others.length)] : p);
@@ -2708,15 +3043,9 @@ function decide() {
 // size class of every species: small fish bite fast and come in easily but hit softly; big ones fight long and hit hard
 // map: どのマップで釣れるか（海 20 種・川 10 種、重なりなし）
 const SPECIES = {
-  piranha: { cls: 0, kg: [0.3, 1.4] }, flyfish: { cls: 0, kg: [0.2, 0.9] }, puffer: { cls: 0, kg: [0.4, 1.8] }, lionfish: { cls: 0, kg: [0.3, 1.3] },
-  clown: { cls: 0, kg: [0.1, 0.3] }, aji: { cls: 0, kg: [0.1, 0.6] }, kawahagi: { cls: 0, kg: [0.2, 0.9] },
-  eel: { cls: 1, kg: [2, 16] }, catfish: { cls: 1, kg: [3, 28] }, angler: { cls: 1, kg: [2, 22] },
-  madai: { cls: 1, kg: [1, 9] }, ishidai: { cls: 1, kg: [1, 6] }, buri: { cls: 1, kg: [3, 12] }, hata: { cls: 1, kg: [2, 25] },
-  shark: { cls: 2, kg: [60, 260] }, marlin: { cls: 2, kg: [50, 320] }, mola: { cls: 2, kg: [80, 420] },
-  tuna: { cls: 2, kg: [60, 400] }, shiira: { cls: 2, kg: [8, 30] }, napoleon: { cls: 2, kg: [30, 190] },
-  ayu: { cls: 0, kg: [0.05, 0.3], map: 'river' }, yamame: { cls: 0, kg: [0.1, 0.6], map: 'river' }, oikawa: { cls: 0, kg: [0.03, 0.15], map: 'river' },
-  trout: { cls: 1, kg: [0.5, 5], map: 'river' }, bass: { cls: 1, kg: [0.5, 5], map: 'river' }, koi: { cls: 1, kg: [2, 20], map: 'river' }, snakehead: { cls: 1, kg: [1, 8], map: 'river' },
-  arapaima: { cls: 2, kg: [50, 200], map: 'river' }, sturgeon: { cls: 2, kg: [20, 150], map: 'river' }, gar: { cls: 2, kg: [20, 130], map: 'river' },
+  puffer: { cls: 0, kg: [0.4, 1.8] }, archer: { cls: 0, kg: [0.1, 0.5] },
+  eel: { cls: 1, kg: [2, 16] }, angler: { cls: 1, kg: [2, 22] },
+  tuna: { cls: 2, kg: [60, 400] }, mola: { cls: 2, kg: [80, 420] },
 };
 for (const sp of Object.values(SPECIES)) sp.map = sp.map || 'sea';
 const mapIds = (c, m = MAP) => Object.keys(SPECIES).filter(k => SPECIES[k].map === m && (c === undefined || SPECIES[k].cls === c));
@@ -3302,6 +3631,7 @@ function fishMsg(text, frames = 70) { const el = $('fMsg'); el.textContent = tex
 const mouthGap = f => f.len * 0.48;
 
 function startFishing() {
+  game.vs2 = false;
   fadeThen(() => {
     hideAllScreens(); setWorld('sea'); detachPreview();
     disposeFighter(F1); disposeFighter(F2); F1 = F2 = null; clearProjs(); showBeam(false); fieldMesh.visible = false;
@@ -3794,9 +4124,9 @@ function fanPose(A, mood, t, dt, walking, air) {
   for (let i = 1; i < A.segs.length; i++) A.segs[i].rotation.x = damp(A.segs[i].rotation.x, 0, 10, dt);
 }
 function fansRender(dt) {
-  const boatW = WORLD === 'boat', list = FANS[boatW ? 'boat' : 'beach'], m = game.mode, zW = boatW ? -1.5 : -2.7;
+  const boatW = WORLD === 'boat', raftW = WORLD === 'raft', list = FANS[boatW ? 'boat' : 'beach'], m = game.mode, zW = boatW ? -1.5 : raftW ? -1.35 : -2.7;
   const hw = (camera.position.z - zW) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;   // half the view's width at the fans
-  const xMin = boatW ? BOATD.BOX.x + BATTLE_AT.x + 1.0 : -WALL - 3, xMax = boatW ? BOATD.x1 * 0.66 + BATTLE_AT.x : WALL + 3;   // on the boat: before the bow narrows
+  const xMin = boatW ? BOATD.BOX.x + BATTLE_AT.x + 1.0 : raftW ? -WALL + 0.6 : -WALL - 3, xMax = boatW ? BOATD.x1 * 0.66 + BATTLE_AT.x : raftW ? WALL - 0.6 : WALL + 3;   // on the boat: before the bow narrows
   if (BATTLE_MODES.includes(m)) HYPE.v = Math.max(0.15, HYPE.v - dt * 0.08);
   for (const f of list) {
     const A = f.A, C = f.C;
@@ -3816,7 +4146,7 @@ function fansRender(dt) {
     }
     const gap = want - C.x, walking = Math.abs(gap) > 0.12 && C.y <= 0;
     const mv = walking ? Math.min(Math.abs(gap), 3.2 * dt) : 0; if (walking) C.x += Math.sign(gap) * mv; A.mv = mv;
-    placeFan(A, C.x, (boatW ? GROUND_Y : sandH(C.x, zW)) + C.y, zW);
+    placeFan(A, C.x, (boatW || raftW ? GROUND_Y : sandH(C.x, zW)) + C.y, zW);
     const mid = F1 && F2 ? (F1.x + F2.x) / 2 : 0;
     A.body.rotation.y = dampA(A.body.rotation.y, Math.PI + clamp((mid - C.x) * 0.06, -0.6, 0.6), 5, dt);   // faces the camera, follows the fight a little
     fanPose(A, mood, perfT + C.ph, dt, walking, C.y > 0);
@@ -4053,7 +4383,7 @@ function showHaul() {
   $('haul').classList.add('show');
 }
 function haulGo() { if (game.mode !== 'haul') return; $('haul').classList.remove('show'); game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld(teamWorld()); enterPick(); }); }
-const teamWorld = () => MAP === 'river' ? 'bank' : 'boat';   // bouts are fought where you fished
+const teamWorld = () => 'raft';   // v6: every bout is on the deck   // bouts are fought where you fished
 function enterPick() {
   game.selMode = 'team';
   const i = TEAM.me.findIndex(u => u.hp > 0); game.pick = Math.max(0, i);
@@ -4065,7 +4395,7 @@ function startBout() {
   fadeThen(() => {
     detachPreview(); disposeFighter(F1); disposeFighter(F2);
     F1 = makeFighter(0, me.id, me); F2 = makeFighter(1, foe.id, foe); game.cpu = foe.id;
-    hideAllScreens(); $('hud').classList.remove('hidden'); setWorld(TEAM.on ? teamWorld() : 'beach');
+    hideAllScreens(); $('hud').classList.remove('hidden'); setWorld('raft');
     $('n1').textContent = F1.def.name; $('n2').textContent = F2.def.name;
     setPips();
     hudTrail[0] = F1.hp / F1.def.hp; hudTrail[1] = F2.hp / F2.def.hp;
@@ -4106,7 +4436,11 @@ const BATTLE_AT = { x: -2.0, z: 0.9 };   // boat offset in battle: cabin past th
 function setWorld(w) {   // 'bank' is the beach stage dressed as a riverside
   endFeast(); fansReset();
   const bank = w === 'bank'; if (bank) w = 'beach';
-  WORLD = w; WALL = w === 'boat' ? 7 : 9;
+  WORLD = w; WALL = w === 'boat' ? 7 : w === 'raft' ? RAFT_WALL : 9;
+  if (w === 'raft') buildRaft();
+  scene.environment = w === 'raft' ? SKY_ENV : null;   // the sky in the fish's wet skin
+  raftG.visible = oceanG.visible = w === 'raft'; clearPuddles(); Object.assign(RAFT, { tilt: 0, tan: 0, waveT: 0, next: 18, warn: 0 }); raftG.rotation.z = 0;
+  for (const A of BFANS) (w === 'raft' ? raftG : beach).add(A.g);
   beach.visible = w === 'beach'; riverStage.visible = bank; for (const o of beach.children) if (o !== riverStage && !BFANS.some(A => A.g === o)) o.visible = !bank;   // palms, hut, sand: everything of the beach but the cheering anglers
   seaG.visible = w === 'sea' || w === 'boat';
   if (w === 'boat') {
@@ -4134,11 +4468,11 @@ function toTitle() { fadeThen(enterTitle); }
 function setTitleOpt(i) {
   i = (i + 5) % 5; if (game.mode === 'title' && i !== game.tOpt) AU.se('move'); game.tOpt = i;
   document.querySelectorAll('#tMenu .opt').forEach((el, k) => el.classList.toggle('on', k === game.tOpt));
-  if (i < 2) applyMap(i ? 'river' : 'sea');   // the scene behind the menu shows where you'll fish
+  if (MAP !== 'sea') applyMap('sea');
 }
 function titleGo() {
-  if (game.tOpt < 2) { game.mode = 'loading'; applyMap(game.tOpt ? 'river' : 'sea'); startFishing(); }
-  else if (game.tOpt === 2) { game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('beach'); TEAM.on = false; game.selMode = 'free'; game.pick = Math.max(0, IDS.findIndex(unlocked)); enterSelect(); }); }
+  if (game.tOpt === 2) { game.vs2 = false; game.mode = 'loading'; applyMap('sea'); startFishing(); }
+  else if (game.tOpt < 2) { game.vs2 = game.tOpt === 0; game.mode = 'loading'; fadeThen(() => { hideAllScreens(); setWorld('raft'); TEAM.on = false; game.selMode = 'free'; game.pick = 0; game.pick2 = 3; game.done = [null, null]; enterSelect(); }); }
   else if (game.tOpt === 3) openRecords();
   else openSettings();
 }
@@ -4226,6 +4560,7 @@ function updateHud(dt) {
     if (!['hit', 'air', 'held', 'thrown'].includes(F.state)) hudTrail[i] = Math.max(r, hudTrail[i] - 0.7 * dt);
     hudTrail[i] = Math.max(hudTrail[i], r);
     el.children[0].style.transform = 'scaleX(' + hudTrail[i] + ')';
+    el.children[2].style.transform = 'scaleX(' + (F.dry || 0) + ')';
     el.classList.toggle('poison', F.poison > 0 && F.hp > 0); el.classList.toggle('low', r < 0.3);
     hud.m[i].children[1].children[0].style.transform = 'scaleX(' + F.meter / 100 + ')';
     hud.m[i].classList.toggle('full', F.meter >= 100);
@@ -4287,14 +4622,15 @@ function render(dt) {
     const em = F.flash > 0 ? [0.16, 0.16, 0.16] : F.elecT > 0 && (F.elecT % 4 < 2) ? [0.4, 0.34, 0.05] : F.poison > 0 ? [0.1 + 0.06 * Math.sin(perfT * 6), 0.02, 0.18]
       : F.buffT > 0 ? [0.16 + 0.05 * Math.sin(perfT * 7), 0.02, 0.01] : [0, 0, 0];
     for (const m of F.M.mats) m.emissive.setRGB(em[0], em[1], em[2]);
-    placeShadow(F.shadow, F.x, F.y - F.gy());
+    placeShadow(F.shadow, F.x, F.y - F.gy()); F.shadow.position.y += F.x * RAFT.tan;
     F.shadow.visible = F.root.visible;
   }
   if (game.mode === 'select' && preview.M) preview.turn.rotation.y = Math.PI / 2 - 0.55 + Math.sin(perfT * 0.5) * 0.06;
   updateFx(dt); updateParticles(dt);
   for (const c of clouds) { c.g.position.x += c.v * dt; if (c.g.position.x > 100) c.g.position.x = -100; }
   for (const p of palms) p.crown.rotation.z = Math.sin(perfT * 0.9 + p.ph) * 0.012;
-  if (seaG.visible) fishRender(dt); else if (beach.visible) fansRender(dt);
+  if (seaG.visible) fishRender(dt); else if (beach.visible || raftG.visible) fansRender(dt);
+  if (raftG.visible) raftRender();
   feastStep(dt);
   const t = camTarget();
   cam.x = damp(cam.x, t.x, 5, dt); cam.y = damp(cam.y, t.y, 5, dt); cam.z = damp(cam.z, t.z, 4, dt); cam.lx = damp(cam.lx, t.lx ?? t.x, 5, dt); cam.ly = damp(cam.ly, t.look, 5, dt); cam.lz = damp(cam.lz || 0, t.lz || 0, 5, dt);
@@ -4315,7 +4651,7 @@ function updateMusic() {
   const m = game.mode, inPause = m === 'pause' || (m === 'settings' && game.setFrom === 'pause');
   const base = inPause ? game.prev : m === 'settings' || m === 'records' ? 'title' : m;
   if (m !== musicMode) {
-    if (m === 'result') AU.se($('resBig').textContent === 'あなたの勝ち' ? 'win' : 'lose');
+    if (m === 'result') AU.se(/あなた|P/.test($('resBig').textContent) ? 'win' : 'lose');
     musicMode = m;
   }
   const want = { title: 'title', select: 'title', fish: 'sea', haul: 'sea', intro: 'battle', fight: 'battle', ko: 'battle', timeup: 'battle', result: null }[base];

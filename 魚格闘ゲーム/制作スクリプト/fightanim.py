@@ -43,6 +43,7 @@ KITS = {
     "ayu": ("flyfish", None, []), "yamame": ("piranha", None, []), "oikawa": ("lionfish", None, []), "trout": ("marlin", None, []),
     "bass": ("shark", None, []), "koi": ("mola", "marlin", ["Rising"]), "snakehead": ("piranha", "shark", ["Grab", "Thrash"]),
     "arapaima": ("shark", None, []), "sturgeon": ("catfish", None, []), "gar": ("marlin", "piranha", ["Rush"]),
+    "archer": ("flyfish", None, []),
 }
 for _f in KITS:
     ROLES[_f] = dict(body="body", front=["head"], back=["tail1", "tail2"], tail="tail_fin", jaw="jaw",
@@ -1128,9 +1129,37 @@ def clips_kit(r):
         tr.mute = True
 
 
+def clips_archer(r):
+    """テッポウウオだけの動き：水鉄砲（口を上に向けてためて、ぷっと吹く）と、続けて撃つ超必殺。"""
+    r.new("Spit", 26)
+    r.root("loc", 1, [(0, 0), (5, 0.05), (8, -0.05), (14, 0), (26, 0)])
+    r.head(0, [(0, 0), (5, 14), (8, 6), (14, 4), (26, 0)])
+    r.jaw([(0, 0), (5, 6), (8, 30), (13, 20), (20, 0)])
+    r.pecs(flap=[(0, 0), (5, 20), (8, -10), (26, 0)], sweep=[(0, 0), (8, 20), (26, 0)])
+    r.tail(2, [(0, 0), (6, -14), (9, 12), (16, -4), (26, 0)])
+    r.dorsal(fold=[(0, 0), (8, -10), (26, 0)])
+    r.finish()
+    r.new("Barrage", 60)
+    r.root("loc", 1, [(0, 0), (6, 0.05), (54, 0.05), (60, 0)])
+    r.head(0, [(0, 0), (6, 10), (54, 10), (60, 0)])
+    r.jaw_sine(22, 8, f0=8, f1=52)
+    r.jaw([(0, 0), (6, 10), (54, 10), (60, 0)])
+    r.pecs_sine(20, 18, 8, f0=6, f1=54)
+    r.tail_sine(2, 10, 8, f0=6, f1=54)
+    r.finish()
+    r.new("Splash", 24)
+    r.root("rot", 0, [(0, 0), (5, 12), (10, -18), (16, -10), (24, 0)])
+    r.head(0, [(0, 0), (5, 10), (10, -16), (24, 0)])
+    r.jaw([(0, 0), (8, 18), (14, 10), (24, 0)])
+    r.tail(0, [(0, 0), (6, -14), (10, 18), (24, 0)])
+    r.finish()
+
+
 r = Rig(FISH)
 if FISH in KITS:
     clips_kit(r)
+    if FISH == "archer":
+        clips_archer(r)
 else:
   {"puffer": clips_puffer, "shark": clips_shark, "marlin": clips_marlin, "eel": clips_eel,
  "angler": clips_angler, "piranha": clips_piranha, "flyfish": clips_flyfish, "mola": clips_mola,

@@ -15,10 +15,11 @@ import fishgen as F  # noqa: E402  (argv after "--" satisfies its module-level p
 rng = random.Random(11)
 hexc, mixc, ss, jit = F.hexc, F.mixc, F.ss, F.jit
 
-TOP, SIDE, BELLY = hexc('#5b2a94'), hexc('#9a5ccf'), hexc('#f6ecf3')
-SPOT, SPINE, SPINE_T = hexc('#efe2fb'), hexc('#f4ecf7'), hexc('#d9b9a6')
-FIN0, FIN1 = hexc('#7c45ba'), hexc('#dcc0f0')
-LIP, EYE_W, EYE_I, EYE_P = hexc('#f2a48f'), hexc('#fbf3e6'), hexc('#c9832e'), hexc('#1d1418')
+# v6：本物のハリセンボン（ネズミフグ）に近い色。背は黄土色、黒い斑点、腹は白（紫の版は 旧版/pufferproc_v5.py）
+TOP, SIDE, BELLY = hexc('#7a6844'), hexc('#bfa97a'), hexc('#f1ece0')
+SPOT, SPINE, SPINE_T = hexc('#3a2f22'), hexc('#e6dcc6'), hexc('#a88f66')
+FIN0, FIN1 = hexc('#a08a5e'), hexc('#e0d3b4')
+LIP, EYE_W, EYE_I, EYE_P = hexc('#c8ad86'), hexc('#4f5a34'), hexc('#b9862e'), hexc('#0e0b0c')
 
 prof = F.Profile(
     w=[(-0.47, 0.0), (-0.455, 0.07), (-0.40, 0.2), (-0.28, 0.31), (-0.10, 0.355), (0.06, 0.34), (0.18, 0.25),

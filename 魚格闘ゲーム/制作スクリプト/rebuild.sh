@@ -1,43 +1,22 @@
 #!/bin/bash
 # 魚格闘ゲーム.html を作り直す（fight_template.html を直したあとに実行）
-# 魚は ../../3D素材/ の各フォルダの *_anim.glb を使う。船・浜辺などの背景はテンプレートの中で作るので glb はいらない
-# Meshy 版の素材と HTML は、各フォルダの Meshy版/ と ../旧版/魚格闘ゲーム_meshy版.html に残してある
+# v6：魚は6種。拾ってきたモデル（3D素材/拾った素材/、CC0）を swapmesh.py で今の骨に載せた *_src.glb を使う（テッポウウオは Meshy で写真から作ったもの）
+# 使い方: bash rebuild.sh            → ../魚格闘ゲーム.html
+#         bash rebuild.sh <out> --debug → テスト用（window.__dbg あり）
+# 30種の版は 旧版/rebuild_v5.sh と ../旧版/魚格闘ゲーム_v5.4.html に残してある
 cd "$(dirname "$0")"
 PY=/opt/anaconda3/bin/python3
 THREE="/Users/Shared/OneDrive/制作/製作中/808/似顔絵/3D/booth/www/vendor/three"
 FONTS="/Users/Shared/OneDrive/制作/製作中/YASUMO/YASUMO/fonts"
 M="$PWD/../../3D素材"
+OUT="${1:-../魚格闘ゲーム.html}"; shift 2>/dev/null
 TMP=$(mktemp -d)
-ln -s "$M/毒ハリセンボン/格闘ゲーム用/pufferfish_fight_anim.glb" "$TMP/puffer.glb"
-ln -s "$M/サメ/shark_anim.glb" "$TMP/shark.glb"
-ln -s "$M/カジキ/marlin_anim.glb" "$TMP/marlin.glb"
-ln -s "$M/デンキウナギ/eel_anim.glb" "$TMP/eel.glb"
-ln -s "$M/チョウチンアンコウ/angler_anim.glb" "$TMP/angler.glb"
-ln -s "$M/ピラニア/piranha_anim.glb" "$TMP/piranha.glb"
-ln -s "$M/トビウオ/flyfish_anim.glb" "$TMP/flyfish.glb"
-ln -s "$M/マンボウ/mola_anim.glb" "$TMP/mola.glb"
-ln -s "$M/ミノカサゴ/lionfish_anim.glb" "$TMP/lionfish.glb"
-ln -s "$M/ナマズ/catfish_anim.glb" "$TMP/catfish.glb"
-ln -s "$M/カワハギ/kawahagi_anim.glb" "$TMP/kawahagi.glb"
-ln -s "$M/クマノミ/clown_anim.glb" "$TMP/clown.glb"
-ln -s "$M/アジ/aji_anim.glb" "$TMP/aji.glb"
-ln -s "$M/マダイ/madai_anim.glb" "$TMP/madai.glb"
-ln -s "$M/イシダイ/ishidai_anim.glb" "$TMP/ishidai.glb"
-ln -s "$M/ブリ/buri_anim.glb" "$TMP/buri.glb"
-ln -s "$M/ハタ/hata_anim.glb" "$TMP/hata.glb"
-ln -s "$M/マグロ/tuna_anim.glb" "$TMP/tuna.glb"
-ln -s "$M/シイラ/shiira_anim.glb" "$TMP/shiira.glb"
-ln -s "$M/ナポレオンフィッシュ/napoleon_anim.glb" "$TMP/napoleon.glb"
-ln -s "$M/アユ/ayu_anim.glb" "$TMP/ayu.glb"
-ln -s "$M/ヤマメ/yamame_anim.glb" "$TMP/yamame.glb"
-ln -s "$M/オイカワ/oikawa_anim.glb" "$TMP/oikawa.glb"
-ln -s "$M/ニジマス/trout_anim.glb" "$TMP/trout.glb"
-ln -s "$M/ブラックバス/bass_anim.glb" "$TMP/bass.glb"
-ln -s "$M/コイ/koi_anim.glb" "$TMP/koi.glb"
-ln -s "$M/ライギョ/snakehead_anim.glb" "$TMP/snakehead.glb"
-ln -s "$M/ピラルク/arapaima_anim.glb" "$TMP/arapaima.glb"
-ln -s "$M/チョウザメ/sturgeon_anim.glb" "$TMP/sturgeon.glb"
-ln -s "$M/アリゲーターガー/gar_anim.glb" "$TMP/gar.glb"
+ln -s "$M/マグロ/tuna_src.glb" "$TMP/tuna.glb"
+ln -s "$M/毒ハリセンボン/格闘ゲーム用/puffer_src.glb" "$TMP/puffer.glb"
+ln -s "$M/デンキウナギ/eel_src.glb" "$TMP/eel.glb"
+ln -s "$M/マンボウ/mola_src.glb" "$TMP/mola.glb"
+ln -s "$M/テッポウウオ/archer_src.glb" "$TMP/archer.glb"
+ln -s "$M/チョウチンアンコウ/angler_src.glb" "$TMP/angler.glb"
 ln -s "$M/釣り人/angler_game.glb" "$TMP/fisher.glb"
-$PY build_fight.py fight_template.html "$THREE" "$TMP" サムネイル ../魚格闘ゲーム.html "$FONTS/ZenKakuGothicNew-Medium.woff2" "$FONTS/ZenKakuGothicNew-Bold.woff2"
+$PY build_fight.py fight_template.html "$THREE" "$TMP" サムネイル "$OUT" "$FONTS/ZenKakuGothicNew-Medium.woff2" "$FONTS/ZenKakuGothicNew-Bold.woff2" "$@"
 rm -rf "$TMP"
